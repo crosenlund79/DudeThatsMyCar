@@ -14,7 +14,13 @@ Danny's home (M016.4):
 props/canopy_home    - a small iron-and-glass canopy over the Marlowe Flats' street door, a lamp under it (wall side
                        at the top), with its light image props/canopy_home_lit.
 decals/parking_bay   - his space at the kerb, painted on the road in worn whitewash: corner marks, PRIVATE and
-                       D. MERCER stencilled at its ends (flat on the ground; the kerb at the top)."""
+                       D. MERCER stencilled at its ends (flat on the ground; the kerb at the top).
+
+The Journal's marks (M016.5), shared by the street, the minimap and the city map:
+ui/work_available    - work on offer: a cream calling card pinned with a brass tack, two pencilled lines.
+ui/work_hunch        - work he only suspects: the same card, paler, a pencilled question mark.
+ui/work_active       - work under way: a brass lozenge with a pencil stroke across it.
+ui/work_tracked      - the job he has chosen to follow: the brass lozenge ringed in red pencil."""
 import random
 
 from PIL import Image, ImageDraw
@@ -196,6 +202,61 @@ def parking_bay(seed=1691):
     a[..., 3] *= np.clip((n - 0.18) * 1.9, 0.3, 1.0)
     return finish(Image.fromarray(a.astype(np.uint8), "RGBA"), w, h)
 
+def _card(img, seed, pale=False):
+    pts = [(15, 18), (49, 14), (52, 46), (17, 50)]  # a card, a little askew
+    soft_blob(img, S(34), S(34), S(19), S(18), "#000000", 110, 3 * SS)
+    paint_shape(img, SP(pts), "#d9ccaa" if pale else "#efe3c2", seed, outline=OUT, ow=1.4, wob=0.25, tex=0.2,
+                light=(0.3, -1, 0.5))
+    paint_shape(img, SP(ellipse_pts(32, 18, 4.2, 4.2)), BRASS, seed + 1, outline=OUT, ow=0.8, wob=0.05,
+                light=(0.3, -1, 0.8))  # the tack
+
+
+def work_available(seed=1701):
+    w = h = 64
+    img = new(w, h)
+    _card(img, seed)
+    for y, x1 in ((30, 44), (37, 40)):
+        line(img, [S(22, y), S(x1, y - 1)], "#4a3a2a", 1.6 * SS, 210)
+    return finish(grain(img, 3, seed), w, h)
+
+
+def work_hunch(seed=1711):
+    w = h = 64
+    img = new(w, h)
+    _card(img, seed, pale=True)
+    text(img, (34, 35), "?", 18, "#5a4a36", font="/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf")
+    return finish(grain(img, 3, seed), w, h)
+
+
+def _lozenge(img, seed, cx=32, cy=32, r=15):
+    pts = [(cx, cy - r * 1.3), (cx + r, cy), (cx, cy + r * 1.3), (cx - r, cy)]
+    soft_blob(img, S(cx + 1), S(cy + 2), S(r), S(r * 1.2), "#000000", 110, 3 * SS)
+    paint_shape(img, SP(pts), "#e0b060", seed, outline=OUT, ow=1.6, wob=0.15, tex=0.2, light=(0.3, -1, 0.7))
+    line(img, [S(cx - r * 0.45, cy + 1), S(cx + r * 0.45, cy - 1)], "#2a1e12", 1.8 * SS, 220)  # a pencil stroke
+
+
+def work_active(seed=1721):
+    w = h = 64
+    img = new(w, h)
+    _lozenge(img, seed)
+    return finish(grain(img, 3, seed), w, h)
+
+
+def work_tracked(seed=1731):
+    w = h = 64
+    img = new(w, h)
+    _lozenge(img, seed, r=12)
+    rnd = random.Random(seed)
+    import math as _m
+    pts = []
+    for k in range(40):  # a red pencil ring, drawn once round and a little past
+        a = -1.9 + k / 39.0 * (2 * _m.pi + 0.5)
+        rr = 26 + rnd.uniform(-0.8, 0.8)
+        pts.append(S(32 + _m.cos(a) * rr, 32 + _m.sin(a) * rr * 0.96))
+    line(img, pts, "#b8322a", 2.4 * SS, 235)
+    return finish(grain(img, 3, seed), w, h)
+
+
 ASSETS = {
     "interiors/mailboxes": mailboxes,
     "interiors/radiator": radiator,
@@ -207,4 +268,8 @@ ASSETS = {
     "interiors/altar": altar,
     "props/canopy_home": canopy_home,
     "decals/parking_bay": parking_bay,
+    "ui/work_available": work_available,
+    "ui/work_hunch": work_hunch,
+    "ui/work_active": work_active,
+    "ui/work_tracked": work_tracked,
 }

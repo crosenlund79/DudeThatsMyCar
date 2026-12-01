@@ -67,6 +67,8 @@ func collect() -> Dictionary:
 		data["incidents"] = g.incidents.to_dict()
 	if g.buildings != null:
 		data["buildings"] = g.buildings.to_save()  # M016
+	if g.casework != null:
+		data["journal"] = g.casework.to_save()  # M016: the job he follows
 	return data
 
 

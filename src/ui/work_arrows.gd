@@ -5,6 +5,8 @@ extends Control
 ## what is there - no more than a few at once, the nearest, and only within a
 ## couple of districts' reach. Suspected work gets none (its mark waits to be
 ## come upon). Presentation only; WorkMarkers draws the marks in the street.
+## M016: the job Danny follows always has its arrow, at any distance and
+## before the others, edged in red pencil.
 
 ## Arrows only for marks this near (world px), at most MAX of them.
 const RANGE := 3200.0
@@ -14,6 +16,7 @@ const INSET := 30.0
 const CHEVRON := 9.0
 const BRASS := Color(0.93, 0.74, 0.42)
 const INK := Color(0.08, 0.06, 0.04)
+const PENCIL := Color(0.72, 0.2, 0.16)
 
 ## [{pos, label, sure}] (world), set by the game.
 var marks: Array = []
@@ -43,15 +46,16 @@ func _process(_delta: float) -> void:
 static func place(p_marks: Array, p_focus: Vector2, view: Transform2D, screen_size: Vector2) -> Array:
 	var near := []
 	for m in p_marks:
-		if not bool(m.sure):
+		var tracked := bool(m.get("tracked", false))
+		if not bool(m.sure) and not tracked:
 			continue
 		var d := p_focus.distance_to(m.pos)
-		if d > RANGE:
+		if d > RANGE and not tracked:
 			continue
 		var s: Vector2 = view * (m.pos as Vector2)
 		if Rect2(Vector2.ZERO, screen_size).grow(-INSET * 0.5).has_point(s):
 			continue  # in view: its mark in the street says it
-		near.append({"d": d, "screen": s, "label": m.label})
+		near.append({"d": -1.0 if tracked else d, "screen": s, "label": m.label, "tracked": tracked})
 	near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.d) < float(b.d))
 	var out := []
 	var centre := screen_size * 0.5
@@ -59,7 +63,7 @@ static func place(p_marks: Array, p_focus: Vector2, view: Transform2D, screen_si
 		var dir := ((n.screen as Vector2) - centre).normalized()
 		var half := centre - Vector2(INSET, INSET)
 		var t := minf(absf(half.x / dir.x) if dir.x != 0.0 else INF, absf(half.y / dir.y) if dir.y != 0.0 else INF)
-		out.append({"at": centre + dir * t, "dir": dir, "label": n.label})
+		out.append({"at": centre + dir * t, "dir": dir, "label": n.label, "tracked": n.tracked})
 	return out
 
 
@@ -70,9 +74,9 @@ func _draw() -> void:
 		var side := dir.orthogonal() * CHEVRON * 0.75
 		var tip := at + dir * CHEVRON
 		var pts := PackedVector2Array([tip, at - dir * CHEVRON * 0.4 + side, at, at - dir * CHEVRON * 0.4 - side])
-		draw_colored_polygon(pts, Color(BRASS, 0.75))
+		draw_colored_polygon(pts, Color(BRASS, 0.9 if a.get("tracked", false) else 0.75))
 		pts.append(tip)
-		draw_polyline(pts, Color(INK, 0.8), 1.2)
+		draw_polyline(pts, PENCIL if a.get("tracked", false) else Color(INK, 0.8), 2.0 if a.get("tracked", false) else 1.2)
 		if _font != null:
 			var text := String(a.label)
 			var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x

@@ -55,6 +55,7 @@ func setup() -> void:
 	game.interiors.changed.connect(_room_changed)
 	var ward: DistrictLayout = game.layout
 	_district_built(ward.id, ward, game.world.loaded[ward.id].node if game.world != null and game.world.loaded.has(ward.id) else game.city)
+	_map_doors(game.clock.minute)  # the maps know the open doors from the start
 
 
 func district_ready(district: String, layout: DistrictLayout, node: Node2D) -> void:
@@ -94,10 +95,31 @@ func clock(minute: float, delta: float) -> void:
 		_plates_left = PLATES_EVERY
 		if game.plates != null:
 			game.plates.refresh_buildings(directory, minute)
+		_map_doors(minute)
 	if _left > 0.0:
 		return
 	_left = EVERY
 	update(_focus(), minute)
+
+
+## M016: the doors that open now, for the minimap and the city map ([{pos, open}]: open to anyone, or staff only).
+func door_marks(minute: float) -> Array:
+	var out := []
+	for r in directory.records:
+		if r.access != "locked" and BuildingCatalog.opens(r, minute):
+			out.append({"pos": r.entrance, "open": r.access == "open"})
+	return out
+
+
+func _map_doors(minute: float) -> void:
+	var hud := game.hud
+	if hud == null:
+		return
+	var d := door_marks(minute)
+	if hud.minimap != null:
+		hud.minimap.doors = d
+	if hud.city_map != null:
+		hud.city_map.doors = d
 
 
 func _focus() -> Vector2:

@@ -2,8 +2,8 @@ class_name GameMenu
 extends Control
 ## M012: the game menu on Esc - a worn leather case with brass corners, the
 ## entries down its left side in gilt, and a page of old paper on the right:
-## Resume, Save the game, Load the last save, the Notebook (what is on Danny's
-## plate tonight), Controls (every key), Sound (the six levels), Developer
+## Resume, Save the game, Load the last save, the Journal (M016; the M015
+## Notebook - what is on Danny's plate, in three sections), Controls (every key), Sound (the six levels), Developer
 ## tools (M015: for testing - switched on here first; the game's DevTools
 ## lists them) and Save and quit. The world waits underneath (the game
 ## pauses it). Presentation and navigation only: the game does the saving,
@@ -17,7 +17,7 @@ extends Control
 signal action(what: String)
 
 const ENTRIES := [
-	["resume", "Resume"], ["save", "Save the game"], ["load", "Load the last save"], ["notebook", "Notebook"],
+	["resume", "Resume"], ["save", "Save the game"], ["load", "Load the last save"], ["notebook", "Journal"],
 	["controls", "Controls"], ["sound", "Sound"], ["cheats", "Developer tools"], ["quit", "Save and quit"],
 ]
 ## Every key, as the Controls page lists it.
@@ -59,6 +59,8 @@ var cases: Array = []
 var case_index := 0
 var case_scroll := 0
 var markers_on := true
+## M016: the id of the case Danny follows ("" none).
+var tracked := ""
 ## A line under the entries ("Saved: Night 2, 11:40 PM").
 var status := ""
 ## Whether there is a save to go back to (Load is greyed out otherwise).
@@ -240,12 +242,19 @@ func choose(i: int) -> String:
 ## M015: a key on the Notebook page: Left / Right another case, Up / Down
 ## scroll the sheet, Enter switches the work marks in the street on or off
 ## ("markers": the game keeps the preference). "?" when not the page's key.
+## M016 (the Journal): Tab the next section (active, available, completed),
+## T follow the case on show or stop following it ("track:<id>", "track:").
 func _notebook_key(event: InputEvent) -> String:
 	var n := cases.size()
 	if event.is_action("ui_accept") or event.is_action(CityInput.INTERACT) or event.is_action(CityInput.HANDBRAKE):
 		return "markers"
 	if n == 0:
 		return "?"
+	if event is InputEventKey and event.pressed and (event.physical_keycode == KEY_T or event.keycode == KEY_T):
+		return track_key()
+	if event.is_action(CityInput.SWITCH):
+		next_section()
+		return ""
 	if event.is_action("ui_left") or event.is_action(CityInput.LEFT):
 		case_index = (case_index + n - 1) % n
 		case_scroll = 0
@@ -260,6 +269,43 @@ func _notebook_key(event: InputEvent) -> String:
 		return "?"
 	_refresh()
 	return ""
+
+
+## M016: what T asks of the game for the case on show: follow it, or stop following it.
+func track_key() -> String:
+	if cases.is_empty():
+		return "?"
+	var c: Dictionary = cases[clampi(case_index, 0, cases.size() - 1)]
+	return "track:" if String(c.id) == tracked else "track:" + String(c.id)
+
+
+## M016: the first case of the next section that has any.
+func next_section() -> void:
+	if cases.is_empty():
+		return
+	var here := String(cases[clampi(case_index, 0, cases.size() - 1)].get("section", ""))
+	var order: Array = Casebook.SECTIONS
+	var k := order.find(here)
+	for step in range(1, order.size() + 1):
+		var want: String = order[(k + step) % order.size()]
+		for i in cases.size():
+			if String(cases[i].get("section", "")) == want:
+				case_index = i
+				case_scroll = 0
+				_refresh()
+				return
+
+
+## How many cases each section holds.
+func section_counts() -> Dictionary:
+	var out := {}
+	for sec in Casebook.SECTIONS:
+		out[sec] = 0
+	for c in cases:
+		var sec := String(c.get("section", ""))
+		if out.has(sec):
+			out[sec] += 1
+	return out
 
 
 ## M015: a key on the developer tools' page: "dev_on" (switch them on),
@@ -355,7 +401,7 @@ func _refresh() -> void:
 			_text("Back to how things stood when the game was last saved. Whatever happened since is undone." if can_load
 				else "There is no saved game to go back to yet.")
 		"notebook":
-			_heading("Notebook")
+			_heading("Journal")
 			if cases.is_empty():
 				_text("Nothing on your plate tonight. The city has a way of finding you.")
 				for e in notebook:
@@ -363,6 +409,7 @@ func _refresh() -> void:
 					for line in e.lines:
 						_text(String(line))
 			else:
+				_sections()
 				_case_sheet()
 			_page_box.add_child(_label("Enter: work marked in the street - %s" % ("on" if markers_on else "off"), _serif, 12, INK_DIM))
 		"controls":
@@ -431,14 +478,52 @@ func _refresh() -> void:
 ## M015: one case sheet: its name and where it stands, then the things,
 ## persons and places in it, what Danny knows, what he doesn't, and his leads
 ## (only as much as fits; Up / Down scroll the rest).
-const SHEET_LINES := 13
+const SHEET_LINES := 11  # (M016: room for the sections above and the follow line below)
 const STAMPS := {"open": "OPEN", "lead": "A HUNCH", "closed": "CLOSED", "lapsed": "LAPSED"}
+
+const SECTION_NAMES := {"active": "Under way", "available": "Available", "completed": "Completed"}
+
+## M016: the Journal's three sections across the top - the one on show in
+## gilt, how many each holds; Tab (or a click) goes to the next.
+func _sections() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var counts := section_counts()
+	var here := String(cases[clampi(case_index, 0, cases.size() - 1)].get("section", ""))
+	for sec in Casebook.SECTIONS:
+		var on: bool = sec == here
+		var l := _label("%s  %d" % [String(SECTION_NAMES[sec]).to_upper(), int(counts[sec])], _serif_bold if on else _serif, 13,
+			ACCENT if on else INK_DIM)
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.gui_input.connect(_on_section_input.bind(sec))
+		row.add_child(l)
+	_page_box.add_child(row)
+
+
+func _on_section_input(event: InputEvent, sec: String) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		for i in cases.size():
+			if String(cases[i].get("section", "")) == sec:
+				case_index = i
+				case_scroll = 0
+				_refresh()
+				return
+
+
+func _on_track_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var what := track_key()
+		if what != "?":
+			action.emit(what)
+
 
 func _case_sheet() -> void:
 	case_index = clampi(case_index, 0, cases.size() - 1)
 	var c: Dictionary = cases[case_index]
 	_sub("‹  %s  ›      %d of %d" % [String(c.title), case_index + 1, cases.size()])
-	var stamp := _label("%s   ·   %s" % [STAMPS.get(String(c.status), ""), "Rourke's business" if String(c.who) == "Rourke" else "your own business"],
+	var following := String(c.id) == tracked
+	var stamp := _label("%s   ·   %s%s" % [STAMPS.get(String(c.status), ""), "Rourke's business" if String(c.who) == "Rourke" else "your own business",
+		"   ·   FOLLOWING" if following else ""],
 		_serif_bold, 12, ACCENT if c.status == "open" or c.status == "lead" else INK_DIM)
 	_page_box.add_child(stamp)
 	var rows := []  # [kind, text]: "h" a heading, "s" the standing, "l" a line
@@ -471,8 +556,14 @@ func _case_sheet() -> void:
 		_page_box.add_child(l)
 		shown += 1
 	var more := rows.size() - case_scroll - shown
-	_page_box.add_child(_label("Left / Right: another case%s" % ("     Up / Down: %d more lines" % more if more > 0 or case_scroll > 0 else ""),
+	_page_box.add_child(_label("Left / Right: another case     Tab: next section%s" % ("     Up / Down: %d more lines" % more if more > 0 or case_scroll > 0 else ""),
 		_serif, 12, INK_DIM))
+	if String(c.get("section", "")) != Casebook.COMPLETED and not (c.get("marks", []) as Array).is_empty():  # M016
+		var t := _label("T: stop following this job" if following else "T: follow this job (marked apart, on the map and the way shown)",
+			_serif_bold, 12, ACCENT)
+		t.mouse_filter = Control.MOUSE_FILTER_STOP
+		t.gui_input.connect(_on_track_input)
+		_page_box.add_child(t)
 
 
 func _heading(text: String) -> void:

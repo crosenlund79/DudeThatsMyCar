@@ -277,7 +277,7 @@ func _ready() -> void:
 	markers.setup(layout, resolver)
 	work_markers = WorkMarkers.new()  # M015
 	add_child(work_markers)
-	work_markers.setup(load(Hud.FONT_PATH))
+	work_markers.setup(load(Hud.FONT_PATH), resolver)  # M016: with the painted marks
 	casework.attach(work_markers)
 	plates = EntrancePlates.new()
 	add_child(plates)
@@ -379,6 +379,7 @@ func _ready() -> void:
 	rival.struck_down.connect(func() -> void: hud.show_notice("Lefty Moran goes down and stays down."))
 	missions.setup()  # M007: Danny's gun settles Rourke's job too; M009: Dutch's crate at Novak's in a talk
 	buildings.load_saved(saves.section("buildings"))  # M016: what happened in the ordinary rooms
+	casework.load_saved(saves.section("journal"))  # M016: the job he follows
 	player.fired.connect(func(muzzle: Vector2, dir: Vector2) -> void:
 		if not rival.is_down() and rival.near_miss(muzzle, dir):
 			rival.provoke())

@@ -67,6 +67,7 @@ func setup(p_layout: DistrictLayout, resolver: AssetResolver, frame: StyleBoxTex
 	add_district(layout)
 	_player_tex = resolver.get_texture("ui/map_player")
 	_police_tex = resolver.get_texture("ui/map_police")
+	work_icons = WorkMarkers.icons_of(resolver)  # M016
 	_frame = frame.duplicate() as StyleBoxTexture
 	_frame.draw_center = false
 	# only the copper rim of the HUD frame: a thin edge, most of the map stays visible
@@ -145,6 +146,14 @@ var arrows: Array[Vector2] = []
 ## lozenge on the map (hollow for work he only suspects).
 var work: Array = []
 const WORK_COLOUR := Color(0.93, 0.74, 0.42)
+## M016: the painted marks by kind (WorkMarkers.icons_of), drawn this big;
+## and the city's ordinary street doors that open tonight ([{pos, open}],
+## Buildings): a small warm dot each, so a door can be found from the map.
+var work_icons := {}
+const WORK_ICON := 14.0
+var doors: Array = []
+const DOOR_OPEN := Color(0.96, 0.78, 0.44)
+const DOOR_STAFF := Color(0.86, 0.6, 0.3)
 
 
 func ping(world: Vector2) -> void:
@@ -215,6 +224,10 @@ func _draw() -> void:
 		var src := Rect2((part.position - r.position) / IMAGE_SCALE, part.size / IMAGE_SCALE)
 		draw_texture_rect_region(dist.texture, Rect2(to_map(part.position), part.size / zoom), src)
 	_draw_street_names()
+	for dr in doors:  # M016: the ordinary doors open tonight - small, under everything else
+		var dp := to_map(dr.pos)
+		if Rect2(Vector2.ZERO, SIZE).grow(-BORDER - 2.0).has_point(dp):
+			draw_circle(dp, 1.8, Color(DOOR_OPEN if dr.open else DOOR_STAFF, 0.9))
 	# the places, then the copper, then you on top
 	for pl in places:
 		var where := place_on_map(pl.pos)
@@ -238,9 +251,20 @@ func _draw() -> void:
 		var at := to_map(pg.pos)
 		draw_arc(at, 3.0 + 15.0 * t, 0.0, TAU, 28, Color(PING_COLOUR, 1.0 - t), 2.0)
 		draw_circle(at, 2.5, Color(PING_COLOUR, 1.0 - t))
-	for wm in work:  # M015
+	for wm in work:  # M015; M016 the painted marks, the job he follows on the rim when it is off the map
+		var tracked := bool(wm.get("tracked", false))
 		var wp := to_map(wm.pos)
-		if Rect2(Vector2.ZERO, SIZE).grow(-BORDER - 4.0).has_point(wp):
+		var on := Rect2(Vector2.ZERO, SIZE).grow(-BORDER - 4.0).has_point(wp)
+		if not on and tracked:
+			wp = place_on_map(wm.pos).at
+			on = true
+		if not on:
+			continue
+		var tex: Texture2D = work_icons.get(WorkMarkers.icon_kind(wm))
+		if tex != null:
+			var sz := WORK_ICON * (1.3 if tracked else 1.0)
+			draw_texture_rect(tex, Rect2(wp - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false)
+		else:
 			var lz := PackedVector2Array([wp + Vector2(0, -6), wp + Vector2(4.5, 0), wp + Vector2(0, 6), wp + Vector2(-4.5, 0), wp + Vector2(0, -6)])
 			if bool(wm.sure):
 				draw_colored_polygon(lz.slice(0, 4), WORK_COLOUR)

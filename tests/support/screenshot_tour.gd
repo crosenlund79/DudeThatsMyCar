@@ -990,6 +990,38 @@ func _run(shots: Array) -> void:
 				cmd = PlayerCommand.make(Vector2.ZERO, false, false, main.layout.spawn + Vector2(0, -60))
 				await _frames(60)
 				await _shot(s, false)
+			"m016_journal", "m016_marks", "m016_map_marks":
+				# M016: the Journal in its sections with the Lindqvist job followed; then the marks in the street
+				# outside the Copper Owl (Rourke's offer and the Bird's card as one mark; Lindqvist's followed);
+				# then the city map close in: the marks by kind and the doors open tonight
+				main.weather.force("clear")
+				main.clock.set_time(22 * 60.0)
+				main.rackets.job.stage = RourkeJob.Stage.ACCEPTED
+				main.rackets.cafe.stage = CafeJob.Stage.OFFERED
+				main.rackets.quarters.leads.card = QuarterLeads.Card.CARRYING
+				main.rackets.loan.out = true
+				main.casework.refresh()
+				main.casework.track("rourke_lindqvist")
+				_teleport_walker(Vector2(2120, 560), PI * 0.5)
+				await _frames(40)
+				if s == "m016_journal":
+					main.modals.open_menu(true)
+					main.hud.game_menu.show_page("notebook")
+					main.hud.game_menu.say("Following: Collecting at Lindqvist's.")
+					await _frames(10)
+					await _shot(s, false)
+					main.modals.open_menu(false)
+				elif s == "m016_marks":
+					await _shot(s, false)
+				else:
+					main.buildings.clock(main.clock.minute, Buildings.PLATES_EVERY + 0.1)
+					main.modals.show_map(true)
+					await _frames(3)
+					var cm2: CityMap = main.hud.city_map
+					cm2.zoom_at(cm2.map_rect.get_center(), 0.45)
+					await _frames(5)
+					await _shot(s, false)
+					main.modals.show_map(false)
 			"m015_notebook":
 				# M015: the Notebook as case sheets - Rourke's job, Lefty found out, Eddie's tip
 				main.weather.force("clear")

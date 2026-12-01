@@ -352,6 +352,10 @@ image is its window light at night and is replaced separately. Cars and people f
 | `ui/suit_diamonds` | `custom/graphics/ui/suit_diamonds.png` | 48x48 | sprite (image, scaled to its display size) | 18x18 | M010 a diamond pip. |
 | `ui/suit_hearts` | `custom/graphics/ui/suit_hearts.png` | 48x48 | sprite (image, scaled to its display size) | 18x18 | M010 a heart pip. |
 | `ui/suit_spades` | `custom/graphics/ui/suit_spades.png` | 48x48 | sprite (image, scaled to its display size) | 18x18 | M010 a spade pip (screen px, scaled by the game). |
+| `ui/work_active` | `custom/graphics/ui/work_active.png` | 64x64 | sprite (image, scaled to its display size) | 20x20 | M016 work under way: a brass lozenge with a pencil stroke. |
+| `ui/work_available` | `custom/graphics/ui/work_available.png` | 64x64 | sprite (image, scaled to its display size) | 20x20 | M016 the Journal's mark for work on offer: a cream calling card pinned with a brass tack (street, minimap and city map). |
+| `ui/work_hunch` | `custom/graphics/ui/work_hunch.png` | 64x64 | sprite (image, scaled to its display size) | 20x20 | M016 work Danny only suspects: the card paler, a pencilled question mark. |
+| `ui/work_tracked` | `custom/graphics/ui/work_tracked.png` | 64x64 | sprite (image, scaled to its display size) | 24x24 | M016 the job Danny follows: the brass lozenge ringed in red pencil. |
 | `weapons/pistol` | `custom/graphics/weapons/pistol.png` | 48x20 | sprite (image, scaled to its display size) | 15x6 | .45 automatic from above, muzzle to the right; the left end sits in the hand. |
 | `weapons/thompson` | `custom/graphics/weapons/thompson.png` | 96x24 | sprite (image, scaled to its display size) | 31x8 | M010 Eddie's Thompson in the hand, from above, muzzle to the right (the stock at the left end sits at the shoulder). |
 

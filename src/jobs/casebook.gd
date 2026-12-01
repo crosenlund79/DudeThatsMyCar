@@ -18,12 +18,23 @@ extends RefCounted
 ## A sheet: {id, title, who (whose business: "Rourke" or "Your own"), status
 ## ("open", "lead": suspected, "closed", "lapsed"), standing (one line),
 ## things, persons, places, known, unknown, leads: [String],
-## marks: [{at: place id, inside: place id or "", label, sure}]}.
+## marks: [{at: place id, inside: place id or "", label, sure}], section}.
+##
+## M016: the Journal's three sections, from the same sheets (no second book):
+## "active" - work he has taken on and is in the middle of; "available" -
+## work on offer that he has not said yes to, and work he only suspects is
+## there (a hunch); "completed" - settled, lapsed or turned down. Active
+## first, then available, then completed (newest first).
 
 const OPEN := "open"
 const LEAD := "lead"
 const CLOSED := "closed"
 const LAPSED := "lapsed"
+## M016: the Journal's sections.
+const ACTIVE := "active"
+const AVAILABLE := "available"
+const COMPLETED := "completed"
+const SECTIONS := [ACTIVE, AVAILABLE, COMPLETED]
 
 ## Where things are (CityLocations ids).
 const ROURKE := "riverside/spot/copper_owl/rourke"
@@ -62,13 +73,22 @@ static func cases(r: Rackets, minute: float) -> Array:
 	_stall(r, all)  # M015.13
 	_sa_man(r, all)
 	_bird_card(r, all)
-	var order := {OPEN: 0, LEAD: 1, CLOSED: 2, LAPSED: 2}
 	var out := []
-	for rank in [0, 1, 2]:
+	for section in SECTIONS:
 		for c in all:
-			if int(order[c.status]) == rank:
+			c.section = section_of(c)
+			if c.section == section:
 				out.append(c)
 	return out
+
+
+## M016: which of the Journal's sections a sheet belongs in.
+static func section_of(c: Dictionary) -> String:
+	if c.status == CLOSED or c.status == LAPSED:
+		return COMPLETED
+	if c.status == LEAD or bool(c.get("offered", false)):
+		return AVAILABLE
+	return ACTIVE
 
 
 ## The open and suspected sheets' marks, each with its case's title: [{at, inside, label, sure, case}].
@@ -80,6 +100,8 @@ static func marks(sheets: Array) -> Array:
 		for m in c.marks:
 			var mark: Dictionary = (m as Dictionary).duplicate()
 			mark["case"] = c.title
+			mark["case_id"] = c.id  # M016: which sheet (the tracked one is drawn apart)
+			mark["kind"] = section_of(c)  # M016: "active" or "available"
 			mark["sure"] = bool(m.sure) and c.status == OPEN
 			out.append(mark)
 	return out
@@ -87,7 +109,7 @@ static func marks(sheets: Array) -> Array:
 
 static func _sheet(id: String, title: String, who: String, status: String, standing: String) -> Dictionary:
 	return {"id": id, "title": title, "who": who, "status": status, "standing": standing, "things": [], "persons": [],
-		"places": [], "known": [], "unknown": [], "leads": [], "marks": []}
+		"places": [], "known": [], "unknown": [], "leads": [], "marks": [], "offered": false, "section": ""}
 
 
 static func _mark(c: Dictionary, at: String, label: String, sure := true, inside := "") -> void:
@@ -117,6 +139,7 @@ static func _rourke_job(r: Rackets, out: Array) -> void:
 		c.known.append("Eddie says Lefty leads with his right and drops his left shoulder when he does.")
 	match j.stage:
 		RourkeJob.Stage.OFFERED:
+			c.offered = true
 			c.standing = "Rourke has offered you the job. He's waiting on an answer."
 			c.unknown.append("Who's doing the collecting.")
 			c.leads.append("Tell Rourke yes, or put it off - he won't wait for ever.")
@@ -223,6 +246,7 @@ static func _cafe_job(r: Rackets, out: Array) -> void:
 	c.known.append("The Packard stands outside Rosie's Café from ten till two.")
 	match j.stage:
 		CafeJob.Stage.OFFERED:
+			c.offered = true
 			c.standing = "Rourke has another job for you. He's waiting on an answer."
 			c.leads.append("Give Rourke your answer at the Copper Owl.")
 			_mark(c, OWL_DOOR, "Rourke", true, ROURKE)
@@ -284,6 +308,7 @@ static func _freight(r: Rackets, out: Array) -> void:
 		c.known.append("Leon will put the six back out of petty cash.")
 	match f.stage:
 		FreightJob.Stage.OFFERED:
+			c.offered = true
 			c.leads.append("Leon's waiting on an answer in the dispatch office.")
 			_mark(c, DISPATCH_DOOR, "Leon Sobczak", true, LEON)
 		FreightJob.Stage.ACCEPTED:
@@ -505,6 +530,7 @@ static func _stall(r: Rackets, out: Array) -> void:
 		c.persons.append("Henry Chu - the Golden Lantern")
 	match L.stall:
 		QuarterLeads.Stall.KNOWN, QuarterLeads.Stall.MET:
+			c.offered = L.stall == QuarterLeads.Stall.KNOWN  # (his to take up or leave until he has had a word)
 			c.leads.append("Have a word with Kaz at the Lantern between eleven and two: lean on him, buy him off, or get in on it.")
 			if L.kaz_fights_lost > 0:
 				c.known.append("Kaz beat you once. He's bigger than he looks sitting down.")
@@ -544,6 +570,7 @@ static func _sa_man(r: Rackets, out: Array) -> void:
 	c.unknown.append("Who sent him, and who he's talked to.")
 	match L.sa:
 		QuarterLeads.Sa.KNOWN:
+			c.offered = true  # (his to take to Rourke or keep)
 			c.leads.append("Rourke would want to know. Or you could keep it to yourself.")
 			_mark(c, OWL_DOOR, "Rourke", false, ROURKE)
 		QuarterLeads.Sa.TOLD:

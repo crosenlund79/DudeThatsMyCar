@@ -62,6 +62,11 @@ var lefty_at := Vector2.INF
 ## the open cases' names for the key.
 var work: Array = []
 var work_cases: Array = []
+## M016: the title of the job Danny follows ("" none); the ordinary doors that
+## open tonight ([{pos, open}], drawn as small warm dots once zoomed in to the
+## streets).
+var tracked_title := ""
+var doors: Array = []
 ## The "back to Danny" button in the key.
 var recentre_rect := Rect2()
 var dragging := false
@@ -250,6 +255,12 @@ func _draw() -> void:
 	if scale_px < BUILDINGS_BELOW:
 		_draw_building_labels(view, taken)
 	drawn_labels = taken
+	if scale_px < STREETS_BELOW:  # M016: the ordinary doors open tonight, once the streets are named
+		for dr in doors:
+			var dp := to_screen(dr.pos)
+			if map_rect.has_point(dp):
+				draw_circle(dp, 2.6, Color(Minimap.DOOR_OPEN if dr.open else Minimap.DOOR_STAFF, 0.95))
+				draw_circle(dp, 2.6, Color("1b1611"), false, 0.8)
 	for l in landmarks:
 		var at := to_screen(l.pos)
 		if not map_rect.has_point(at):
@@ -262,8 +273,8 @@ func _draw() -> void:
 		var at2 := to_screen(pl.pos)
 		if map_rect.has_point(at2):
 			draw_texture_rect(pl.tex, Rect2(at2 - Vector2(ICON * 0.81 * 0.5, ICON), Vector2(ICON * 0.81, ICON)), false)
-			if scale_px < LANDMARKS_BELOW:  # M010: the businesses by name from medium zoom
-				_label(at2 + Vector2(0, 14), _place_name(pl.id), 11, LANDMARK)
+			if scale_px < LANDMARKS_BELOW:  # M010: the businesses by name from medium zoom (M016: never over another)
+				_label_free(at2 + Vector2(0, 14), _place_name(pl.id), 11, LANDMARK, taken)
 	if lefty_at != Vector2.INF and map_rect.has_point(to_screen(lefty_at)):
 		var lp := to_screen(lefty_at)
 		draw_circle(lp, 4.0, COPPER)
@@ -275,18 +286,26 @@ func _draw() -> void:
 			jp -= Vector2(0, ICON * 0.4)
 		draw_arc(jp, 21.0, 0.0, TAU, 40, Color(COPPER, 0.9), 2.0)
 		draw_arc(jp, 25.0, 0.0, TAU, 40, Color(COPPER, 0.35), 1.0)
-	for wm in work:  # M015
+	for wm in work:  # M015; M016 the painted marks, the job he follows ringed and always named
 		var wp := to_screen(wm.pos)
 		if not map_rect.has_point(wp):
 			continue
-		if bool(wm.sure):
-			draw_arc(wp, 13.0, 0.0, TAU, 32, Color(COPPER, 0.95), 2.0)
-			draw_circle(wp, 3.0, COPPER)
+		var tracked := bool(wm.get("tracked", false))
+		if bool(wm.sure) or tracked:
+			draw_arc(wp, 15.0 if tracked else 13.0, 0.0, TAU, 32, Color(COPPER, 0.95), 2.0)
 		else:
 			for k in 10:
 				draw_arc(wp, 13.0, k * TAU / 10.0, k * TAU / 10.0 + TAU / 20.0, 4, Color(COPPER, 0.75), 1.5)
-		if scale_px < LANDMARKS_BELOW:
+		var tex: Texture2D = minimap.work_icons.get(WorkMarkers.icon_kind(wm)) if minimap != null else null
+		if tex != null:
+			var sz := 22.0 if tracked else 18.0
+			draw_texture_rect(tex, Rect2(wp - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), false)
+		else:
+			draw_circle(wp, 3.0, COPPER)
+		if tracked:
 			_label(wp + Vector2(0, -20), String(wm.label), 11, COPPER)
+		elif scale_px < LANDMARKS_BELOW:
+			_label_free(wp + Vector2(0, -20), String(wm.label), 11, COPPER, taken)
 	if car != Vector2.INF and map_rect.has_point(to_screen(car)):
 		draw_set_transform(to_screen(car), car_heading, Vector2.ONE)
 		draw_rect(Rect2(-7, -3.5, 14, 7), COPPER)
@@ -426,12 +445,23 @@ func _draw_key() -> void:
 	_dashed(Vector2(x, y + 10.0), Vector2(x + 24.0, y + 10.0), BORDER, false)
 	_text(Vector2(x + 28.0, y + 15.0), "District border", 13, INK)
 	y += 34.0
-	if not work_cases.is_empty():  # M015
-		draw_arc(Vector2(x + 10.0, y + 9.0), 7.0, 0.0, TAU, 20, COPPER, 1.8)
-		_text(Vector2(x + 28.0, y + 15.0), "Work (dashed: a hunch)", 13, INK)
+	if not doors.is_empty():  # M016
+		draw_circle(Vector2(x + 10.0, y + 9.0), 3.0, Minimap.DOOR_OPEN)
+		_text(Vector2(x + 28.0, y + 15.0), "A door open tonight", 13, INK)
 		y += 22.0
+	if not work.is_empty() and minimap != null and not minimap.work_icons.is_empty():  # M016: the kinds of mark
+		for row in [["available", "Work on offer"], ["hunch", "A hunch"], ["active", "Work under way"], ["tracked", "The job you follow"]]:
+			if work.any(func(m: Dictionary) -> bool: return WorkMarkers.icon_kind(m) == row[0]):
+				draw_texture_rect(minimap.work_icons[row[0]], Rect2(Vector2(x + 1.0, y), Vector2(18, 18)), false)
+				_text(Vector2(x + 28.0, y + 15.0), String(row[1]), 13, INK)
+				y += 22.0
+	if not work_cases.is_empty():  # M015
+		if minimap == null or minimap.work_icons.is_empty():
+			draw_arc(Vector2(x + 10.0, y + 9.0), 7.0, 0.0, TAU, 20, COPPER, 1.8)
+			_text(Vector2(x + 28.0, y + 15.0), "Work (dashed: a hunch)", 13, INK)
+			y += 22.0
 		for t in work_cases.slice(0, 4):
-			_text(Vector2(x + 8.0, y + 12.0), "- " + String(t), 12, INK)
+			_text(Vector2(x + 8.0, y + 12.0), ("» " if String(t) == tracked_title else "- ") + String(t), 12, COPPER if String(t) == tracked_title else INK)
 			y += 16.0
 		y += 10.0
 	if job_text != "":
@@ -478,6 +508,18 @@ func _wrap(s: String, px: int, width: float) -> Array:
 func _text(at: Vector2, s: String, px: int, col: Color) -> void:
 	if _font != null:
 		draw_string(_font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+
+
+## M016: a label only where no other one is (the boxes already taken) and wholly on the map, and then taken itself.
+func _label_free(centre_at: Vector2, s: String, px: int, col: Color, taken: Array[Rect2]) -> void:
+	if _font == null:
+		return
+	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var box := Rect2(centre_at - Vector2(w * 0.5 + 2.0, px), Vector2(w + 4.0, px + 4.0))
+	if not map_rect.encloses(box) or taken.any(func(t: Rect2) -> bool: return t.intersects(box)):
+		return
+	taken.append(box)
+	_label(centre_at, s, px, col)
 
 
 func _label(centre_at: Vector2, s: String, px: int, col: Color) -> void:

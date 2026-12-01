@@ -99,6 +99,7 @@ func open_menu(on: bool) -> void:
 		game.casework.refresh()  # M015: the case sheets as they stand
 		hud.game_menu.cases = game.casework.sheets
 		hud.game_menu.markers_on = game.casework.shown()
+		hud.game_menu.tracked = game.casework.tracked  # M016
 		hud.game_menu.can_load = save_path != "" and FileAccess.file_exists(save_path)
 		hud.game_menu.dev_on = bool(game.prefs.get_pref("dev_tools"))  # M015
 		hud.game_menu.dev_categories = game.dev.menu_list() if hud.game_menu.dev_on else []
@@ -146,6 +147,16 @@ func menu_action(what: String) -> void:
 			hud.game_menu.dev_categories = game.dev.menu_list()
 			hud.game_menu.say("Developer tools switched on - for testing.")
 		_:
+			if what.begins_with("track:"):  # M016: follow a job from the Journal, or stop
+				var id := what.substr(6)
+				var title := ""
+				for c in game.casework.sheets:
+					if c.id == id:
+						title = String(c.title)
+				if game.casework.track(id):
+					hud.game_menu.tracked = game.casework.tracked
+					hud.game_menu.say(("Following: %s." % title) if id != "" else "Not following any job.")
+				return
 			if what.begins_with("dev:"):  # M015: a developer tool
 				var out := game.dev.run(what.substr(4))
 				if bool(out.close):

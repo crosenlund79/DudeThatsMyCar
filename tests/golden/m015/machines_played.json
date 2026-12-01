@@ -494,6 +494,7 @@
 			],
 			"night": 1.0
 		},
+		"journal": {},
 		"place": {
 			"facing": -3.022,
 			"minute": 1527.617,
