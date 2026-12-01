@@ -656,6 +656,11 @@
 				]
 			}
 		],
+		"travel": {
+			"found": [
+				"place/home"
+			]
+		},
 		"voices": {
 			"heard": [
 				"augie_greeting",

@@ -751,6 +751,14 @@
 				]
 			}
 		],
+		"travel": {
+			"found": [
+				"place/copper_owl",
+				"place/home",
+				"stand/riverside/hotel",
+				"stand/yards/front"
+			]
+		},
 		"voices": {
 			"heard": [
 				"augie_greeting",

@@ -242,6 +242,7 @@ image is its window light at night and is replaced separately. Cars and people f
 | `props/rail_bridge` | `custom/graphics/props/rail_bridge.png` | 272x352 | sprite (image, scaled to its display size) | 272x352 | M015: the railroad's bridge over the Wharf Street underpass from above - four tracks on ballast across it (along x), riveted girders between. Raised over the road. |
 | `props/stall_a` | `custom/graphics/props/stall_a.png` | 160x96 | sprite (image, scaled to its display size) | 76x46 | M015: a market stall shut for the night, red-striped canvas (wall side at the top). |
 | `props/stall_b` | `custom/graphics/props/stall_b.png` | 160x96 | sprite (image, scaled to its display size) | 76x46 | M015: a market stall shut for the night, green-striped canvas. |
+| `props/taxi_sign` | `custom/graphics/props/taxi_sign.png` | 64x64 | sprite (image, scaled to its display size) | 24x24 | M016 a cab stand's round enamel sign on its post: TAXI / STAND on cream in a black-and-amber checker ring (raised over the post). |
 | `props/trash_can` | `custom/graphics/props/trash_can.png` | 48x48 | sprite (image, scaled to its display size) | 18x18 | Ash can. |
 | `props/tree` | `custom/graphics/props/tree.png` | 192x192 | sprite (image, scaled to its display size) | 96x96 | M008: a plane tree's crown from above (raised: its trunk is hidden beneath). |
 | `props/truck` | `custom/graphics/props/truck.png` | 224x96 | sprite (image, scaled to its display size) | 104x44 | M008: a parked 1930s stake truck from above, nose right (+X); static and solid (not drivable). |

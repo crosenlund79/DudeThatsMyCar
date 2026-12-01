@@ -129,6 +129,15 @@ func _prop(kind: String, pos: Vector2, rot: float = 0.0, solid: Variant = 0.0, h
 	d.props.append(p)
 
 
+## M016: a cab stand - an enamel TAXI sign on a post at the kerb (`sign`) and
+## a cab waiting in the road beside it (scenery, solid: `cab`, facing `rot`),
+## in the district's own coordinates. Danny takes a cab at the sign (Travel).
+func _taxi_stand(id: String, stand_name: String, sign: Vector2, cab: Vector2, rot: float) -> void:
+	_prop("props/taxi_sign", sign, 0.0, 4.0, 26.0)
+	_prop("cars/taxi", cab, rot, Vector2(78, 34))
+	d.taxi_stands.append({"id": id, "name": stand_name, "pos": sign, "cab": cab, "rot": rot})
+
+
 ## M015.12: nothing solid in front of a room's door - a lamp post there slides
 ## along the kerb out of the way; a stall, a pushcart or a crate there goes.
 ## (Run once the rooms are added, in the district's own coordinates.)

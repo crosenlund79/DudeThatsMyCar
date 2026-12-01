@@ -38,6 +38,7 @@ const TOWER := "The Old Water Tower"
 static func create() -> DistrictLayout:
 	var w := LincolnTerrace.new()
 	w._build()
+	w._taxi_stand("belvedere", "the Belvedere", Vector2(4830, 1371), Vector2(4800, 1407), 0.0)  # M016
 	return w.d.shift(ORIGIN)
 
 

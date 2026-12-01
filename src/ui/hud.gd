@@ -271,8 +271,13 @@ func set_clock(night: int, time_text: String, late: bool) -> void:
 
 ## Wakes up to a new night: a moment of black with its title, then the city.
 func wake_up(night: int, time_text: String, news: String = "") -> void:
-	wake_label.text = "NIGHT %d\n%s\n\n%s" % [night, time_text, news if news != "" else "The street lamps are coming on."]
-	_wake_left = 3.0
+	black_card("NIGHT %d\n%s\n\n%s" % [night, time_text, news if news != "" else "The street lamps are coming on."], 3.0)
+
+
+## M016: a moment of black with a few words on it (a cab ride), fading back to the city.
+func black_card(text: String, seconds: float) -> void:
+	wake_label.text = text
+	_wake_left = seconds
 	wake_screen.visible = true
 	wake_screen.modulate.a = 1.0
 

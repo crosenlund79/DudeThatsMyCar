@@ -236,6 +236,7 @@ const SPECS := {
 	"props/barge": {"kind": "sprite", "template_size": Vector2i(480, 120), "display_size": Vector2(240, 60), "notes": "M015: a coal barge on the canal from above, bow to the right."},
 	"props/canopy_home": {"kind": "sprite", "template_size": Vector2i(120, 56), "display_size": Vector2(52, 24), "notes": "M016 the iron-and-glass canopy over the Marlowe Flats' street door, the house number on its edge and a lamp under it (wall side at the top)."},
 	"props/canopy_home_lit": {"kind": "light", "template_size": Vector2i(120, 56), "display_size": Vector2(52, 24), "notes": "M016 the canopy lamp's glow."},
+	"props/taxi_sign": {"kind": "sprite", "template_size": Vector2i(64, 64), "display_size": Vector2(24, 24), "notes": "M016 a cab stand's round enamel sign on its post: TAXI / STAND on cream in a black-and-amber checker ring (raised over the post)."},
 	"props/lanterns": {"kind": "sprite", "template_size": Vector2i(256, 48), "display_size": Vector2(140, 26), "notes": "M015: a string of red paper lanterns across a shopfront (wall side at the top)."},
 	"props/lanterns_lit": {"kind": "light", "template_size": Vector2i(256, 48), "display_size": Vector2(140, 26), "notes": "M015: the lanterns' glow."},
 	"props/porte_cochere": {"kind": "sprite", "template_size": Vector2i(256, 128), "display_size": Vector2(150, 75), "notes": "M015: the Belvedere's canopy over the pavement (wall side at the top): bronze edged in gilt, THE BELVEDERE along its front."},

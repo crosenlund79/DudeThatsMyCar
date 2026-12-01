@@ -69,6 +69,8 @@ func collect() -> Dictionary:
 		data["buildings"] = g.buildings.to_save()  # M016
 	if g.casework != null:
 		data["journal"] = g.casework.to_save()  # M016: the job he follows
+	if g.travel != null:
+		data["travel"] = g.travel.to_save()  # M016: the places he has found
 	return data
 
 

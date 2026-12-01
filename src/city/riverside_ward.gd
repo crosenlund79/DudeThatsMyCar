@@ -42,6 +42,7 @@ const ORIGIN := Vector2.ZERO
 static func create() -> DistrictLayout:
 	var w := RiversideWard.new()
 	w._build()
+	w._taxi_stand("hotel", "Hotel Marlowe", Vector2(2570, 729), Vector2(2540, 693), PI)  # M016
 	return w.d.shift(ORIGIN)
 
 

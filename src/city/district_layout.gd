@@ -53,6 +53,9 @@ var places := {}
 ## ("danny"), name (how the location line names it)}. Painted on the street;
 ## nothing ever puts a car into one or takes it out but driving.
 var bays: Array = []
+## M016: the cab stands: {id, name, pos (the TAXI sign on the kerb, where
+## Danny takes a cab), cab (the cab waiting at the kerb), rot} (Travel).
+var taxi_stands: Array = []
 
 
 ## M014: one of the district's named places (Vector2.INF when it has none by that name).
@@ -323,6 +326,9 @@ func shift(offset: Vector2) -> DistrictLayout:
 		e.rect = _moved(e.rect, offset)
 	for b in bays:  # M016
 		b.rect = _moved(b.rect, offset)
+	for ts in taxi_stands:  # M016
+		ts.pos += offset
+		ts.cab += offset
 	for k in places:  # M014
 		places[k] += offset
 	for plan in interiors:  # M012: rooms in the neighbouring districts

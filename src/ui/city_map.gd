@@ -67,6 +67,13 @@ var work_cases: Array = []
 ## streets).
 var tracked_title := ""
 var doors: Array = []
+## M016: the cab's "where to?" - the places on offer ([{id, label, pos, minutes,
+## fare}], Travel.destinations), the one chosen so far; `destination_chosen`
+## when one is taken (Enter, E, or a second click on it).
+signal destination_chosen(id: String)
+var fares: Array = []
+var fare_index := 0
+var _fare_rows: Array[Rect2] = []
 ## The "back to Danny" button in the key.
 var recentre_rect := Rect2()
 var dragging := false
@@ -217,9 +224,58 @@ func _clamp_centre() -> void:
 	centre.y = c.y if half.y * 2.0 >= city_rect.size.y else clampf(centre.y, city_rect.position.y + half.y, city_rect.end.y - half.y)
 
 
+## M016: the cab's destinations on the map; the first chosen and the map over it.
+func offer(options: Array) -> void:
+	fares = options
+	fare_index = 0
+	if not fares.is_empty():
+		_show_fare()
+	queue_redraw()
+
+
+## The next (+1) or the last (-1) destination.
+func step_fare(by: int) -> void:
+	if fares.is_empty():
+		return
+	fare_index = (fare_index + by + fares.size()) % fares.size()
+	_show_fare()
+
+
+func _show_fare() -> void:
+	centre = fares[fare_index].pos
+	_clamp_centre()
+	queue_redraw()
+
+
+## Takes the destination on show.
+func take_fare() -> void:
+	if not fares.is_empty():
+		destination_chosen.emit(String(fares[fare_index].id))
+
+
+## The destination whose pin or row is under a click (-1 none).
+func fare_at(screen: Vector2) -> int:
+	for i in _fare_rows.size():
+		if _fare_rows[i].has_point(screen):
+			return i
+	for i in fares.size():
+		if to_screen(fares[i].pos).distance_to(screen) < 14.0:
+			return i
+	return -1
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		var picked := fare_at(mb.position) if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not fares.is_empty() else -1
+		if picked >= 0:  # M016: a click picks a destination, a second click on it takes it
+			if picked == fare_index:
+				take_fare()
+			else:
+				fare_index = picked
+				_show_fare()
+			accept_event()
+			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed and recentre_rect.has_point(mb.position):
 				recentre()
@@ -306,6 +362,16 @@ func _draw() -> void:
 			_label(wp + Vector2(0, -20), String(wm.label), 11, COPPER)
 		elif scale_px < LANDMARKS_BELOW:
 			_label_free(wp + Vector2(0, -20), String(wm.label), 11, COPPER, taken)
+	for i in fares.size():  # M016: where the cab could take him
+		var fp := to_screen(fares[i].pos)
+		if not map_rect.has_point(fp):
+			continue
+		var on := i == fare_index
+		draw_circle(fp, 7.0 if on else 5.0, Color("e0a32a"))
+		draw_circle(fp, 7.0 if on else 5.0, Color("1b1611"), false, 1.2)
+		if on:
+			draw_arc(fp, 16.0, 0.0, TAU, 32, Color("e0a32a"), 2.0)
+			_label(fp + Vector2(0, -22), String(fares[i].label), 12, INK)
 	if car != Vector2.INF and map_rect.has_point(to_screen(car)):
 		draw_set_transform(to_screen(car), car_heading, Vector2.ONE)
 		draw_rect(Rect2(-7, -3.5, 14, 7), COPPER)
@@ -418,6 +484,9 @@ func _draw_street_names(view: Rect2) -> void:
 func _draw_key() -> void:
 	var x := size.x - MARGIN - KEY_WIDTH
 	var y := MARGIN + 4.0
+	if not fares.is_empty():  # M016: the cab's "where to?" instead of the key
+		_draw_fares(x, y)
+		return
 	_text(Vector2(x, y + 14.0), "THE CITY", 18, COPPER)
 	y += 34.0
 	var rows: Array = []
@@ -528,3 +597,30 @@ func _label(centre_at: Vector2, s: String, px: int, col: Color) -> void:
 	var w := _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	draw_string_outline(_font, centre_at - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4, Color("1b1611"))
 	draw_string(_font, centre_at - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+
+
+## M016: the cab's destinations down the key: each with its time and fare, the one chosen in amber.
+const FARE_ROWS := 14
+
+func _draw_fares(x: float, y: float) -> void:
+	_text(Vector2(x, y + 14.0), "WHERE TO?", 18, COPPER)
+	y += 30.0
+	_fare_rows = []
+	var first := clampi(fare_index - FARE_ROWS / 2, 0, maxi(0, fares.size() - FARE_ROWS))
+	for i in fares.size():
+		_fare_rows.append(Rect2())
+	for i in range(first, mini(fares.size(), first + FARE_ROWS)):
+		var f: Dictionary = fares[i]
+		var on := i == fare_index
+		var row := Rect2(x - 4.0, y, KEY_WIDTH, 34.0)
+		_fare_rows[i] = row
+		if on:
+			draw_rect(row, Color(COPPER, 0.2))
+		for line in _wrap(String(f.label), 13, KEY_WIDTH - 8.0).slice(0, 1):
+			_text(Vector2(x, y + 14.0), line, 13, Color("e0a32a") if on else INK)
+		_text(Vector2(x + 8.0, y + 29.0), "%d min   \u00b7   %s" % [roundi(float(f.minutes)), Rackets.dollars(int(f.fare))], 11, DIM)
+		y += 38.0
+	y += 8.0
+	for line in ["Up / Down or a click: choose", "Enter, E or a second click: go", "Esc: stay here"]:
+		_text(Vector2(x, y + 12.0), line, 12, DIM)
+		y += 17.0

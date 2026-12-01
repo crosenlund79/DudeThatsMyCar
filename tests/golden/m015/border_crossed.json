@@ -708,6 +708,16 @@
 				]
 			}
 		],
+		"travel": {
+			"found": [
+				"place/barber_shop",
+				"place/copper_owl",
+				"place/grocery",
+				"place/hardware",
+				"place/home",
+				"stand/riverside/hotel"
+			]
+		},
 		"voices": {
 			"heard": [
 				"augie_greeting",

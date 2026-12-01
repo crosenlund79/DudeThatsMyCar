@@ -58,6 +58,18 @@ func route(event: InputEvent) -> void:
 	if map_open and event.is_action_pressed(CityInput.RECENTRE):
 		hud.city_map.recentre()
 		return
+	if map_open and not hud.city_map.fares.is_empty():  # M016: the cab's "where to?"
+		if event.is_action_pressed("ui_up") or event.is_action_pressed(CityInput.UP) or event.is_action_pressed("ui_left") \
+				or event.is_action_pressed(CityInput.LEFT):
+			hud.city_map.step_fare(-1)
+			return
+		if event.is_action_pressed("ui_down") or event.is_action_pressed(CityInput.DOWN) or event.is_action_pressed("ui_right") \
+				or event.is_action_pressed(CityInput.RIGHT):
+			hud.city_map.step_fare(1)
+			return
+		if event.is_action_pressed("ui_accept") or event.is_action_pressed(CityInput.INTERACT):
+			hud.city_map.take_fare()
+			return
 	if map_open and (event.is_action_pressed(CityInput.MAP) or event.is_action_pressed(CityInput.MENU)):
 		show_map(false)
 		return
@@ -177,6 +189,10 @@ func menu_action(what: String) -> void:
 func show_map(on: bool) -> void:
 	var player := game.player
 	map_open = on
+	if not on and not game.hud.city_map.fares.is_empty():  # M016: shut without a choice: no cab
+		game.hud.city_map.offer([])
+		if game.travel != null:
+			game.travel.cancelled()
 	game.root.get_tree().paused = on
 	var here := game.world.layout_at(player.body().global_position)
 	game.hud.show_map(on, player.body().global_position, here.bounds if here != null else game.layout.bounds)
@@ -185,6 +201,13 @@ func show_map(on: bool) -> void:
 		update_map()
 	# M008: the mouse drags the city map round while it is open
 	game.mouse(on)
+
+
+## M016: the cab's destination taken on the map: the ride, then the map shut.
+func take_cab(dest_id: String) -> void:
+	game.hud.city_map.offer([])
+	game.travel.ride(dest_id)
+	show_map(false)
 
 
 ## M006: how Danny is (C or Esc closes). The world waits meanwhile.

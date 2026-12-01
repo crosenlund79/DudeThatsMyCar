@@ -199,6 +199,7 @@ var quarter_life: QuarterLife  ## M015.12: the new quarters' rooms (src/quarters
 var buildings: Buildings  ## M016: the city's ordinary buildings (src/buildings/)
 var casework: Casework  ## M015: the case sheets and where the work points (src/jobs/)
 var route_guide: RouteGuide  ## M016: the dotted way to the job he follows (src/navigation/)
+var travel: Travel  ## M016: the cab stands and the rides (src/travel/)
 var work_markers: WorkMarkers  ## M015: the work's marks in the street
 var back_rooms: BackRooms  ## the card table, the wheel, the machines (src/gaming/)
 var fleet: Fleet  ## the parked cars (src/driving/)
@@ -261,6 +262,7 @@ func _ready() -> void:
 	run_overs = missions.add(game.make(&"run_overs", RunOvers))  # M015
 	quarter_life = missions.add(game.make(&"quarter_life", QuarterLife))  # M015.12
 	buildings = missions.add(game.make(&"buildings", Buildings))  # M016
+	travel = missions.add(game.make(&"travel", Travel))  # M016: the cab stands
 	dev = game.make(&"dev", DevTools)  # M015: for testing, from the game menu
 	gun_watch = game.make(&"gun_watch", GunWatch)  # M015
 	casework = game.make(&"casework", Casework)  # M015
@@ -385,6 +387,7 @@ func _ready() -> void:
 	missions.setup()  # M007: Danny's gun settles Rourke's job too; M009: Dutch's crate at Novak's in a talk
 	buildings.load_saved(saves.section("buildings"))  # M016: what happened in the ordinary rooms
 	casework.load_saved(saves.section("journal"))  # M016: the job he follows
+	travel.load_saved(saves.section("travel"))  # M016: the places he has found
 	player.fired.connect(func(muzzle: Vector2, dir: Vector2) -> void:
 		if not rival.is_down() and rival.near_miss(muzzle, dir):
 			rival.provoke())
@@ -413,6 +416,7 @@ func _ready() -> void:
 	hud.setup(resolver, layout.name)
 	hud.add_minimap(layout)
 	hud.game_menu.action.connect(modals.menu_action)  # M012: a click in the menu
+	hud.city_map.destination_chosen.connect(modals.take_cab)  # M016: the cab's destination
 	incident_views = IncidentViews.new()
 	add_child(incident_views)
 	incident_views.setup(resolver, incidents, load(Hud.FONT_PATH))

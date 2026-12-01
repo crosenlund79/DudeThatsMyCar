@@ -90,6 +90,7 @@ var buildings: Buildings  ## M016: the city's ordinary buildings - identities, r
 var quarter_life: QuarterLife  ## M015.12: the new quarters' rooms - the band, the dancers, a dance, a coffee (src/quarters/)
 var casework: Casework  ## M015: the case sheets and where the work points (src/jobs/)
 var route_guide: RouteGuide  ## M016: the dotted way to the job Danny follows (src/navigation/)
+var travel: Travel  ## M016: the cab stands and the rides (src/travel/)
 var modals: Modals
 var saves: Saves
 

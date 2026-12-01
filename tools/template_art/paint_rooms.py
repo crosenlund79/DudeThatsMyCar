@@ -20,8 +20,15 @@ The Journal's marks (M016.5), shared by the street, the minimap and the city map
 ui/work_available    - work on offer: a cream calling card pinned with a brass tack, two pencilled lines.
 ui/work_hunch        - work he only suspects: the same card, paler, a pencilled question mark.
 ui/work_active       - work under way: a brass lozenge with a pencil stroke across it.
-ui/work_tracked      - the job he has chosen to follow: the brass lozenge ringed in red pencil."""
+ui/work_tracked      - the job he has chosen to follow: the brass lozenge ringed in red pencil.
+
+The cab stands (M016.7):
+props/taxi_sign      - a round enamel sign on a post at the kerb: TAXI on cream inside a black-and-amber checker ring
+                       (raised; seen from above it floats over its post)."""
+import math
 import random
+
+TAU = math.tau
 
 from PIL import Image, ImageDraw
 
@@ -257,6 +264,31 @@ def work_tracked(seed=1731):
     return finish(grain(img, 3, seed), w, h)
 
 
+def taxi_sign(seed=1741):
+    """A cab stand's round enamel sign: TAXI in black on cream, a checker ring
+    of black and amber round it, chipped at the rim; the post's top under it."""
+    import math as _m
+    w = h = 64
+    img = new(w, h)
+    soft_blob(img, S(33), S(35), S(26), S(26), "#000000", 120, 3 * SS)
+    paint_shape(img, SP(ellipse_pts(32, 32, 27, 27)), "#141414", seed, outline=OUT, ow=1.2, wob=0.06, tex=0.15)
+    for k in range(20):  # the checker ring
+        a0 = TAU * k / 20.0
+        a1 = TAU * (k + 1) / 20.0
+        if k % 2 == 0:
+            pts = [(32 + _m.cos(a0) * 26, 32 + _m.sin(a0) * 26), (32 + _m.cos(a1) * 26, 32 + _m.sin(a1) * 26),
+                   (32 + _m.cos(a1) * 20, 32 + _m.sin(a1) * 20), (32 + _m.cos(a0) * 20, 32 + _m.sin(a0) * 20)]
+            paint_shape(img, SP(pts), "#e0a32a", seed + k, outline=None, wob=0.02, tex=0.1)
+    paint_shape(img, SP(ellipse_pts(32, 32, 19, 19)), "#efe4c4", seed + 30, outline=(40, 30, 20), ow=0.8, wob=0.05, tex=0.15,
+                light=(0.3, -1, 0.5))
+    text(img, (32, 31), "TAXI", 11, "#151210", font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", spacing=0.5)
+    text(img, (32, 41), "STAND", 5, "#5a4a30", font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", spacing=0.6)
+    for k in range(5):  # chips in the enamel
+        a = rnd_angle = (seed * 7 + k * 71) % 360 / 360.0 * TAU
+        soft_blob(img, S(32 + _m.cos(a) * 24), S(32 + _m.sin(a) * 24), S(1.6), S(1.2), "#3a2e22", 200, 0.3 * SS)
+    return finish(grain(img, 3, seed), w, h)
+
+
 ASSETS = {
     "interiors/mailboxes": mailboxes,
     "interiors/radiator": radiator,
@@ -272,4 +304,5 @@ ASSETS = {
     "ui/work_hunch": work_hunch,
     "ui/work_active": work_active,
     "ui/work_tracked": work_tracked,
+    "props/taxi_sign": taxi_sign,
 }

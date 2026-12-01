@@ -708,6 +708,13 @@
 				]
 			}
 		],
+		"travel": {
+			"found": [
+				"place/copper_owl",
+				"place/home",
+				"stand/riverside/hotel"
+			]
+		},
 		"voices": {
 			"heard": [
 				"augie_greeting",

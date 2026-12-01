@@ -860,6 +860,14 @@
 				]
 			}
 		],
+		"travel": {
+			"found": [
+				"place/copper_owl",
+				"place/grocery",
+				"place/home",
+				"stand/riverside/hotel"
+			]
+		},
 		"voices": {
 			"heard": [
 				"augie_greeting",

@@ -1033,6 +1033,24 @@ func _run(shots: Array) -> void:
 				_teleport_walker(Vector2(2380, 600), PI)
 				await _frames(60)
 				await _shot(s, false)
+			"m016_taxi_stand", "m016_taxi_map":
+				# M016: the cab stand outside the Hotel Marlowe; then the city map asking where to
+				main.weather.force("clear")
+				main.clock.set_time(22 * 60.0)
+				for pid in main.travel.network.places:
+					main.travel.found[pid] = true
+				var st: Dictionary = main.travel.network.stands.filter(func(x: Dictionary) -> bool: return x.district == "riverside")[0]
+				_teleport_walker((st.pos as Vector2) + ((st.pos as Vector2) - (st.cab as Vector2)).normalized() * 18.0, -PI * 0.5)
+				await _frames(40)
+				if s == "m016_taxi_stand":
+					await _shot(s, false)
+				else:
+					main.travel.hail(main.travel.spot_at(main.walker.global_position))
+					await _frames(3)
+					main.hud.city_map.step_fare(3)
+					await _frames(5)
+					await _shot(s, false)
+					main.modals.show_map(false)
 			"m015_notebook":
 				# M015: the Notebook as case sheets - Rourke's job, Lefty found out, Eddie's tip
 				main.weather.force("clear")

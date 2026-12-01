@@ -27,12 +27,13 @@ const SECTIONS := {
 	"incidents": {"type": TYPE_DICTIONARY, "owner": "StreetIncidents: tonight's incidents and their history"},
 	"buildings": {"type": TYPE_DICTIONARY, "owner": "Buildings (M016): what happened in each ordinary building's room"},
 	"journal": {"type": TYPE_DICTIONARY, "owner": "Casework (M016): the job Danny follows ({} when none)"},
+	"travel": {"type": TYPE_DICTIONARY, "owner": "Travel (M016): the places Danny has found, to take a cab to"},
 }
 
 ## The order the game puts a save back (each when the part it belongs to has
 ## been built - see main._ready): the books first, the place last.
 const RESTORE_ORDER := ["rackets", "voices", "districts", "incidents", "poker", "gun", "danny", "ward", "slots",
-	"buildings", "journal", "place", "cars"]
+	"buildings", "journal", "travel", "place", "cars"]
 
 ## M006: who Danny already knew in a game saved before the voices existed.
 const OLD_ACQUAINTANCES := ["augie_greeting", "rourke_greeting", "eddie_greeting", "eddie_sales"]

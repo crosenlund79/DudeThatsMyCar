@@ -732,6 +732,13 @@
 				]
 			}
 		],
+		"travel": {
+			"found": [
+				"place/copper_owl",
+				"place/grocery",
+				"place/home"
+			]
+		},
 		"voices": {
 			"heard": [
 				"augie_greeting"

@@ -9,6 +9,7 @@ extends RefCounted
 ## act on (M012). The order is the M003-M012 order and must stay so: when two
 ## spots overlap, the first wins.
 
+## (M016: a cab stand's sign comes after an incident, before a door.)
 ## M012: a person's ring is wider than his figure (drawn under it).
 const PERSON_RING := 24.0
 
@@ -67,6 +68,11 @@ func spot() -> Dictionary:
 	if not inc.is_empty() and inc.mercer == "" and inc.phase < (StreetIncidents.PHASES[inc.kind] as Array).size() - 1:
 		return {"id": "incident", "incident": inc.id,
 			"prompt": {"argument": "Step in", "exchange": "Walk over", "stop": "Have a word with the officer"}[inc.kind]}
+	# M016: a cab stand's sign
+	if game.travel != null:
+		var cab := game.travel.spot_at(at)
+		if not cab.is_empty():
+			return cab
 	var door := interiors.door_at(at)
 	if not door.is_empty():
 		door["id"] = "door"
@@ -122,6 +128,8 @@ func use(_at: Vector2) -> bool:
 		hud.show_notice(s.text)
 	elif s.id == "stand":
 		player.stand()
+	elif s.id == "taxi":
+		game.travel.hail(s)  # M016
 	elif game.buildings != null and game.buildings.handles_spot(String(s.id)):
 		game.buildings.use_spot(s)  # M016: the lights
 	elif s.get("routine", false):
