@@ -100,6 +100,7 @@ func open_menu(on: bool) -> void:
 		hud.game_menu.cases = game.casework.sheets
 		hud.game_menu.markers_on = game.casework.shown()
 		hud.game_menu.tracked = game.casework.tracked  # M016
+		hud.game_menu.guidance = game.route_guide.mode()
 		hud.game_menu.can_load = save_path != "" and FileAccess.file_exists(save_path)
 		hud.game_menu.dev_on = bool(game.prefs.get_pref("dev_tools"))  # M015
 		hud.game_menu.dev_categories = game.dev.menu_list() if hud.game_menu.dev_on else []
@@ -141,6 +142,10 @@ func menu_action(what: String) -> void:
 			game.casework.set_shown(not game.casework.shown())
 			hud.game_menu.markers_on = game.casework.shown()
 			hud.game_menu.say("Work is marked in the street." if hud.game_menu.markers_on else "No marks in the street - the notebook and the map still have them.")
+		"guidance":  # M016: the route guidance - dots, the mark only, or off (a preference)
+			hud.game_menu.guidance = game.route_guide.cycle_mode()
+			hud.game_menu.say("Route guidance: %s." % RouteGuide.MODE_NAMES[hud.game_menu.guidance] + (
+				" The Journal and the map still keep the job." if hud.game_menu.guidance == "off" else ""))
 		"dev_on":  # M015: the developer tools switched on (a preference)
 			game.prefs.set_pref("dev_tools", true)
 			hud.game_menu.dev_on = true

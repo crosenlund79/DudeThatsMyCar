@@ -59,8 +59,9 @@ var cases: Array = []
 var case_index := 0
 var case_scroll := 0
 var markers_on := true
-## M016: the id of the case Danny follows ("" none).
+## M016: the id of the case Danny follows ("" none), and how he is guided to it (RouteGuide.MODES).
 var tracked := ""
+var guidance := "route"
 ## A line under the entries ("Saved: Night 2, 11:40 PM").
 var status := ""
 ## Whether there is a save to go back to (Load is greyed out otherwise).
@@ -243,7 +244,8 @@ func choose(i: int) -> String:
 ## scroll the sheet, Enter switches the work marks in the street on or off
 ## ("markers": the game keeps the preference). "?" when not the page's key.
 ## M016 (the Journal): Tab the next section (active, available, completed),
-## T follow the case on show or stop following it ("track:<id>", "track:").
+## T follow the case on show or stop following it ("track:<id>", "track:"),
+## G the route guidance's next setting ("guidance").
 func _notebook_key(event: InputEvent) -> String:
 	var n := cases.size()
 	if event.is_action("ui_accept") or event.is_action(CityInput.INTERACT) or event.is_action(CityInput.HANDBRAKE):
@@ -255,6 +257,8 @@ func _notebook_key(event: InputEvent) -> String:
 	if event.is_action(CityInput.SWITCH):
 		next_section()
 		return ""
+	if event is InputEventKey and event.pressed and (event.physical_keycode == KEY_G or event.keycode == KEY_G):
+		return "guidance"
 	if event.is_action("ui_left") or event.is_action(CityInput.LEFT):
 		case_index = (case_index + n - 1) % n
 		case_scroll = 0
@@ -411,7 +415,8 @@ func _refresh() -> void:
 			else:
 				_sections()
 				_case_sheet()
-			_page_box.add_child(_label("Enter: work marked in the street - %s" % ("on" if markers_on else "off"), _serif, 12, INK_DIM))
+			_page_box.add_child(_label("Enter: work marked in the street - %s     G: route guidance - %s" % [
+				"on" if markers_on else "off", RouteGuide.MODE_NAMES.get(guidance, guidance)], _serif, 12, INK_DIM))
 		"controls":
 			_heading("Controls")
 			# two columns on the card: on foot and driving; the city, the tables and a fight

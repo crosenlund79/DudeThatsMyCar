@@ -25,7 +25,7 @@ const PREF := "work_markers"
 var game: Game
 var markers: WorkMarkers
 ## The sheets as last drawn up, and their marks placed: [{pos, label, sure,
-## case, case_id, kind, tracked, at}].
+## case, case_id, kind, tracked, at, case_ids (every case the mark stands for)}].
 var sheets: Array = []
 var marks: Array = []
 ## M016: the id of the case Danny follows ("" none).
@@ -83,6 +83,8 @@ func refresh() -> void:
 func place(raw: Array) -> Array:
 	var out := []
 	var room := game.interiors.current.id if game.interiors != null and game.interiors.current != null else ""
+	# M016: with the route guidance off the followed job's mark is drawn like any other
+	var guided := game.route_guide == null or game.route_guide.mode() != "off"
 	for m in raw:
 		var id := String(m.at)
 		var inside := String(m.inside)
@@ -92,8 +94,8 @@ func place(raw: Array) -> Array:
 			continue
 		var pos: Vector2 = game.locations.at(id)
 		var mark := {"pos": pos, "label": m.label, "sure": m.sure, "case": m.case, "case_id": String(m.get("case_id", "")),
-			"kind": String(m.get("kind", Casebook.ACTIVE)), "tracked": tracked != "" and String(m.get("case_id", "")) == tracked,
-			"at": id}
+			"kind": String(m.get("kind", Casebook.ACTIVE)), "tracked": guided and tracked != "" and String(m.get("case_id", "")) == tracked,
+			"at": id, "case_ids": [String(m.get("case_id", ""))]}
 		var same := -1
 		for i in out.size():
 			if (out[i].pos as Vector2).distance_to(pos) < 4.0:
@@ -110,6 +112,7 @@ func place(raw: Array) -> Array:
 		if String(mark.label) != String(first.label) and not String(first.label).contains(String(mark.label)):
 			first.label = "%s · %s" % [first.label, mark.label]
 		first.sure = bool(first.sure) or bool(mark.sure)
+		(first.case_ids as Array).append_array(mark.case_ids)
 	return out
 
 
@@ -152,7 +155,7 @@ func target() -> Dictionary:
 		return {}
 	var best := {}
 	for m in marks:
-		if String(m.case_id) == tracked or (bool(m.tracked)):
+		if (m.case_ids as Array).has(tracked):
 			if best.is_empty() or (bool(m.sure) and not bool(best.sure)):
 				best = m
 	return best

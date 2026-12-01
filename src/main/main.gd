@@ -198,6 +198,7 @@ var run_overs: RunOvers  ## M015: somebody knocked down by Danny's car (src/crim
 var quarter_life: QuarterLife  ## M015.12: the new quarters' rooms (src/quarters/)
 var buildings: Buildings  ## M016: the city's ordinary buildings (src/buildings/)
 var casework: Casework  ## M015: the case sheets and where the work points (src/jobs/)
+var route_guide: RouteGuide  ## M016: the dotted way to the job he follows (src/navigation/)
 var work_markers: WorkMarkers  ## M015: the work's marks in the street
 var back_rooms: BackRooms  ## the card table, the wheel, the machines (src/gaming/)
 var fleet: Fleet  ## the parked cars (src/driving/)
@@ -263,6 +264,7 @@ func _ready() -> void:
 	dev = game.make(&"dev", DevTools)  # M015: for testing, from the game menu
 	gun_watch = game.make(&"gun_watch", GunWatch)  # M015
 	casework = game.make(&"casework", Casework)  # M015
+	route_guide = game.make(&"route_guide", RouteGuide)  # M016
 	_load_game()
 	layout = RiversideWard.create()
 	city = City.new()
@@ -279,6 +281,9 @@ func _ready() -> void:
 	add_child(work_markers)
 	work_markers.setup(load(Hud.FONT_PATH), resolver)  # M016: with the painted marks
 	casework.attach(work_markers)
+	var route_dots := RouteDots.new()  # M016: the way to the job he follows, on the ground
+	add_child(route_dots)
+	route_guide.attach(route_dots)
 	plates = EntrancePlates.new()
 	add_child(plates)
 	plates.setup(resolver)
@@ -601,6 +606,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
 	elif what == NOTIFICATION_PREDELETE:
+		if route_guide != null:
+			route_guide.release()  # M016: no car grid left building on a thread
 		game.release()  # M014: the directors and the Game refer to each other: let them all go
 
 
@@ -619,6 +626,7 @@ func _process(delta: float) -> void:
 	if not paused:
 		gun_watch.update(delta)  # M015: a gun in his hand, out in the open
 		casework.update(delta)  # M015: where the work points
+		route_guide.update(delta)  # M016: the dotted way to the job he follows
 		police.beat_life(delta)  # M015: the beat cops' posts and moods
 
 

@@ -1022,6 +1022,17 @@ func _run(shots: Array) -> void:
 					await _frames(5)
 					await _shot(s, false)
 					main.modals.show_map(false)
+			"m016_route":
+				# M016: the dotted way to the followed job (Lindqvist's), from outside Danny's door
+				main.weather.force("clear")
+				main.clock.set_time(22 * 60.0)
+				main.game.prefs.set_pref(RouteGuide.PREF, "route")
+				main.rackets.job.stage = RourkeJob.Stage.ACCEPTED
+				main.casework.refresh()
+				main.casework.track("rourke_lindqvist")
+				_teleport_walker(Vector2(2380, 600), PI)
+				await _frames(60)
+				await _shot(s, false)
 			"m015_notebook":
 				# M015: the Notebook as case sheets - Rourke's job, Lefty found out, Eddie's tip
 				main.weather.force("clear")
