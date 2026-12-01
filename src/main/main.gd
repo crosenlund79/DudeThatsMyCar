@@ -288,6 +288,9 @@ func _ready() -> void:
 	add_child(work_markers)
 	work_markers.setup(load(Hud.FONT_PATH), resolver)  # M016: with the painted marks
 	casework.attach(work_markers)
+	game.zone_audio = ZoneAudio.new()  # M016: the zones' sounds (where the user has supplied them)
+	add_child(game.zone_audio)
+	game.zone_audio.setup(resolver)
 	var route_dots := RouteDots.new()  # M016: the way to the job he follows, on the ground
 	add_child(route_dots)
 	route_guide.attach(route_dots)
@@ -639,6 +642,23 @@ func _process(delta: float) -> void:
 		police.beat_life(delta)  # M015: the beat cops' posts and moods
 
 
+## M016: the zones' sounds where the listener is (AudioZones; the district's sources made the first time).
+func _zone_listen(at: Vector2, delta: float) -> void:
+	var za := game.zone_audio
+	if za == null or world == null:
+		return
+	var here := world.district_at(at)
+	if here == "":
+		return
+	if not za.has_sources(here):
+		za.set_sources(here, AudioZones.sources(world.layouts[here], buildings.directory.by_district.get(here, []) if buildings != null else []))
+	var room := interiors.current
+	var template := ""
+	if room != null and room.id.begins_with("bld/") and buildings != null:
+		template = String(buildings.directory.record(BuildingDirectory.building_of(room.id)).get("template", ""))
+	za.update(at, here, template, room != null, clock.minute, weather.rain_strength(), delta)
+
+
 func _update_view(delta: float) -> void:
 	camera.update_camera(delta)
 	# M010: drowsy before dawn - kept out of the way of talk, cards and scenes
@@ -702,3 +722,4 @@ func _update_view(delta: float) -> void:
 	else:
 		soundscape.update_listener(focus, interiors.current if player.on_foot() else null, not player.on_foot(),
 			clock.activity(), delta)
+	_zone_listen(focus if opening == null else camera.eye(), delta)

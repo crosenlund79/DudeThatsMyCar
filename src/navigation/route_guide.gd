@@ -86,6 +86,8 @@ func update(delta: float) -> void:
 		and not game.films.playing()
 	if show and focus.distance_to(t.pos) < ARRIVED:
 		show = false  # there
+		if not route.is_empty() and game.zone_audio != null:
+			game.zone_audio.cue("arrived", focus)
 	if not show:
 		_clear()
 		return

@@ -278,7 +278,8 @@ func use_spot(s: Dictionary) -> void:
 		return
 	directory.states.toggle_lights(rid)
 	_apply_state(directory.record(rid), rooms[rid].view)
-	game.soundscape.play("places/door", -18.0)
+	if game.zone_audio == null or not game.zone_audio.cue("light_switch", game.walker.global_position):
+		game.soundscape.play("places/door", -18.0)  # (the latch's click, until a switch is recorded)
 
 
 func to_save() -> Dictionary:

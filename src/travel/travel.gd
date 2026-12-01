@@ -154,6 +154,8 @@ func ride(dest_id: String) -> bool:
 	game.interiors.update_player(arrive)
 	game.camera.snap_to(walker)
 	game.soundscape.play("places/door", -14.0)  # the cab's door
+	if game.zone_audio != null:
+		game.zone_audio.cue("cab_away", arrive)  # M016.9: the cab pulling away (if somebody has recorded it)
 	game.hud.show_notice("The cab sets you down: %s. %s." % [String(dest.label), Rackets.dollars(int(dest.fare))])
 	stats.rides += 1
 	stats.minutes += float(dest.minutes)

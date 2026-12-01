@@ -1,0 +1,59 @@
+extends SceneTree
+## Writes docs/AUDIO_HOOKS.md - every optional sound the city's audio zones
+## and event cues will play once somebody supplies it (AudioZones), and where
+## the street's voice lines are listed:
+##   godot --headless --path . -s tests/support/audio_hooks_writer.gd
+## tests/unit/test_audio_hooks_doc.gd checks the file stays in step.
+
+const OUT := "res://docs/AUDIO_HOOKS.md"
+const KIND_TEXT := {
+	"bed": "a zone's bed - loops under the street wherever that zone is strong (Ambience level)",
+	"room": "a room's bed - loops inside an ordinary room of that kind (Ambience level)",
+	"emitter": "a one-shot heard now and then a little way off where that zone is strongest (Ambience level, falls off with distance)",
+	"cue": "an event's sound, played when it happens (Effects level)",
+}
+
+
+func _initialize() -> void:
+	var f := FileAccess.open(OUT, FileAccess.WRITE)
+	f.store_string(render())
+	f.close()
+	print("wrote ", OUT)
+	quit()
+
+
+static func render() -> String:
+	var out: Array[String] = []
+	out.append("# Audio hooks - sounds the city is ready for")
+	out.append("")
+	out.append("Generated from `src/audio/audio_zones.gd` by `tests/support/audio_hooks_writer.gd`; do not edit by hand.")
+	out.append("")
+	out.append("M016 lays the foundation for the city's sound by place: six outdoor zones (residential, commercial,")
+	out.append("industrial, waterfront, nightlife, railway), worked out from each district's own places (the water's")
+	out.append("edges, the rails and the El, the clubs and hotels, the open shops, the workshops and sheds, the flats)")
+	out.append("and blended at the listener with distance, the hour (quieter after one and after three), indoors or out")
+	out.append("and the rain; and two kinds of ordinary room (a business, a home). The sounds below are optional: none")
+	out.append("ships and nothing is synthesised for them, so until a file exists the game plays exactly what it did")
+	out.append("before (the street's, alley's and river's beds, the rain, the clubs and rooms are unchanged).")
+	out.append("")
+	out.append("To supply one, put a file named for it in `custom/audio/` - e.g. `custom/audio/ambience/zone_waterfront.ogg`")
+	out.append("(`.ogg`, `.wav` or `.mp3`) - next to the exported game or in the project. It is picked up at the next")
+	out.append("start; a bed loops over its whole length. A file that cannot be read is skipped with a warning.")
+	out.append("")
+	out.append("The street's short exchanges have their own list of lines to record: `docs/STREET_VOICES.md`.")
+	out.append("")
+	for kind in ["bed", "room", "emitter", "cue"]:
+		out.append("## %s" % {"bed": "Zone beds", "room": "Room beds", "emitter": "Zone one-shots", "cue": "Event cues"}[kind])
+		out.append("")
+		out.append(KIND_TEXT[kind] + ".")
+		out.append("")
+		out.append("| File (`custom/audio/...`) | Zone / event | What it is |")
+		out.append("| --- | --- | --- |")
+		for e in AudioZones.inventory():
+			if e.kind == kind:
+				out.append("| `%s` | %s | %s |" % [e.name, e.zone, e.use])
+		out.append("")
+	out.append("Suggested lengths: beds 30-90 s, seamless; one-shots 1-4 s; cues under 2 s. Levels: the game sets them")
+	out.append("(beds about -15 to -34 dB by the zone's weight); master them at a normal level without limiting.")
+	out.append("")
+	return "\n".join(out)

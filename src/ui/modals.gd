@@ -174,6 +174,8 @@ func menu_action(what: String) -> void:
 						title = String(c.title)
 				if game.casework.track(id):
 					hud.game_menu.tracked = game.casework.tracked
+					if id != "" and game.zone_audio != null:
+						game.zone_audio.cue("journal_follow")
 					hud.game_menu.say(("Following: %s." % title) if id != "" else "Not following any job.")
 				return
 			if what.begins_with("dev:"):  # M015: a developer tool
