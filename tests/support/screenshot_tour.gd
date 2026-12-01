@@ -947,6 +947,34 @@ func _run(shots: Array) -> void:
 				main.world.load_now(at[0])
 				await _frames(60 * 2)
 				await _shot(s, false)
+			"m016_stair_hall", "m016_corner_shop", "m016_diner", "m016_storage", "m016_chapel", "m016_hotel_lobby",\
+					"m016_pool_hall", "m016_workshop", "m016_flat", "m016_rooming_house", "m016_nightclub", "m016_office":
+				# M016: an ordinary building's room made from each template, Danny inside by its door
+				main.weather.force("clear")
+				main.clock.set_time(21 * 60 + 40.0)
+				var tpl: String = String(s).trim_prefix("m016_")
+				var rec := {}
+				for d in ["riverside", "halloran", "market", "terrace", "yards"]:
+					for r in main.buildings.directory.by_district[d]:
+						if rec.is_empty() and r.template == tpl and (r.access != "locked" or tpl == "flat"):
+							rec = r
+				if not rec.is_empty():
+					if rec.district != "riverside":
+						main.world.load_now(rec.district)
+					var plan: InteriorPlan = main.buildings.plan_of(rec)
+					main.buildings.make(rec)
+					_teleport_walker(plan.inside_door(0, 30.0), (-(rec.side as Vector2)).angle())
+					main.interiors.update_player(main.walker.global_position)
+					main.interiors.snap()
+					await _frames(60)
+					await _shot(s, false)
+			"m016_street_doors":
+				# M016: Marlowe Avenue's doors - plates warm, amber and pewter, doorways lit or shut
+				main.weather.force("clear")
+				main.clock.set_time(22 * 60.0)
+				_teleport_walker(Vector2(1300, 640), 0.0)
+				await _frames(60)
+				await _shot(s, false)
 			"m015_notebook":
 				# M015: the Notebook as case sheets - Rourke's job, Lefty found out, Eddie's tip
 				main.weather.force("clear")

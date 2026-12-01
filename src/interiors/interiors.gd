@@ -31,6 +31,8 @@ var solids: StaticBody2D
 var current: InteriorPlan = null
 ## district id -> {holder: Node2D, plans: Array, views: Array, layout}
 var _districts := {}
+## M016: the ordinary buildings' rooms made near Danny: plan id -> {holder, plan, view}.
+var _rooms := {}
 var _resolver: AssetResolver
 ## M012: furniture boxes by "plan id/kind" (to take one away).
 var _shapes := {}
@@ -62,41 +64,7 @@ func add_district(l: DistrictLayout, city: City, parent: Node) -> Array:
 	var new_plans: Array = []
 	for plan in l.interiors:
 		var p: InteriorPlan = plan
-		for box in p.solid_boxes():
-			_box(walls, box.get_center(), box.size, 0.0)
-		for f in p.furniture:
-			if f.has("box"):
-				_shapes[p.id + "/" + String(f.kind)] = _box(walls, f.pos, f.box, f.get("rot", 0.0))
-			elif f.has("radius"):
-				var shape := CollisionShape2D.new()
-				var circle := CircleShape2D.new()
-				circle.radius = f.radius
-				shape.shape = circle
-				shape.position = f.pos
-				walls.add_child(shape)
-		var host: BuildingView = city.buildings[city.building_index(p.building)]
-		# warm light on the pavement at every door you can walk through, and
-		# the open door drawn in the wall so the entrance shows on the facade
-		for i in p.doors.size():
-			if p.doors[i].get("inner", false):
-				continue  # M010: a door between two rooms: no light on a pavement, no doorway on a facade
-			var side: Vector2 = p.doors[i].side
-			var pool := Sprite2D.new()
-			pool.texture = _resolver.get_texture("fx/glow")
-			pool.material = DrawLayer.glow_material()
-			pool.scale = AssetCatalog.scale_for(pool.texture, Vector2(p.doors[i].width * 3.0, 64))
-			pool.rotation = side.orthogonal().angle()
-			pool.position = p.outside_door(i, 16.0)
-			pool.modulate = Color(1.0, 0.72, 0.42, 0.6)
-			pool.z_index = Layers.Z_LIGHT_POOL
-			holder.add_child(pool)
-			var centre := p.door_centre(i) + side * InteriorPlan.WALL * 0.5
-			var along := side.orthogonal() * float(p.doors[i].width) * 0.5
-			host.add_doorway(centre - along, centre + along, side)
-		var view := InteriorView.new()
-		holder.add_child(view)
-		view.setup(p, host, _resolver)
-		new_views.append(view)
+		new_views.append(_make_room(p, city, walls, holder, true))
 		new_plans.append(p)
 	for v in new_views:  # rooms that share a building keep its roof off together
 		var iv: InteriorView = v
@@ -108,6 +76,95 @@ func add_district(l: DistrictLayout, city: City, parent: Node) -> Array:
 		views.append(v)
 	rooms_added.emit(new_views)
 	return new_views
+
+
+## One room's walls and solid furniture (into `walls`), and its view (under
+## `holder`); with `door_marks` also the light on the pavement at its street
+## doors and the doorways drawn on its facade (M016: an ordinary building's
+## door is drawn with its district, so its room does not draw it again).
+func _make_room(p: InteriorPlan, city: City, walls: StaticBody2D, holder: Node2D, door_marks: bool) -> InteriorView:
+	for box in p.solid_boxes():
+		_box(walls, box.get_center(), box.size, 0.0)
+	for f in p.furniture:
+		if f.has("box"):
+			_shapes[p.id + "/" + String(f.kind)] = _box(walls, f.pos, f.box, f.get("rot", 0.0))
+		elif f.has("radius"):
+			var shape := CollisionShape2D.new()
+			var circle := CircleShape2D.new()
+			circle.radius = f.radius
+			shape.shape = circle
+			shape.position = f.pos
+			walls.add_child(shape)
+	var host: BuildingView = city.buildings[city.building_index(p.building)]
+	# warm light on the pavement at every door you can walk through, and
+	# the open door drawn in the wall so the entrance shows on the facade
+	for i in p.doors.size():
+		if p.doors[i].get("inner", false) or not door_marks:
+			continue  # M010: a door between two rooms: no light on a pavement, no doorway on a facade
+		var side: Vector2 = p.doors[i].side
+		var pool := Sprite2D.new()
+		pool.texture = _resolver.get_texture("fx/glow")
+		pool.material = DrawLayer.glow_material()
+		pool.scale = AssetCatalog.scale_for(pool.texture, Vector2(p.doors[i].width * 3.0, 64))
+		pool.rotation = side.orthogonal().angle()
+		pool.position = p.outside_door(i, 16.0)
+		pool.modulate = Color(1.0, 0.72, 0.42, 0.6)
+		pool.z_index = Layers.Z_LIGHT_POOL
+		holder.add_child(pool)
+		var centre := p.door_centre(i) + side * InteriorPlan.WALL * 0.5
+		var along := side.orthogonal() * float(p.doors[i].width) * 0.5
+		host.add_doorway(centre - along, centre + along, side)
+	var view := InteriorView.new()
+	holder.add_child(view)
+	view.setup(p, host, _resolver)
+	return view
+
+
+## M016: one ordinary building's room, made when Danny comes near its door
+## (Buildings), under `parent` (its district's node, so it goes with it).
+## Returns its view; null if that room is already here.
+func add_room(p: InteriorPlan, city: City, parent: Node) -> InteriorView:
+	if _resolver == null or _rooms.has(p.id):
+		return null
+	var holder := Node2D.new()
+	holder.name = "Room_" + p.id.replace("/", "_")
+	parent.add_child(holder)
+	var walls := StaticBody2D.new()
+	walls.name = "Walls"
+	walls.collision_layer = Layers.WORLD
+	walls.collision_mask = 0
+	holder.add_child(walls)
+	var view := _make_room(p, city, walls, holder, false)
+	_rooms[p.id] = {"holder": holder, "plan": p, "view": view}
+	plans.append(p)
+	views.append(view)
+	rooms_added.emit([view])
+	return view
+
+
+## M016: an ordinary building's room goes (Danny has gone well away, or its
+## district is let go). Never the room he stands in.
+func remove_room(id: String) -> bool:
+	if not _rooms.has(id):
+		return false
+	var e: Dictionary = _rooms[id]
+	if current == e.plan:
+		return false
+	plans.erase(e.plan)
+	views.erase(e.view)
+	for key in _shapes.keys():
+		if String(key).begins_with(id + "/"):
+			_shapes.erase(key)
+	var holder: Node = e.holder
+	if is_instance_valid(holder):
+		holder.queue_free()
+	_rooms.erase(id)
+	return true
+
+
+## M016: the ordinary rooms made now (their ids).
+func room_ids() -> Array:
+	return _rooms.keys()
 
 
 ## A district is let go: its rooms leave the lists (their nodes go with the

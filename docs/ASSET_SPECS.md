@@ -118,6 +118,7 @@ image is its window light at night and is replaced separately. Cars and people f
 | `fx/spark` | `custom/graphics/fx/spark.png` | 32x32 | light (additive night light; transparent where dark) | 12x12 | Spark where a bullet strikes. |
 | `fx/steam` | `custom/graphics/fx/steam.png` | 64x64 | sprite (image, scaled to its display size) | 48x48 | Steam / smoke puff. |
 | `fx/tracer` | `custom/graphics/fx/tracer.png` | 64x8 | light (additive night light; transparent where dark) | 48x5 | Bullet streak; the bullet is at the right end. |
+| `interiors/altar` | `custom/graphics/interiors/altar.png` | 160x60 | sprite (image, scaled to its display size) | 74x28 | M016 an altar under its cloth, two candlesticks, an open book (wall at the top). |
 | `interiors/armchair` | `custom/graphics/interiors/armchair.png` | 44x44 | sprite (image, scaled to its display size) | 22x22 | M012 a cracked leather club armchair, its back at the top (turned by the game). |
 | `interiors/back_bar` | `custom/graphics/interiors/back_bar.png` | 420x42 | sprite (image, scaled to its display size) | 180x18 | Shelves of bottles behind the bar. |
 | `interiors/bandstand` | `custom/graphics/interiors/bandstand.png` | 128x240 | sprite (image, scaled to its display size) | 60x112 | Bandstand along a wall (right edge), curved front to the left. |
@@ -127,6 +128,7 @@ image is its window light at night and is replaced separately. Cars and people f
 | `interiors/bed` | `custom/graphics/interiors/bed.png` | 76x136 | sprite (image, scaled to its display size) | 34x62 | Iron bed, headboard at the top. |
 | `interiors/bench` | `custom/graphics/interiors/bench.png` | 160x40 | sprite (image, scaled to its display size) | 70x18 | Waiting bench with a newspaper. |
 | `interiors/billiard_table` | `custom/graphics/interiors/billiard_table.png` | 192x112 | sprite (image, scaled to its display size) | 96x56 | M012 the Regulars' Club's billiard table, the balls racked, a cue left on the cloth. |
+| `interiors/booth` | `custom/graphics/interiors/booth.png` | 120x72 | sprite (image, scaled to its display size) | 56x34 | M016 a lunchroom booth: a small table between two padded benches (the wall at the top). |
 | `interiors/cabinet` | `custom/graphics/interiors/cabinet.png` | 64x52 | sprite (image, scaled to its display size) | 30x24 | Tall cupboard (Sal keeps the rye in it). |
 | `interiors/card_table` | `custom/graphics/interiors/card_table.png` | 112x112 | sprite (image, scaled to its display size) | 50x50 | Back-room card table with two chairs, centred. |
 | `interiors/chair` | `custom/graphics/interiors/chair.png` | 36x36 | sprite (image, scaled to its display size) | 16x16 | M010 a bentwood chair, its back at the top (turned by the game). |
@@ -137,6 +139,7 @@ image is its window light at night and is replaced separately. Cars and people f
 | `interiors/column` | `custom/graphics/interiors/column.png` | 64x64 | sprite (image, scaled to its display size) | 28x28 | M012 a fluted stone column on its plinth, seen from above. |
 | `interiors/couch` | `custom/graphics/interiors/couch.png` | 112x40 | sprite (image, scaled to its display size) | 52x19 | M012 a worn horsehair couch (the wall side at the top). |
 | `interiors/crate_stack` | `custom/graphics/interiors/crate_stack.png` | 64x64 | sprite (image, scaled to its display size) | 30x30 | M012 a stack of four plain crates. |
+| `interiors/cue_rack` | `custom/graphics/interiors/cue_rack.png` | 100x28 | sprite (image, scaled to its display size) | 46x13 | M016 a wall rack of billiard cues and a chalk cup (wall at the top). |
 | `interiors/desk` | `custom/graphics/interiors/desk.png` | 160x80 | sprite (image, scaled to its display size) | 72x36 | M011 the union's business agent's desk: green-shaded lamp, papers, a ledger, the telephone (the chair is separate); the wall side at the top. |
 | `interiors/door` | `custom/graphics/interiors/door.png` | 64x12 | sprite (image, scaled to its display size) | 28x5 | Door leaf from above; hinge at the left end (stretched to the doorway). |
 | `interiors/exam_table` | `custom/graphics/interiors/exam_table.png` | 128x64 | sprite (image, scaled to its display size) | 62x31 | M006: the vet's steel examining table with a sheet and a strap. |
@@ -154,16 +157,19 @@ image is its window light at night and is replaced separately. Cars and people f
 | `interiors/gun_crate` | `custom/graphics/interiors/gun_crate.png` | 112x56 | sprite (image, scaled to its display size) | 50x25 | Open crate of wrapped pistols and boxes of rounds. |
 | `interiors/hand_truck` | `custom/graphics/interiors/hand_truck.png` | 32x48 | sprite (image, scaled to its display size) | 14x22 | M012 a two-wheeled hand truck. |
 | `interiors/kennel` | `custom/graphics/interiors/kennel.png` | 80x72 | sprite (image, scaled to its display size) | 38x34 | M006: a wire kennel with a sleeping basset hound. |
+| `interiors/mailboxes` | `custom/graphics/interiors/mailboxes.png` | 140x40 | sprite (image, scaled to its display size) | 64x18 | M016 a row of brass tenement mailboxes on a board, names on cards (wall at the top). |
 | `interiors/medicine_cabinet` | `custom/graphics/interiors/medicine_cabinet.png` | 112x40 | sprite (image, scaled to its display size) | 56x20 | M006: the vet's cabinet of bottles, wall side at the top. |
 | `interiors/microphone` | `custom/graphics/interiors/microphone.png` | 48x48 | sprite (image, scaled to its display size) | 20x20 | M006: the Bird's ribbon microphone on its stand, from above; the grille faces the singer (right). |
 | `interiors/noticeboard` | `custom/graphics/interiors/noticeboard.png` | 128x30 | sprite (image, scaled to its display size) | 60x14 | M011 a cork noticeboard crowded with notices (on a wall; the wall at the top). |
 | `interiors/palm` | `custom/graphics/interiors/palm.png` | 72x72 | sprite (image, scaled to its display size) | 28x28 | Potted palm. |
+| `interiors/pew` | `custom/graphics/interiors/pew.png` | 220x40 | sprite (image, scaled to its display size) | 100x18 | M016 a church pew, its back at the bottom (the people in it face the top). |
 | `interiors/photo_wall` | `custom/graphics/interiors/photo_wall.png` | 112x24 | sprite (image, scaled to its display size) | 52x12 | M012 framed photographs along a wall (the wall at the top). |
 | `interiors/piano` | `custom/graphics/interiors/piano.png` | 128x88 | sprite (image, scaled to its display size) | 56x38 | Baby grand, keyboard and bench at the left. |
 | `interiors/poker_table` | `custom/graphics/interiors/poker_table.png` | 160x160 | sprite (image, scaled to its display size) | 72x72 | M010 the Copper Owl's back-room poker table: baize, rail, chips, cards, an ashtray (the chairs are separate), centred. |
 | `interiors/portrait` | `custom/graphics/interiors/portrait.png` | 64x30 | sprite (image, scaled to its display size) | 30x14 | M012 a framed portrait in oils on a wall (the wall at the top). |
 | `interiors/potbelly` | `custom/graphics/interiors/potbelly.png` | 52x52 | sprite (image, scaled to its display size) | 24x24 | M011 a cast-iron pot-bellied stove with a glow at the grate. |
 | `interiors/produce` | `custom/graphics/interiors/produce.png` | 132x56 | sprite (image, scaled to its display size) | 60x25 | Three crates of apples, potatoes and cabbages. |
+| `interiors/radiator` | `custom/graphics/interiors/radiator.png` | 96x28 | sprite (image, scaled to its display size) | 44x13 | M016 a cast-iron radiator (wall at the top). |
 | `interiors/radio` | `custom/graphics/interiors/radio.png` | 44x34 | sprite (image, scaled to its display size) | 18x14 | Cathedral radio, grille towards the bottom. |
 | `interiors/records_shelf` | `custom/graphics/interiors/records_shelf.png` | 144x34 | sprite (image, scaled to its display size) | 66x16 | M012 shelves of bound ledgers and records (the wall side at the top). |
 | `interiors/roulette_rotor` | `custom/graphics/interiors/roulette_rotor.png` | 96x96 | sprite (image, scaled to its display size) | 32x32 | M011 the wheel head from above, drawn over the table's bowl and turned by the game while it spins: 37 pockets in the European order clockwise from the zero at the top, the brass turret. |
@@ -188,6 +194,8 @@ image is its window light at night and is replaced separately. Cars and people f
 | `interiors/tall_clock` | `custom/graphics/interiors/tall_clock.png` | 40x32 | sprite (image, scaled to its display size) | 18x14 | M011 a tall-case clock against the wall (wall at the top). |
 | `interiors/wall_map` | `custom/graphics/interiors/wall_map.png` | 150x26 | sprite (image, scaled to its display size) | 70x12 | M011 a map of the docks and the rail yards pinned to a wall (the wall at the top). |
 | `interiors/wall_prints` | `custom/graphics/interiors/wall_prints.png` | 140x26 | sprite (image, scaled to its display size) | 64x12 | M011 three framed prints hanging on a wall (racehorses, a prize fighter); the wall at the top. |
+| `interiors/wardrobe` | `custom/graphics/interiors/wardrobe.png` | 100x52 | sprite (image, scaled to its display size) | 46x24 | M016 a plain wardrobe with a mirror in its door (wall at the top). |
+| `interiors/workbench` | `custom/graphics/interiors/workbench.png` | 200x56 | sprite (image, scaled to its display size) | 92x26 | M016 a workbench with a vise, tools, a can of nails and shavings (wall at the top). |
 | `props/awning_green` | `custom/graphics/props/awning_green.png` | 160x64 | sprite (image, scaled to its display size) | 84x34 | Shop awning; wall side at the top. |
 | `props/awning_red` | `custom/graphics/props/awning_red.png` | 160x64 | sprite (image, scaled to its display size) | 84x34 | Shop awning; wall side at the top. |
 | `props/barber_pole` | `custom/graphics/props/barber_pole.png` | 32x32 | sprite (image, scaled to its display size) | 14x14 | Barber's pole beside the shop door. |

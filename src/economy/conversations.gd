@@ -77,7 +77,7 @@ func _read(who: String) -> Dictionary:
 
 ## M012: whether E at this spot reads something rather than talking to someone.
 static func is_readable(id: String) -> bool:
-	return id == "union_board" or READS.has(id) or QuarterTalk.READS.has(id)
+	return id == "union_board" or READS.has(id) or QuarterTalk.READS.has(id) or id.begins_with("read/")
 
 var rackets: Rackets
 
@@ -87,7 +87,20 @@ func _init(p_rackets: Rackets) -> void:
 
 
 func speaker(who: String) -> String:
+	if BuildingTalk.handles(who) and buildings != null:
+		return building_talk().speaker(who)
 	return NAMES.get(who, QuarterTalk.NAMES.get(who, who.capitalize()))
+
+
+## M016: the city's ordinary buildings (set by the game); their people are BuildingTalk's.
+var buildings: BuildingDirectory = null
+var _building_talk: BuildingTalk = null
+
+
+func building_talk() -> BuildingTalk:
+	if _building_talk == null or _building_talk.directory != buildings:
+		_building_talk = BuildingTalk.new(self, buildings)
+	return _building_talk
 
 
 ## M015.12: the new quarters' people are QuarterTalk's.
@@ -158,6 +171,8 @@ func _say(who: String, step: String, context: Dictionary) -> Dictionary:
 		return hello
 	if QuarterTalk.handles(who):
 		return quarter().say(who, step, context)
+	if BuildingTalk.handles(who):
+		return building_talk().say(who, step, context) if buildings != null else {}
 	if step.begins_with("lead_"):  # M015.13
 		return quarter().lead_step(who, step)
 	match who:

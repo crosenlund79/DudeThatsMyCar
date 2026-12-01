@@ -58,8 +58,10 @@ func setup(p_rect: Rect2, p_storeys: int, p_faces: Array, p_roof: Texture2D, p_p
 
 
 ## An open door at ground level between a and b in the wall facing n.
-func add_doorway(a: Vector2, b: Vector2, n: Vector2) -> void:
-	doorways.append({"a": a, "b": b, "n": n})
+## M016: `lit` false - a shut street door (a private house, a business closed
+## for the night): a plain wooden door in the wall, no light from inside.
+func add_doorway(a: Vector2, b: Vector2, n: Vector2, lit: bool = true) -> void:
+	doorways.append({"a": a, "b": b, "n": n, "lit": lit})
 	if _wall_light == null:
 		_wall_light = DrawLayer.new(_draw_wall_light, Layers.Z_WALL_GLOW, true)
 		_layers.append(_wall_light)
@@ -146,6 +148,9 @@ func _doorway(ci: CanvasItem, d: Dictionary, light: bool) -> void:
 	var pts := PackedVector2Array([project(a, 0.0), project(b, 0.0), project(b, DOOR_HEIGHT), project(a, DOOR_HEIGHT)])
 	if absf(_area(pts)) < 6.0:
 		return  # the wall is seen edge-on: nothing to show (and nothing to triangulate)
+	var lit: bool = d.get("lit", true)
+	if light and not lit:
+		return
 	if light:
 		var warm := Color(1.0, 0.72, 0.4, 0.75)
 		var dim := Color(1.0, 0.6, 0.3, 0.25)
@@ -154,6 +159,11 @@ func _doorway(ci: CanvasItem, d: Dictionary, light: bool) -> void:
 	var frame := PackedVector2Array([project(a - (b - a).normalized() * 3.0, 0.0), project(b + (b - a).normalized() * 3.0, 0.0),
 		project(b + (b - a).normalized() * 3.0, DOOR_HEIGHT + 3.0), project(a - (b - a).normalized() * 3.0, DOOR_HEIGHT + 3.0)])
 	ci.draw_polygon(frame, PackedColorArray([Color(0.3, 0.2, 0.13)]))
+	if not lit:  # a shut door: boards, and its knob
+		ci.draw_polygon(pts, PackedColorArray([Color(0.34, 0.22, 0.13)]))
+		var knob := project(a.lerp(b, 0.78), DOOR_HEIGHT * 0.45)
+		ci.draw_circle(knob, 1.4, Color(0.75, 0.6, 0.3))
+		return
 	ci.draw_polygon(pts, PackedColorArray([Color(0.16, 0.1, 0.06)]))
 
 

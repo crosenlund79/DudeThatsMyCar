@@ -12,6 +12,8 @@ extends Node2D
 const OPEN := Color(0.86, 0.68, 0.38)
 const SHUT := Color(0.5, 0.55, 0.62)
 const BELL := Color(0.9, 0.52, 0.24)
+## M016: a door that opens on a place where Danny is not welcome (staff only).
+const STAFF := Color(0.72, 0.46, 0.34)
 ## How far off the plates start to brighten, and how dim they are beyond it.
 const NEAR := 180.0
 const FAR_ALPHA := 0.5
@@ -49,6 +51,43 @@ func add_district(l: DistrictLayout, parent: Node) -> void:
 		_plate(parent, l.id, kind, d.pos, Vector2.ZERO, 28.0)
 
 
+## M016: plates for a district's ordinary buildings' street doors (BuildingCatalog
+## records), by what each door does at `minute`.
+func add_buildings(district: String, records: Array, l: DistrictLayout, parent: Node, minute: float) -> void:
+	for r in records:
+		var side: Vector2 = r.side
+		var out := 10.0
+		var at: Vector2 = (r.door as Vector2) + side * (InteriorPlan.WALL * 0.5 + 10.0)
+		for prop in l.props:
+			var k := String(prop.kind)
+			if k.begins_with("props/awning") and (prop.pos as Vector2).distance_to(at) < 80.0:
+				out = 46.0
+		_plate(parent, district, kind_of(r, minute), (r.door as Vector2) + side * (InteriorPlan.WALL * 0.5 + out), side,
+			float(r.door_width))
+		plates[-1]["building"] = r.id
+
+
+## What a building's door does at `minute`: "open", "staff" (restricted) or "shut".
+static func kind_of(r: Dictionary, minute: float) -> String:
+	if not BuildingCatalog.opens(r, minute):
+		return "shut"
+	return "staff" if r.access == "restricted" else "open"
+
+
+## M016: the buildings' plates follow their hours (a shop shutting, a bakery opening at three).
+func refresh_buildings(directory: BuildingDirectory, minute: float) -> void:
+	for p in plates:
+		if not p.has("building"):
+			continue
+		var kind := kind_of(directory.record(p.building), minute)
+		if kind != p.kind:
+			p.kind = kind
+			p.tint = {"open": OPEN, "shut": SHUT, "bell": BELL, "staff": STAFF}[kind]
+			var n: Sprite2D = p.node
+			if is_instance_valid(n):
+				n.modulate = Color(p.tint, n.modulate.a)
+
+
 func remove_district(id: String) -> void:
 	for i in range(plates.size() - 1, -1, -1):
 		if plates[i].district == id:
@@ -73,7 +112,7 @@ func _plate(parent: Node, district: String, kind: String, at: Vector2, side: Vec
 	s.z_index = Layers.Z_DECAL + 1
 	s.z_as_relative = false
 	s.material = _unshaded  # its own glint: the night tint would swallow it
-	var tint: Color = {"open": OPEN, "shut": SHUT, "bell": BELL}[kind]
+	var tint: Color = {"open": OPEN, "shut": SHUT, "bell": BELL, "staff": STAFF}[kind]
 	s.modulate = Color(tint, FAR_ALPHA)
 	s.name = "Plate_%s_%d" % [kind, plates.size()]
 	parent.add_child(s)

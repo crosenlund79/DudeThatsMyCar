@@ -36,6 +36,8 @@ func spot() -> Dictionary:
 		var s := interiors.current.spot_at(at)
 		if not s.is_empty() and (s.id == "bed" or s.id == "poker" or Conversations.is_readable(s.id) or interiors.view_of(interiors.current.id).person_ok(s.id)):
 			return s
+		if not s.is_empty() and game.buildings != null and game.buildings.handles_spot(String(s.id)):
+			return s  # M016: a light switch
 		if not s.is_empty() and (s.id == "roulette" or String(s.id).begins_with("slot_")):
 			return s  # M011: the wheel (whether Leo is there to spin it is said when you step up), the machines
 	var lefty := game.rourke_job.spot(at)
@@ -69,6 +71,11 @@ func spot() -> Dictionary:
 	if not door.is_empty():
 		door["id"] = "door"
 		return door
+	# M016: an ordinary building's street door that does not open now (a home, a shop shut for the night)
+	if game.buildings != null:
+		var shut := game.buildings.door_spot(at)
+		if not shut.is_empty():
+			return shut
 	# M011: a door shut for the night that can be tried (City Hall, the mayor's gate, the aldermen)
 	var world := game.world
 	var here := world.layout_at(at) if world != null else game.layout
@@ -115,6 +122,8 @@ func use(_at: Vector2) -> bool:
 		hud.show_notice(s.text)
 	elif s.id == "stand":
 		player.stand()
+	elif game.buildings != null and game.buildings.handles_spot(String(s.id)):
+		game.buildings.use_spot(s)  # M016: the lights
 	elif s.get("routine", false):
 		dialogue.start(s.id)  # M012: Leon at Dutch's
 	elif s.id == "bird_scene":

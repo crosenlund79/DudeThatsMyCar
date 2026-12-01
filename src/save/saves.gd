@@ -65,6 +65,8 @@ func collect() -> Dictionary:
 		data["place"] = {"night": g.rackets.night, "minute": g.clock.minute, "x": at.x, "y": at.y, "facing": walker.model.facing}
 	if g.incidents != null:
 		data["incidents"] = g.incidents.to_dict()
+	if g.buildings != null:
+		data["buildings"] = g.buildings.to_save()  # M016
 	return data
 
 

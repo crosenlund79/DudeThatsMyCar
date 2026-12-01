@@ -196,6 +196,7 @@ var dev: DevTools  ## M015: the developer tools (src/dev/)
 var gun_watch: GunWatch  ## M015: who sees the gun in his hand (src/people/)
 var run_overs: RunOvers  ## M015: somebody knocked down by Danny's car (src/crime/)
 var quarter_life: QuarterLife  ## M015.12: the new quarters' rooms (src/quarters/)
+var buildings: Buildings  ## M016: the city's ordinary buildings (src/buildings/)
 var casework: Casework  ## M015: the case sheets and where the work points (src/jobs/)
 var work_markers: WorkMarkers  ## M015: the work's marks in the street
 var back_rooms: BackRooms  ## the card table, the wheel, the machines (src/gaming/)
@@ -258,6 +259,7 @@ func _ready() -> void:
 	leftys_car = missions.add(game.make(&"leftys_car", LeftysCarDirector))  # M015
 	run_overs = missions.add(game.make(&"run_overs", RunOvers))  # M015
 	quarter_life = missions.add(game.make(&"quarter_life", QuarterLife))  # M015.12
+	buildings = missions.add(game.make(&"buildings", Buildings))  # M016
 	dev = game.make(&"dev", DevTools)  # M015: for testing, from the game menu
 	gun_watch = game.make(&"gun_watch", GunWatch)  # M015
 	casework = game.make(&"casework", Casework)  # M015
@@ -376,6 +378,7 @@ func _ready() -> void:
 	rival.provoked.connect(func() -> void: hud.show_notice("Lefty Moran goes for his gun!"))
 	rival.struck_down.connect(func() -> void: hud.show_notice("Lefty Moran goes down and stays down."))
 	missions.setup()  # M007: Danny's gun settles Rourke's job too; M009: Dutch's crate at Novak's in a talk
+	buildings.load_saved(saves.section("buildings"))  # M016: what happened in the ordinary rooms
 	player.fired.connect(func(muzzle: Vector2, dir: Vector2) -> void:
 		if not rival.is_down() and rival.near_miss(muzzle, dir):
 			rival.provoke())
@@ -516,6 +519,10 @@ func _resume_place() -> void:
 	if id != layout.id:
 		world.load_now(id)
 	walker.place(at, float(place.get("facing", 0.0)))
+	if seat == null and buildings.prepare_at(at) != null:
+		# M016: saved in an ordinary building's room: it is made around him; its building's footprint gives way at
+		# the end of the frame when this runs in a physics step, so he is put back after that too
+		walker.place.call_deferred(at, float(place.get("facing", 0.0)))
 	if seat != null and not seat.has_meta("away"):
 		fleet.restoring = true
 		player.enter(seat)  # behind the wheel, the engine running, standing still

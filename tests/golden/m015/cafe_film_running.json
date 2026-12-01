@@ -432,6 +432,7 @@
 		"phase": 0.0
 	},
 	"save": {
+		"buildings": {},
 		"cars": {
 			"driving": "",
 			"moved": {},

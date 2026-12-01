@@ -21,6 +21,9 @@ const SHOPFRONTS := ["brick_brown", "club", "garage"]
 var layout: DistrictLayout
 var resolver: AssetResolver
 var solids: StaticBody2D
+## M016: each building's solid footprint by its layout index (an ordinary
+## building's room, when made, takes its place with walls and a door).
+var footprints := {}
 var buildings: Array[BuildingView] = []
 var lamp_lights: Array[PointLight2D] = []
 var atmosphere: NightAtmosphere
@@ -492,6 +495,7 @@ func _build_building(i: int) -> void:
 			shape.shape = box
 			shape.position = r.get_center()
 			solids.add_child(shape)
+			footprints[i] = shape
 		var view := BuildingView.new()
 		view.name = "Building%d" % i
 		view.setup(r, b.storeys, _faces(i), tex("roofs/" + b.roof), tex("roofs/parapet") if not b.opts.get("bare", false) else null,
@@ -765,6 +769,16 @@ func _build_el_train() -> void:
 	el_train = ElTrain.new()
 	add_child(el_train)
 	el_train.setup(layout.el_line, resolver)
+
+
+## M016: building i's footprint solid (on) or open (its room's walls stand instead).
+func set_footprint_solid(i: int, on: bool) -> void:
+	var shape: CollisionShape2D = footprints.get(i)
+	if shape != null and is_instance_valid(shape):
+		if Engine.is_in_physics_frame():
+			shape.set_deferred("disabled", not on)
+		else:
+			shape.disabled = not on
 
 
 ## Solid footprints only (no physics query): true when a circle of `radius`

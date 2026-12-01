@@ -46,9 +46,14 @@ func test_plates_at_the_street_doors() -> void:
 		for d in (p as InteriorPlan).doors:
 			if not d.get("inner", false):
 				ward_doors += 1
-	assert_eq(main.plates.plates.filter(func(e: Dictionary) -> bool: return e.district == "riverside").size(), ward_doors,
-		"one plate a street door in the ward")
-	assert_true(main.plates.plates.all(func(e: Dictionary) -> bool: return e.kind == "open"), "every ward door opens")
+	var rooms: Array = main.plates.plates.filter(func(e: Dictionary) -> bool: return e.district == "riverside" and not e.has("building"))
+	assert_eq(rooms.size(), ward_doors, "one plate a street door of the ward's rooms")
+	assert_true(rooms.all(func(e: Dictionary) -> bool: return e.kind == "open"), "every one of them opens")
+	# M016: and one for each ordinary building's street door, by what it does tonight
+	var ordinary: Array = main.plates.plates.filter(func(e: Dictionary) -> bool: return e.district == "riverside" and e.has("building"))
+	assert_eq(ordinary.size(), main.buildings.directory.by_district.riverside.size(), "one plate a building's street door")
+	for kind in ["open", "staff", "shut"]:
+		assert_true(ordinary.any(func(e: Dictionary) -> bool: return e.kind == kind), "some %s" % kind)
 	var gaming: InteriorPlan = main.interiors.plan_named("gaming_room")
 	for d in gaming.doors:
 		var at := gaming.door_centre(gaming.doors.find(d))
