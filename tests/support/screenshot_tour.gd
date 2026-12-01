@@ -1051,6 +1051,36 @@ func _run(shots: Array) -> void:
 					await _frames(5)
 					await _shot(s, false)
 					main.modals.show_map(false)
+			"m016_street_talk", "m016_word":
+				# M016: two passers-by about Danny as he goes by (the ward has heard of a fight); then the
+				# Journal's "the word on you"
+				main.weather.force("clear")
+				main.clock.set_time(21 * 60.0 + 20.0)
+				main.rackets.rumours.start("job_beaten", "lefty", main.rackets.night).known.append("eddie")
+				main.rackets.rumours.start("favour", "novak", main.rackets.night)
+				_teleport_walker(Vector2(1900, 600), PI * 0.5)
+				await _frames(20)
+				if s == "m016_street_talk":
+					var two: Array = []
+					for life in main.districts.streets():
+						for p in life.pedestrians:
+							if life.layout.id == "riverside" and p.active and p.look != "characters/worker" and two.size() < 2:
+								two.append(p)
+					if two.size() == 2:
+						two[0].body.place(main.walker.global_position + Vector2(70, -20), PI)
+						two[1].body.place(main.walker.global_position + Vector2(118, -14), PI)
+						var e: Dictionary = ExchangeBook.EXCHANGES.filter(func(x: Dictionary) -> bool: return x.id == "about.curious.2")[0]
+						main.street_talk.play(e, two[0].body, two[1].body, main.clock.minute)
+						await _frames(int(StreetTalk.LINE_GAP * 60.0) + 10)
+					await _shot(s, false)
+				else:
+					main.modals.open_menu(true)
+					main.hud.game_menu.show_page("notebook")
+					main.hud.game_menu.on_standing = true
+					main.hud.game_menu.show_page("notebook")
+					await _frames(10)
+					await _shot(s, false)
+					main.modals.open_menu(false)
 			"m015_notebook":
 				# M015: the Notebook as case sheets - Rourke's job, Lefty found out, Eddie's tip
 				main.weather.force("clear")

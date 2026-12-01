@@ -27,6 +27,8 @@ var opening_enabled := true
 ## M012: whether the people Danny knows call out to him (scene tests switch it
 ## off unless they are about it, like the opening).
 var callouts_enabled := true
+## M016: whether the street's short exchanges are heard (scene tests switch them off unless about them).
+var street_talk_enabled := true
 ## Where the sound levels are kept ("" = never saved; tests and screenshots).
 var settings_path := AudioSettings.DEFAULT_PATH
 ## Tests: no passers-by or traffic in the neighbouring districts either.
@@ -200,6 +202,7 @@ var buildings: Buildings  ## M016: the city's ordinary buildings (src/buildings/
 var casework: Casework  ## M015: the case sheets and where the work points (src/jobs/)
 var route_guide: RouteGuide  ## M016: the dotted way to the job he follows (src/navigation/)
 var travel: Travel  ## M016: the cab stands and the rides (src/travel/)
+var street_talk: StreetTalk  ## M016: the street's short exchanges (src/social/)
 var work_markers: WorkMarkers  ## M015: the work's marks in the street
 var back_rooms: BackRooms  ## the card table, the wheel, the machines (src/gaming/)
 var fleet: Fleet  ## the parked cars (src/driving/)
@@ -263,6 +266,8 @@ func _ready() -> void:
 	quarter_life = missions.add(game.make(&"quarter_life", QuarterLife))  # M015.12
 	buildings = missions.add(game.make(&"buildings", Buildings))  # M016
 	travel = missions.add(game.make(&"travel", Travel))  # M016: the cab stands
+	street_talk = missions.add(game.make(&"street_talk", StreetTalk))  # M016: the street's exchanges
+	street_talk.enabled = street_talk_enabled
 	dev = game.make(&"dev", DevTools)  # M015: for testing, from the game menu
 	gun_watch = game.make(&"gun_watch", GunWatch)  # M015
 	casework = game.make(&"casework", Casework)  # M015

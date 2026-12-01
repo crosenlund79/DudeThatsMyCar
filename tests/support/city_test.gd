@@ -18,6 +18,8 @@ var quiet_streets := true
 var meet_people := false
 ## M012: whether the people Danny knows call out to him (tests about it set it).
 var callouts := false
+## M016: whether the street's short exchanges are heard (tests about them set it).
+var street_talk := false
 
 
 func _source(_c: PlayerController) -> PlayerCommand:
@@ -52,6 +54,7 @@ func before_each() -> void:
 	main.settings_path = ""  # nor their sound levels
 	main.opening_enabled = false  # straight into the night (test_opening covers the opening)
 	main.callouts_enabled = callouts  # M012: nobody calls out unless the test is about it
+	main.street_talk_enabled = street_talk  # M016: nor do the street's exchanges start
 	main.quiet_streets = quiet_streets  # M008: the neighbouring districts' street life too
 	add_child_autofree(main)
 	if quiet_streets:

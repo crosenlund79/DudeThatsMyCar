@@ -65,6 +65,16 @@ const LOCAL_TALK := {
 		"The Paradise girls work harder than the men at the yards.", "The police come round here when they're asked. Politely."],
 }
 
+## M016: who keeps a place (and greets him by what the district has heard of him), and how by mood.
+const KEEPERS := ["shopkeeper", "counterman", "night clerk", "landlady", "proprietor", "bartender", "sexton"]
+const KEEPER_MOODS := {
+	"deferential": ["\"Evening, Mr. Mercer. What can I do for you?\" Straightening up as he says it.",
+		"\"Mr. Mercer. Always a pleasure.\" It sounds rehearsed."],
+	"friendly": ["\"Dimes! Come in, come in. What'll it be?\"", "A real smile. \"Mr. Mercer. Good to see you, honest.\""],
+	"frightened": ["The colour goes out of a face. \"Mr. Mercer. W-what can I do for you? Anything at all.\"",
+		"Hands flat on the counter where you can see them. \"We don't want no trouble, Mr. Mercer.\""],
+}
+
 const ROLE_HELLO := {
 	"tenant": ["A tenant on the stairs stops, a bag of washing on her hip. \"You lost, mister? Nobody here owes anybody money. Not this week.\"",
 		"A man coming down the stairs in his undershirt looks you over. \"Who you looking for at this hour?\""],
@@ -154,7 +164,12 @@ func say(who: String, step: String, context: Dictionary) -> Dictionary:
 			var first := directory.states.meet(r.id, n)
 			var lines: Array = ROLE_HELLO.get(role, ["\"Evening.\""])
 			var text: String = lines[(int(r.seed) + n) % lines.size()]
-			if not first and role in ["shopkeeper", "counterman", "night clerk", "landlady", "proprietor", "bartender", "sexton"]:
+			var mood := "polite"
+			if role in KEEPERS:  # M016: what the district has heard of him shows in how he is met
+				mood = String(Standing.read(rackets, r.district).moods.shopkeepers)
+			if mood != "polite":
+				text = KEEPER_MOODS[mood][(int(r.seed) + rackets.night) % (KEEPER_MOODS[mood] as Array).size()]
+			elif not first and role in KEEPERS:
 				text = "\"You again. %s\"" % ["Evening.", "Back so soon?", "The usual?"][(int(r.seed) + rackets.night) % 3]
 			var opts := [{"id": "place", "text": "What sort of place is this?"}]
 			if role != "resident":
@@ -167,6 +182,11 @@ func say(who: String, step: String, context: Dictionary) -> Dictionary:
 			return _page(who, "\"%s\" %s" % [_place_line(r), _hours_line(r)], [{"id": "talk", "text": "What's the talk around here?"}])
 		"talk":
 			var pool: Array = LOCAL_TALK.get(r.district, LOCAL_TALK.riverside)
+			var heard: Array = (Standing.read(rackets, r.district).reasons as Array).filter(
+				func(x: String) -> bool: return not x.begins_with("you're Rourke's man"))
+			if not heard.is_empty() and (int(r.seed) + rackets.night) % 2 == 0:  # M016: they have heard about him
+				var what: String = heard[(int(r.seed) + rackets.night) % heard.size()]
+				return _page(who, "\"Folks say %s. Not that I'd repeat it.\" A look that says it just was." % what, [])
 			return _page(who, "\"%s\"" % pool[(int(r.seed) + rackets.night) % pool.size()], [])
 	return {}
 

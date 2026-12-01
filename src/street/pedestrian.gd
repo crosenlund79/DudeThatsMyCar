@@ -16,14 +16,17 @@ var companion: Pedestrian = null
 var lines: Array = []
 var group := ""
 var crate: Sprite2D = null
+## M016: the character sheet they wear (who they look like: a worker, a lady...).
+var look := ""
 
 
-func setup(resolver: AssetResolver, look: String, route: PackedVector2Array, at: Vector2, seed: int) -> void:
+func setup(resolver: AssetResolver, look_name: String, route: PackedVector2Array, at: Vector2, seed: int) -> void:
 	name = "Pedestrian%d" % seed
 	start = at
+	look = look_name
 	brain = PedestrianBrain.new(route, seed)
 	brain.nearest_on_route(at)
-	body = Walker.create(resolver, look, {"glow": false})
+	body = Walker.create(resolver, look_name, {"glow": false})
 	body.name = "Body"
 	body.rng.seed = seed
 	add_child(body)

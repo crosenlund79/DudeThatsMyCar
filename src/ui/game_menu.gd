@@ -62,6 +62,10 @@ var markers_on := true
 ## M016: the id of the case Danny follows ("" none), and how he is guided to it (RouteGuide.MODES).
 var tracked := ""
 var guidance := "route"
+## M016: the word on Danny, district by district (StreetTalk.standing_rows), and
+## whether the Journal shows it (the tab after the three sections).
+var standing: Array = []
+var on_standing := false
 ## A line under the entries ("Saved: Night 2, 11:40 PM").
 var status := ""
 ## Whether there is a save to go back to (Load is greyed out otherwise).
@@ -250,13 +254,23 @@ func _notebook_key(event: InputEvent) -> String:
 	var n := cases.size()
 	if event.is_action("ui_accept") or event.is_action(CityInput.INTERACT) or event.is_action(CityInput.HANDBRAKE):
 		return "markers"
-	if n == 0:
-		return "?"
-	if event is InputEventKey and event.pressed and (event.physical_keycode == KEY_T or event.keycode == KEY_T):
-		return track_key()
 	if event.is_action(CityInput.SWITCH):
 		next_section()
 		return ""
+	if n == 0 and not on_standing:
+		return "?"
+	if on_standing and (event.is_action("ui_up") or event.is_action(CityInput.UP)):
+		case_scroll = maxi(0, case_scroll - 1)
+		_refresh()
+		return ""
+	if on_standing and (event.is_action("ui_down") or event.is_action(CityInput.DOWN)):
+		case_scroll += 1
+		_refresh()
+		return ""
+	if on_standing:
+		return "?"
+	if event is InputEventKey and event.pressed and (event.physical_keycode == KEY_T or event.keycode == KEY_T):
+		return track_key()
 	if event is InputEventKey and event.pressed and (event.physical_keycode == KEY_G or event.keycode == KEY_G):
 		return "guidance"
 	if event.is_action("ui_left") or event.is_action(CityInput.LEFT):
@@ -283,17 +297,24 @@ func track_key() -> String:
 	return "track:" if String(c.id) == tracked else "track:" + String(c.id)
 
 
-## M016: the first case of the next section that has any.
+## M016: the first case of the next section that has any - and after the
+## last, the word on him (then round to the first again).
 func next_section() -> void:
-	if cases.is_empty():
-		return
-	var here := String(cases[clampi(case_index, 0, cases.size() - 1)].get("section", ""))
-	var order: Array = Casebook.SECTIONS
+	var order: Array = Casebook.SECTIONS + ["word"]
+	var here := "word" if on_standing or cases.is_empty() else String(cases[clampi(case_index, 0, cases.size() - 1)].get("section", ""))
 	var k := order.find(here)
 	for step in range(1, order.size() + 1):
 		var want: String = order[(k + step) % order.size()]
+		if want == "word":
+			if standing.is_empty():
+				continue
+			on_standing = true
+			case_scroll = 0
+			_refresh()
+			return
 		for i in cases.size():
 			if String(cases[i].get("section", "")) == want:
+				on_standing = false
 				case_index = i
 				case_scroll = 0
 				_refresh()
@@ -406,14 +427,19 @@ func _refresh() -> void:
 				else "There is no saved game to go back to yet.")
 		"notebook":
 			_heading("Journal")
-			if cases.is_empty():
+			if not standing.is_empty():
+				_sections()
+			if on_standing and not standing.is_empty():
+				_standing_page()  # M016
+			elif cases.is_empty():
 				_text("Nothing on your plate tonight. The city has a way of finding you.")
 				for e in notebook:
 					_sub(String(e.title))
 					for line in e.lines:
 						_text(String(line))
 			else:
-				_sections()
+				if standing.is_empty():
+					_sections()
 				_case_sheet()
 			_page_box.add_child(_label("Enter: work marked in the street - %s     G: route guidance - %s" % [
 				"on" if markers_on else "off", RouteGuide.MODE_NAMES.get(guidance, guidance)], _serif, 12, INK_DIM))
@@ -494,7 +520,7 @@ func _sections() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	var counts := section_counts()
-	var here := String(cases[clampi(case_index, 0, cases.size() - 1)].get("section", ""))
+	var here := "word" if on_standing or cases.is_empty() else String(cases[clampi(case_index, 0, cases.size() - 1)].get("section", ""))
 	for sec in Casebook.SECTIONS:
 		var on: bool = sec == here
 		var l := _label("%s  %d" % [String(SECTION_NAMES[sec]).to_upper(), int(counts[sec])], _serif_bold if on else _serif, 13,
@@ -502,11 +528,21 @@ func _sections() -> void:
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		l.gui_input.connect(_on_section_input.bind(sec))
 		row.add_child(l)
+	if not standing.is_empty():
+		var w := _label("THE WORD ON YOU", _serif_bold if here == "word" else _serif, 13, ACCENT if here == "word" else INK_DIM)
+		w.mouse_filter = Control.MOUSE_FILTER_STOP
+		w.gui_input.connect(_on_section_input.bind("word"))
+		row.add_child(w)
 	_page_box.add_child(row)
 
 
 func _on_section_input(event: InputEvent, sec: String) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		on_standing = sec == "word"
+		case_scroll = 0
+		if on_standing:
+			_refresh()
+			return
 		for i in cases.size():
 			if String(cases[i].get("section", "")) == sec:
 				case_index = i
@@ -520,6 +556,44 @@ func _on_track_input(event: InputEvent) -> void:
 		var what := track_key()
 		if what != "?":
 			action.emit(what)
+
+
+## M016: the word on him - in each district that knows him, how each kind of
+## person takes him, and what they have heard (only what talk and their own eyes told them).
+const GROUP_NAMES := {"civilians": "People in the street", "shopkeepers": "Shopkeepers", "gangsters": "The other outfits",
+	"police": "The police", "acquaintances": "Your neighbours"}
+
+func _standing_page() -> void:
+	var rows := []
+	for d in standing:
+		rows.append(["h", String(d.name).to_upper()])
+		for g in Standing.GROUPS:
+			if g == "acquaintances" and String(d.name) != "Riverside Ward":
+				continue
+			rows.append(["l", "%s %s." % [GROUP_NAMES[g], Standing.MOOD_WORDS.get(d.moods[g], d.moods[g])]])
+		if not (d.reasons as Array).is_empty():
+			rows.append(["s", "What they've heard: %s." % "; ".join(d.reasons)])
+	case_scroll = clampi(case_scroll, 0, maxi(0, rows.size() - SHEET_LINES))
+	var shown := 0
+	for i in range(case_scroll, rows.size()):
+		if shown >= SHEET_LINES:
+			break
+		var row: Array = rows[i]
+		var l: Label
+		match row[0]:
+			"h":
+				l = _label(String(row[1]), _serif_bold, 11, ACCENT)
+			"s":
+				l = _label(String(row[1]), _serif, 12, INK_DIM)
+			_:
+				l = _label("-  " + String(row[1]), _serif, 13, INK)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(CARD_SIZE.x - 76, 0)
+		_page_box.add_child(l)
+		shown += 1
+	var more := rows.size() - case_scroll - shown
+	_page_box.add_child(_label("Tab: back to the cases%s" % ("     Up / Down: %d more lines" % more if more > 0 or case_scroll > 0 else ""),
+		_serif, 12, INK_DIM))
 
 
 func _case_sheet() -> void:

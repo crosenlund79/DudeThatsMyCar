@@ -134,6 +134,20 @@ func get_audio(logical_name: String, loop: bool = false) -> AudioStream:
 	return result
 
 
+## M016: the sound for an optional hook - a line somebody may record one day,
+## a place's sound the user may add: the user's file in custom/audio/, or one
+## that ships with the game - or null, quietly, when there is none (the game
+## then goes on without it: the words on the screen, the place's bed).
+func find_audio(logical_name: String) -> AudioStream:
+	if _audio_cache.has(logical_name):
+		return _audio_cache[logical_name]
+	var stream := _load_audio_override(logical_name)
+	if stream == null and audio_fallback_path(logical_name) != "":
+		stream = _load_audio_fallback(logical_name)
+	_audio_cache[logical_name] = stream  # (none is remembered too: overrides count from the next start)
+	return stream
+
+
 func audio_override_path(logical_name: String, extension: String) -> String:
 	return override_root.path_join(AUDIO_DIR).path_join(logical_name + "." + extension)
 
