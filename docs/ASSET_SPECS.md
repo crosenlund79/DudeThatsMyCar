@@ -70,6 +70,7 @@ image is its window light at night and is replaced separately. Cars and people f
 | `decals/litter` | `custom/graphics/decals/litter.png` | 48x48 | sprite (image, scaled to its display size) | 18x18 | Newspaper litter. |
 | `decals/manhole` | `custom/graphics/decals/manhole.png` | 48x48 | sprite (image, scaled to its display size) | 24x24 | Manhole cover. |
 | `decals/oil` | `custom/graphics/decals/oil.png` | 96x96 | sprite (image, scaled to its display size) | 52x52 | Oil stain. |
+| `decals/parking_bay` | `custom/graphics/decals/parking_bay.png` | 256x96 | sprite (image, scaled to its display size) | 128x48 | M016 Danny's space at the kerb outside his door, painted on the street: corner marks, a broken line on the road side, PRIVATE and D. MERCER stencilled across its ends (the kerb at the top; flat on the ground). |
 | `decals/puddle` | `custom/graphics/decals/puddle.png` | 128x80 | sprite (image, scaled to its display size) | 96x60 | Puddle (semi-transparent). |
 | `decals/scorch` | `custom/graphics/decals/scorch.png` | 128x128 | sprite (image, scaled to its display size) | 150x120 | M010 the black scorch on the road where the Packard burned (flat, soft-edged). |
 | `facades/brick_brown` | `custom/graphics/facades/brick_brown.png` | 256x192 | facade (seamless left-right wall: top half one upper storey, bottom half the ground storey) | 128 px per repeat | Brown-brick shops (shopfronts below). |
@@ -204,6 +205,8 @@ image is its window light at night and is replaced separately. Cars and people f
 | `props/barricade` | `custom/graphics/props/barricade.png` | 192x64 | sprite (image, scaled to its display size) | 96x32 | Street-closed sawhorse. |
 | `props/boxcar` | `custom/graphics/props/boxcar.png` | 320x96 | sprite (image, scaled to its display size) | 150x46 | M008: a freight boxcar on the sidings from above, long axis along X. |
 | `props/call_box` | `custom/graphics/props/call_box.png` | 40x40 | sprite (image, scaled to its display size) | 18x18 | Police call box on its post. |
+| `props/canopy_home` | `custom/graphics/props/canopy_home.png` | 120x56 | sprite (image, scaled to its display size) | 52x24 | M016 the iron-and-glass canopy over the Marlowe Flats' street door, the house number on its edge and a lamp under it (wall side at the top). |
+| `props/canopy_home_lit` | `custom/graphics/props/canopy_home_lit.png` | 120x56 | light (additive night light; transparent where dark) | 52x24 | M016 the canopy lamp's glow. |
 | `props/car_wreck` | `custom/graphics/props/car_wreck.png` | 176x80 | sprite (image, scaled to its display size) | 80x36 | M010 the Packard burnt out: blackened shell, the glass gone, embers (nose right). |
 | `props/crate` | `custom/graphics/props/crate.png` | 64x64 | sprite (image, scaled to its display size) | 26x26 | Wooden crate. |
 | `props/crates` | `custom/graphics/props/crates.png` | 96x96 | sprite (image, scaled to its display size) | 44x44 | Stack of crates. |

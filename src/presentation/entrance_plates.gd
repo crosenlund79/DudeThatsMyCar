@@ -42,9 +42,9 @@ func add_district(l: DistrictLayout, parent: Node) -> void:
 			var out := 10.0
 			for prop in l.props:
 				var k := String(prop.kind)
-				if (k.begins_with("props/awning") or k.begins_with("props/marquee")) \
+				if (k.begins_with("props/awning") or k.begins_with("props/marquee") or k.begins_with("props/canopy")) \
 						and (prop.pos as Vector2).distance_to(p.outside_door(i, 18.0)) < 80.0:
-					out = 56.0 if k.begins_with("props/marquee") else 46.0
+					out = 56.0 if k.begins_with("props/marquee") else (32.0 if k.begins_with("props/canopy") else 46.0)
 			_plate(parent, l.id, "open", p.outside_door(i, out), side, float(p.doors[i].width))
 	for d in l.locked_doors:
 		var kind := "bell" if String(d.get("talk", "")) != "" else "shut"

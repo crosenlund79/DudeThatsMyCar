@@ -483,7 +483,15 @@ func _cars_and_spawn() -> void:
 	# M015: at closing time he sees the Copper Owl's crowd off the pavement
 	d.police_posts = [{"pos": Vector2(2240, 474), "face": Vector2(2340, 474), "from": 26 * 60 + 45, "until": 27 * 60 + 30,
 		"line": "Closing time, folks. Home you go."}]
+	# M016: Danny's door has a canopy of its own (iron and glass, the house
+	# number, a lamp), and his space at the kerb outside is painted on the
+	# street with his name - the sedan starts a game in it, and nothing but
+	# driving ever puts a car there or takes one away.
+	_prop("props/canopy_home", Vector2(2478, 452), 0.0, 0.0, 30.0)
+	d.bays.append({"id": "home", "rect": Rect2(2521, 484, 128, 46), "owner": "danny", "name": "Your parking space"})
+	d.decals.append({"kind": "decals/parking_bay", "pos": Vector2(2585, 507), "rot": 0.0})
+	d.places["home_bay"] = Vector2(2585, 507)
 	# M003: every night begins at home, in the ground-floor flat next door to
-	# the Copper Owl, by the bed (see RiversideInteriors.flat).
+	# the Copper Owl, in its front room (see RiversideInteriors.flat).
 	d.spawn = Vector2(2522, 384)
 	d.spawn_facing = PI * 0.5

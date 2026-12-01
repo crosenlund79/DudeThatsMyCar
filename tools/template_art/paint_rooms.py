@@ -8,7 +8,13 @@ interiors/booth      - a lunchroom booth: a small table between two padded bench
 interiors/workbench  - a workbench: a vise, tools, a coffee can of nails, shavings (wall at the top).
 interiors/cue_rack   - a wall rack of billiard cues and a chalk cup (wall at the top).
 interiors/pew        - a church pew, its back at the bottom (the people in it face the top).
-interiors/altar      - an altar under its cloth, two candlesticks, an open book (wall at the top)."""
+interiors/altar      - an altar under its cloth, two candlesticks, an open book (wall at the top).
+
+Danny's home (M016.4):
+props/canopy_home    - a small iron-and-glass canopy over the Marlowe Flats' street door, a lamp under it (wall side
+                       at the top), with its light image props/canopy_home_lit.
+decals/parking_bay   - his space at the kerb, painted on the road in worn whitewash: corner marks, PRIVATE and
+                       D. MERCER stencilled at its ends (flat on the ground; the kerb at the top)."""
 import random
 
 from PIL import Image, ImageDraw
@@ -137,6 +143,59 @@ def altar(seed=1671):
     return finish(grain(img, 3, seed), w, h)
 
 
+def canopy_home(seed=1681):
+    """An iron-and-glass canopy over a tenement door (wall side at the top):
+    a black iron frame, wired-glass panes, a brass lamp at its front, and a
+    painted house number on the frame's edge."""
+    w, h = 120, 56
+    img = new(w, h)
+    lit = new(w, h)
+    soft_blob(img, S(60), S(30), S(56), S(24), "#000000", 80, 4 * SS)
+    paint_shape(img, SP(rrect_pts(6, 3, w - 6, 44, 3)), "#1e1d1c", seed, outline=OUT, ow=1.4, wob=0.08, tex=0.2,
+                light=(0, 1, 0.4))  # the iron frame
+    for k in range(4):  # four panes of wired glass
+        x0 = 11 + k * 25
+        paint_shape(img, SP(rrect_pts(x0, 7, x0 + 22, 38, 1)), "#3c4a4e", seed + 1 + k, outline=None, wob=0.04, tex=0.35,
+                    light=(0.2, 1, 0.6))
+        for y in range(11, 38, 6):
+            line(img, [S(x0 + 1, y), S(x0 + 21, y)], "#55676a", 0.5 * SS, 140)
+    paint_shape(img, SP(rrect_pts(10, 40, w - 10, 47, 1.5)), "#2a2622", seed + 7, outline=OUT, ow=0.8, wob=0.04)  # front edge
+    text(img, (60, 43.6), "2461", 5.5, "#c9b27a", font="/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf")
+    paint_shape(img, SP(ellipse_pts(60, 51, 4.6, 4.0)), BRASS, seed + 8, outline=OUT, ow=0.7, wob=0.02, light=(0.3, -1, 0.7))
+    paint_shape(img, SP(ellipse_pts(60, 51, 2.4, 2.0)), "#fff0c0", seed + 9, outline=None, wob=0.01)
+    soft_blob(lit, S(60), S(51), S(9), S(7), "#ffd890", 230, 2 * SS)
+    soft_blob(lit, S(60), S(46), S(26), S(10), "#ffc870", 90, 5 * SS)
+    return {"props/canopy_home": finish(grain(img, 3, seed), w, h), "props/canopy_home_lit": finish(lit, w, h)}
+
+
+def parking_bay(seed=1691):
+    """A kerbside space painted on the street (the kerb at the top): worn
+    whitewash corner marks and a broken line along the road side, PRIVATE
+    and D. MERCER stencilled across its two ends where the car leaves them clear."""
+    import numpy as np
+    w, h = 256, 96
+    img = new(w, h)
+    col = "#d8d2bc"
+    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    for x in (8, w - 8):  # an L at each corner
+        line(img, [S(x, 6), S(x, 30)], col, 3.0 * SS, 220, blur=0.6)
+        line(img, [S(x, 66), S(x, 90)], col, 3.0 * SS, 220, blur=0.6)
+    line(img, [S(8, 6), S(30, 6)], col, 3.0 * SS, 210, blur=0.6)
+    line(img, [S(w - 30, 6), S(w - 8, 6)], col, 3.0 * SS, 210, blur=0.6)
+    for x0 in range(8, w - 20, 26):  # the road side: a broken line
+        line(img, [S(x0, 90), S(x0 + 14, 90)], col, 3.0 * SS, 210, blur=0.6)
+    for cx, word, turn in ((28, "PRIVATE", 90), (w - 28, "D. MERCER", -90)):
+        layer = new(w, h)
+        text(layer, (cx, 48), word, 8.0, col, font=font, spacing=0.6)
+        img.alpha_composite(layer.rotate(turn, resample=Image.BICUBIC, center=(S(cx), S(48))))
+    # worn: the paint broken up by the street's grain
+    a = np.asarray(img).astype(np.float32)
+    n = np.asarray(tnoise(img.size[0], img.size[1], 18, seed, octaves=3), dtype=np.float32)
+    if n.max() > 1.5:
+        n = n / 255.0
+    a[..., 3] *= np.clip((n - 0.18) * 1.9, 0.3, 1.0)
+    return finish(Image.fromarray(a.astype(np.uint8), "RGBA"), w, h)
+
 ASSETS = {
     "interiors/mailboxes": mailboxes,
     "interiors/radiator": radiator,
@@ -146,4 +205,6 @@ ASSETS = {
     "interiors/cue_rack": cue_rack,
     "interiors/pew": pew,
     "interiors/altar": altar,
+    "props/canopy_home": canopy_home,
+    "decals/parking_bay": parking_bay,
 }

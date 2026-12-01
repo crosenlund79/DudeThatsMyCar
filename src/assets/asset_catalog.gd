@@ -234,6 +234,8 @@ const SPECS := {
 	"props/pushcart": {"kind": "sprite", "template_size": Vector2i(96, 64), "display_size": Vector2(40, 27), "notes": "M015: a pushcart under a tarp, two wheels, handles to the right."},
 	"props/fountain": {"kind": "sprite", "template_size": Vector2i(192, 192), "display_size": Vector2(110, 110), "notes": "M015: St. Casimir's fountain from above - a round stone basin, dark water, the saint on his pedestal."},
 	"props/barge": {"kind": "sprite", "template_size": Vector2i(480, 120), "display_size": Vector2(240, 60), "notes": "M015: a coal barge on the canal from above, bow to the right."},
+	"props/canopy_home": {"kind": "sprite", "template_size": Vector2i(120, 56), "display_size": Vector2(52, 24), "notes": "M016 the iron-and-glass canopy over the Marlowe Flats' street door, the house number on its edge and a lamp under it (wall side at the top)."},
+	"props/canopy_home_lit": {"kind": "light", "template_size": Vector2i(120, 56), "display_size": Vector2(52, 24), "notes": "M016 the canopy lamp's glow."},
 	"props/lanterns": {"kind": "sprite", "template_size": Vector2i(256, 48), "display_size": Vector2(140, 26), "notes": "M015: a string of red paper lanterns across a shopfront (wall side at the top)."},
 	"props/lanterns_lit": {"kind": "light", "template_size": Vector2i(256, 48), "display_size": Vector2(140, 26), "notes": "M015: the lanterns' glow."},
 	"props/porte_cochere": {"kind": "sprite", "template_size": Vector2i(256, 128), "display_size": Vector2(150, 75), "notes": "M015: the Belvedere's canopy over the pavement (wall side at the top): bronze edged in gilt, THE BELVEDERE along its front."},
@@ -257,6 +259,7 @@ const SPECS := {
 		"notes": "M010: chain-link between pipe posts (the mesh semi-transparent), a top pipe and barbed wire; seamless left-right."},
 	"fences/iron": {"kind": "fence", "template_size": Vector2i(128, 48), "fence_repeat": 64.0, "fence_height": 24.0,
 		"notes": "M010: a wrought-iron railing with spear tops between stone-capped posts; transparent between the bars; seamless left-right."},
+	"decals/parking_bay": {"kind": "sprite", "template_size": Vector2i(256, 96), "display_size": Vector2(128, 48), "notes": "M016 Danny's space at the kerb outside his door, painted on the street: corner marks, a broken line on the road side, PRIVATE and D. MERCER stencilled across its ends (the kerb at the top; flat on the ground)."},
 	"decals/oil": {"kind": "sprite", "template_size": Vector2i(96, 96), "display_size": Vector2(52, 52), "notes": "Oil stain."},
 	# Interiors (seen from above; furniture with its wall side at the top unless noted).
 	"interiors/floor_parquet": {"kind": "tile", "template_size": Vector2i(256, 256), "tile_world_size": 128.0, "notes": "Oak parquet (the Copper Owl)."},

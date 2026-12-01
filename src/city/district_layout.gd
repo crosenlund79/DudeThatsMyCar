@@ -49,6 +49,10 @@ var locked_doors: Array = []
 ## stands at Dutch's counter: name -> position (written in the district's own
 ## coordinates, moved with the rest by shift(), so in the world's once placed).
 var places := {}
+## M016: parking spaces that belong to somebody: {id, rect (Rect2), owner
+## ("danny"), name (how the location line names it)}. Painted on the street;
+## nothing ever puts a car into one or takes it out but driving.
+var bays: Array = []
 
 
 ## M014: one of the district's named places (Vector2.INF when it has none by that name).
@@ -262,6 +266,15 @@ func place_name(p: Vector2) -> String:
 	return ""
 
 
+## M016: the player's location line - his own parking space by its name
+## ("Your parking space"), otherwise place_name.
+func location_name(p: Vector2) -> String:
+	for b in bays:
+		if (b.rect as Rect2).has_point(p):
+			return String(b.name)
+	return place_name(p)
+
+
 ## M008: moves every position in the layout by `offset` - a district is drawn
 ## up in its own coordinates (its top-left corner at 0, 0) and then placed in
 ## the world at its origin. Returns self.
@@ -308,6 +321,8 @@ func shift(offset: Vector2) -> DistrictLayout:
 		pp.face += offset
 	for e in exits:
 		e.rect = _moved(e.rect, offset)
+	for b in bays:  # M016
+		b.rect = _moved(b.rect, offset)
 	for k in places:  # M014
 		places[k] += offset
 	for plan in interiors:  # M012: rooms in the neighbouring districts

@@ -21,7 +21,8 @@ const NAMES := {"augie": "Augie", "sal": "Sal", "novak": "Mr. Novak", "lindqvist
 	"nightclerk": "The night clerk", "city_board": "The notices", "city_stairs": "The stairs", "city_records": "The records",
 	"steward": "The steward", "regulars_portrait": "The portrait", "quilty": "Ald. Quilty", "quilty_map": "The ward map",
 	"leon": "Leon Sobczak", "dispatch_board": "The dispatch board", "walt": "Walt Haney", "held_crates": "The crates",
-	"mayor_gate": "At the gate", "bird_scene": "The Bird"}
+	"mayor_gate": "At the gate", "bird_scene": "The Bird",
+	"home_photos": "The photographs", "home_paper": "The Tribune"}
 
 ## M012: things in a room to look at, each a narrated page (nothing changes hands).
 const READS := {
@@ -46,6 +47,12 @@ const READS := {
 		+ "CAR 2210 - BAY 1 - EMPTY. A Chicago & North Western schedule pinned beside it, thumbed grey.",
 	"held_crates": "A dozen crates under a tarpaulin, stencilled NBF, a waybill tag on the corner. They look like they've "
 		+ "been waiting a while.",
+	# M016: home
+	"home_photos": "Photographs in dime-store frames. The Riverside boys on a stoop on Marlowe Avenue, every one of them "
+		+ "in a cap - two of them dead now, one in Joliet. Your mother at Riverview, holding her hat on in the wind. You, "
+		+ "thinner, in a borrowed suit.",
+	"home_paper": "Yesterday's Tribune, folded to the racing page. FAIR PLANNERS PROMISE A CENTURY OF PROGRESS. WETS AND "
+		+ "DRYS SQUARE OFF. In the margin, in your own pencil, a horse called Lucky Dime - scratched.",
 }
 
 

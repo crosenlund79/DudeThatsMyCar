@@ -326,31 +326,47 @@ static func hardware_store(d: DistrictLayout) -> InteriorPlan:
 	return p
 
 
-## Your flat: one room on the ground floor of the Marlowe Flats, next door to
-## the Copper Owl. An iron bed, a rag rug, a table with yesterday's Tribune, a
-## stove, a wardrobe and a radio. Every night starts here, and here you sleep.
+## Your flat: the ground floor of the Marlowe Flats, next door to the Copper
+## Owl - what a man on Rourke's payroll can afford and no more. M016: two
+## rooms. The front room off the street: a cracked leather armchair by the
+## radio, a rag rug, the kitchen table with yesterday's Tribune, a sideboard
+## with a bottle of Sal's rye and two glasses, the range, the coat stand by
+## the door. Through the doorway at the back, the bedroom: the iron bed, the
+## wardrobe with the good suit in it, photographs on the wall. Every night
+## starts here (by the rug), and here you sleep.
 static func flat(d: DistrictLayout) -> InteriorPlan:
 	var p := InteriorPlan.new("home", "Your Flat")
 	p.marker = "ui/marker_home"
 	p.is_home = true
 	p.building = d.building_named("Marlowe Flats")
 	p.building_rect = d.buildings[p.building].rect  # x 2455..2655, y 168..439
-	p.room = Rect2(2455, 299, 170, 140)
+	p.room = Rect2(2455, 219, 200, 220)  # the front room y 319..439, the bedroom behind it
 	p.floor = "interiors/floor_boards"
 	p.doors = [{"side": Vector2.DOWN, "at": 2478.0, "width": 28.0}]
+	p.partitions = [{"a": Vector2(2455, 319), "b": Vector2(2655, 319), "door_at": 2520.0, "door_width": 28.0}]
 	p.furniture = [
-		{"kind": "interiors/rug", "pos": Vector2(2545, 384), "z": -1},
-		{"kind": "interiors/bed", "pos": Vector2(2486, 340), "box": Vector2(32, 60)},
-		{"kind": "interiors/radio", "pos": Vector2(2520, 316), "box": Vector2(16, 12)},
-		{"kind": "interiors/cabinet", "pos": Vector2(2565, 320), "box": Vector2(30, 24)},
-		{"kind": "interiors/flat_table", "pos": Vector2(2590, 362), "radius": 15.0},
-		{"kind": "interiors/stove", "pos": Vector2(2603, 416), "box": Vector2(24, 22)},
+		# the front room
+		{"kind": "interiors/rug", "pos": Vector2(2540, 384), "z": -1},
+		{"kind": "interiors/radio", "pos": Vector2(2478, 330), "box": Vector2(16, 12)},
+		{"kind": "interiors/armchair", "pos": Vector2(2478, 350), "radius": 10.0},
+		{"kind": "interiors/sideboard", "pos": Vector2(2590, 334), "box": Vector2(56, 20)},
+		{"kind": "interiors/flat_table", "pos": Vector2(2600, 386), "radius": 15.0},
+		{"kind": "interiors/stove", "pos": Vector2(2632, 416), "box": Vector2(24, 22)},
+		{"kind": "interiors/coat_rack", "pos": Vector2(2504, 422), "radius": 6.0},
+		# the bedroom
+		{"kind": "interiors/wardrobe", "pos": Vector2(2490, 240), "box": Vector2(46, 24)},
+		{"kind": "interiors/photo_wall", "pos": Vector2(2556, 231)},
+		{"kind": "interiors/chair", "pos": Vector2(2594, 244)},
+		{"kind": "interiors/bed", "pos": Vector2(2626, 264), "box": Vector2(32, 60)},
 	]
 	p.lamps = [
-		{"pos": Vector2(2540, 362), "color": Color(1.0, 0.84, 0.58), "energy": 0.85, "radius": 140.0},
+		{"pos": Vector2(2540, 378), "color": Color(1.0, 0.84, 0.58), "energy": 0.85, "radius": 150.0},
+		{"pos": Vector2(2590, 266), "color": Color(1.0, 0.78, 0.5), "energy": 0.55, "radius": 110.0},  # the bedside lamp
 	]
 	p.spots = [
-		{"id": "bed", "pos": Vector2(2516, 352), "radius": 28.0, "prompt": "Go to bed"},
+		{"id": "bed", "pos": Vector2(2594, 278), "radius": 26.0, "prompt": "Go to bed"},
+		{"id": "home_photos", "pos": Vector2(2556, 254), "radius": 20.0, "prompt": "Look at the photographs"},
+		{"id": "home_paper", "pos": Vector2(2568, 392), "radius": 20.0, "prompt": "Read the paper"},
 	]
 	return p
 

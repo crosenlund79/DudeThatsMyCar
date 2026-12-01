@@ -975,6 +975,21 @@ func _run(shots: Array) -> void:
 				_teleport_walker(Vector2(1300, 640), 0.0)
 				await _frames(60)
 				await _shot(s, false)
+			"m016_home_outside":
+				# M016: Danny's door on Marlowe Avenue and the bay that is his
+				main.weather.force("clear")
+				main.clock.set_time(21 * 60.0)
+				_teleport_walker(Vector2(2530, 470), PI * 0.5)
+				await _frames(60)
+				await _shot(s, false)
+			"m016_home":
+				# M016: the flat - the front room and, through the doorway, the bedroom
+				main.weather.force("clear")
+				main.clock.set_time(21 * 60.0)
+				_teleport_walker(main.layout.spawn, -PI * 0.5)
+				cmd = PlayerCommand.make(Vector2.ZERO, false, false, main.layout.spawn + Vector2(0, -60))
+				await _frames(60)
+				await _shot(s, false)
 			"m015_notebook":
 				# M015: the Notebook as case sheets - Rourke's job, Lefty found out, Eddie's tip
 				main.weather.force("clear")

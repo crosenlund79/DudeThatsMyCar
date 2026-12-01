@@ -666,7 +666,7 @@ func _update_view(delta: float) -> void:
 	markers.update_markers(delta, camera.eye(), camera.eye_height(), focus, in_room,
 		door.plan if not door.is_empty() and door.outside else null)
 	var here := world.layout_at(focus) if world != null else null
-	var place := interiors.current.name if interiors.current != null else (here if here != null else layout).place_name(focus)
+	var place := interiors.current.name if interiors.current != null else (here if here != null else layout).location_name(focus)
 	hud.refresh(delta, place, prompt, player.car, get_viewport().get_mouse_position(),
 		player.on_foot() and not modals.paused)
 	hud.show_gun(walker.gun if player.on_foot() else null)
