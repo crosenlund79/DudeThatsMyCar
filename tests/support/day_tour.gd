@@ -30,6 +30,8 @@ func _run() -> void:
 	if xy != "":
 		at = Vector2(float(xy.get_slice(",", 0)), float(xy.get_slice(",", 1)))
 	var w := _arg("--weather=", "clear")
+	main.game.noir.enabled = _arg("--noir=", "1") == "1"  # M019: the original rendering to compare
+	var only := _arg("--only=", "")
 	for i in 10:
 		await process_frame
 	main.walker.place(at, 0.0)
@@ -37,6 +39,8 @@ func _run() -> void:
 	var times := [["1_dusk_1930", 0.0], ["2_midnight", 270.0], ["3_dawn_0600", 630.0], ["4_morning_0830", 780.0],
 		["5_noon", 990.0], ["6_late_afternoon_1800", 1350.0], ["7_evening_1915", 1425.0]]
 	for t in times:
+		if only != "" and not String(t[0]).contains(only):
+			continue
 		var target: float = 1170.0 + float(t[1])
 		if target > main.clock.minute:
 			main.night.pass_minutes(target - main.clock.minute)

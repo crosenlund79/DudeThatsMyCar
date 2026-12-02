@@ -155,6 +155,8 @@ func turn_over(asleep: bool) -> String:
 	warned = 0
 	game.police.cancel_report()
 	if asleep:
+		if Blood.instance != null:
+			Blood.instance.clear()  # M019: the street hosed down while he slept
 		game.fleet.back_to_places()
 		game.police.new_night()
 		game.districts.new_night()  # the street life as every evening; a new man on every beat

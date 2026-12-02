@@ -77,6 +77,8 @@ var armoury: Armoury
 var night: NightCycle
 ## M018: the city's day by the hour (src/day/).
 var city_day: CityDay
+## M019: the selective-colour noir pass (src/noir/).
+var noir: NoirView
 var interactions: Interactions
 var missions: Missions
 var rourke_job: RourkeJobDirector

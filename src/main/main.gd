@@ -348,6 +348,10 @@ func _ready() -> void:
 	add_child(camera)
 	camera.set_bounds(layout.bounds)  # widened as neighbouring districts load (M008)
 	camera.snap_to(walker)
+	game.noir = NoirView.new()  # M019: selective-colour noir over the world (presentation only)
+	game.noir.setup(camera, self)
+	game.noir.enabled = bool(game.prefs.get_pref("noir"))
+	game.noir.intensity = float(game.prefs.get_pref("noir_intensity"))
 	camera.make_current()
 	player = PlayerController.new()
 	player.name = "Player"
@@ -377,6 +381,10 @@ func _ready() -> void:
 	police = game.make(&"police", PoliceForce, [districts.streets])  # M014: the beat cops of every built district
 	police.add_ward_officer(officer)
 	bullets.struck.connect(police.bullet_struck)
+	Blood.new().setup(self)  # M019: blood where people are hit, red in any light
+	bullets.struck.connect(func(collider: Object, at: Vector2, direction: Vector2, _who: Node) -> void:
+		if collider is Walker and Blood.instance != null:
+			Blood.instance.shot(at, direction))
 	player.fired.connect(_on_player_fired)
 	street = StreetLife.new()
 	add_child(street)

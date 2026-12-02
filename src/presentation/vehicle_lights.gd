@@ -45,6 +45,7 @@ func setup(p_car: Car, glow: Texture2D) -> void:
 	beam.position = Vector2(lamps_x + BEAM_AHEAD * 0.5, 0.0)
 	beam.range_item_cull_mask = Layers.LIGHT_STREET
 	add_child(beam)
+	beam.add_to_group(&"m019_noir_lights")  # M019: a passing car's beams bring colour back
 	for p in car.vehicle.headlights:
 		_lamps.append(_glow(glow, p, Color(1.0, 0.96, 0.84, 1.0), 13.0))  # small: two lamps, not one blur
 	for p in car.vehicle.taillights:

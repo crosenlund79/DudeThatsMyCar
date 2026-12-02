@@ -62,6 +62,8 @@ static func create(resolver: AssetResolver, logical: String = "characters/gangst
 	w.collision_mask = Layers.WORLD | Layers.CARS
 	w.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	w.z_index = Layers.Z_ACTOR + 1
+	w.add_to_group(&"m019_noir_keep")  # M019: people keep some of their colour in the dark
+	w.set_meta(&"noir_size", Vector2(30, 30))
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = RADIUS
@@ -124,6 +126,7 @@ func hit_by_bullet(at: Vector2, direction: Vector2, shooter: Node = null) -> voi
 	var region := BodyCondition.region_for((at - global_position).dot(right), rng.randf())
 	condition.shoot(region, rng.randf())
 	_flash()
+	_blot()  # M019: the wound shows on the clothes
 	hurt.emit(region, condition.level(region))
 	if condition.is_fatal():
 		down = true
@@ -156,6 +159,8 @@ func hit_by_car(car_velocity: Vector2, impact: float, car_at: Vector2, driver: N
 	move_and_collide(across * side * (22.0 + impact * 0.08) + car_velocity.normalized() * minf(impact * 0.14, 46.0))
 	model.facing = (-car_velocity).angle()  # thrown, facing where it came from
 	_flash()
+	if Blood.instance != null and impact >= 150.0:
+		Blood.instance.run_down(global_position, car_velocity)  # M019
 	hurt.emit(worst, condition.level(worst))
 	run_down.emit(impact)
 	if condition.is_fatal():
@@ -212,6 +217,11 @@ func lie_down() -> void:
 	sprite.modulate = Color(0.6, 0.56, 0.54)
 	if pistol != null:
 		pistol.visible = false
+	if Blood.instance != null:
+		# M019: a pool of blood spreading on the ground (it stays when the body is carried off)
+		if _pool == null or not is_instance_valid(_pool):
+			_pool = Blood.instance.pool(global_position, model.facing)
+		return
 	if _stain == null:
 		_stain = Sprite2D.new()
 		_stain.name = "Stain"
@@ -225,6 +235,26 @@ func lie_down() -> void:
 	_stain.rotation = model.facing + PI * 0.5
 	_stain.position = Vector2.from_angle(model.facing) * 9.0 + Vector2(2, 3)
 	_stain.visible = true
+
+
+## M019: the pool under him, and the blot on his clothes.
+var _pool: Sprite2D
+var _blot_sprite: Sprite2D
+
+
+func _blot() -> void:
+	if Blood.instance == null:
+		return
+	if _blot_sprite == null:
+		_blot_sprite = Sprite2D.new()
+		_blot_sprite.name = "Blot"
+		_blot_sprite.texture = Blood.instance._splat()
+		_blot_sprite.add_to_group(NoirView.NOIR_BLOOD)
+		sprite.add_child(_blot_sprite)
+		_blot_sprite.position = Vector2(rng.randf_range(-4.0, 4.0), rng.randf_range(-3.0, 3.0)) / sprite.scale
+		_blot_sprite.scale = Vector2(9, 7) / Vector2(_blot_sprite.texture.get_size()) / sprite.scale
+	_blot_sprite.visible = true
+	_blot_sprite.modulate.a = 0.9
 
 
 ## Up again, unhurt (a new night).
@@ -241,6 +271,9 @@ func revive() -> void:
 	sprite.rotation = model.facing
 	if _stain != null:
 		_stain.visible = false
+	_pool = null
+	if _blot_sprite != null:
+		_blot_sprite.visible = false
 	last_shooter = null
 
 

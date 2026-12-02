@@ -379,6 +379,7 @@ func _build_fx() -> void:
 		glow.material = _add
 		glow.position = fire.position
 		glow.visible = false
+		glow.add_to_group(&"m019_noir_glows")  # M019: firelight brings the colour back around it
 		add_child(glow)
 		_fx[z] = {"smoke": smoke, "fire": fire, "glow": glow}
 	_steam = _particles(steam_tex, 6, 0.9)

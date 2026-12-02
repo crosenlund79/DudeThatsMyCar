@@ -71,6 +71,7 @@ func setup(p_plan: InteriorPlan, p_host: BuildingView, resolver: AssetResolver) 
 		light.position = l.pos
 		light.range_item_cull_mask = Layers.LIGHT_STREET
 		add_child(light)
+		light.add_to_group(&"m019_noir_lights")  # M019: a room's lamps bring its colour back
 		lights.append(light)
 		_energy.append(float(l.energy))
 		var halo := _sprite(resolver, "fx/glow", l.pos, 0.0, Layers.Z_RAISED_GLOW)

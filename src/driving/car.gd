@@ -84,6 +84,8 @@ func setup(p_vehicle: VehicleType, texture: Texture2D, paint_name: String = "") 
 	shadow.texture = shadow_tex
 	shadow.scale = (vehicle.size + Vector2(14, 12)) / Vector2(shadow_tex.get_size())
 	aim_shadow()
+	add_to_group(&"m019_noir_keep")  # M019: a car keeps some of its paint in the dark
+	set_meta(&"noir_size", vehicle.size)
 	if vehicle.collision_chamfer >= 0.0:
 		# M009: a long boxy body (lorry, bus) - a box with its corners cut, along +X
 		var h := vehicle.collision * 0.5

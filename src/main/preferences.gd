@@ -7,7 +7,7 @@ extends RefCounted
 ## (tests, screenshots) they live in memory only and nothing is written.
 
 const SECTION := "game"
-const DEFAULTS := {"roulette_pace": RouletteRules.DEFAULT_PACE, "dev_tools": false, "work_markers": true,
+const DEFAULTS := {"roulette_pace": RouletteRules.DEFAULT_PACE, "dev_tools": false, "noir": true, "noir_intensity": 1.0, "work_markers": true,
 	"route_guidance": "route"}  # M016: "route", "marker" or "off" (RouteGuide)
 
 var path := ""

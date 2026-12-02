@@ -26,6 +26,7 @@ func catalogue() -> Array:
 		{"name": "Money", "tools": _money()},
 		{"name": "Time", "tools": _time()},
 		{"name": "Weather", "tools": _weather()},
+		{"name": "Look: noir", "tools": _noir()},  # M019
 		{"name": "Go to a district", "tools": _districts()},
 		{"name": "Go to a place", "tools": _places()},
 		{"name": "Go into a room", "tools": _rooms()},
@@ -138,6 +139,23 @@ func _time() -> Array:
 func _later(minutes: float) -> Dictionary:
 	game.night.pass_minutes(minutes)
 	return _said("The time: %s." % game.clock.text())
+
+
+# ------------------------------------------------------------------ noir (M019)
+
+func _noir() -> Array:
+	var out := [_tool("noir_toggle", "Noir on / off (compare with the original)", func() -> Dictionary:
+		game.noir.enabled = not game.noir.enabled
+		game.prefs.set_pref("noir", game.noir.enabled)
+		return _said("Selective-colour noir %s." % ("on" if game.noir.enabled else "off (the original rendering)"), true))]
+	for pct in [25, 50, 75, 100]:
+		out.append(_tool("noir_%d" % pct, "Noir intensity %d%%" % pct, func() -> Dictionary:
+			game.noir.enabled = true
+			game.noir.intensity = pct / 100.0
+			game.prefs.set_pref("noir", true)
+			game.prefs.set_pref("noir_intensity", game.noir.intensity)
+			return _said("Noir at %d%%." % pct, true)))
+	return out
 
 
 # ------------------------------------------------------------------ weather

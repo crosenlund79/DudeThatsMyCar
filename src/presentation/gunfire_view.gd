@@ -46,6 +46,7 @@ func setup(p_resolver: AssetResolver, p_bullets: BulletWorld) -> void:
 	_flash_light.energy = 0.0
 	_flash_light.enabled = false
 	_flash_light.range_item_cull_mask = Layers.LIGHT_STREET
+	_flash_light.add_to_group(&"m019_noir_lights")  # M019: the flash shows colour for an instant
 	add_child(_flash_light)
 	for i in 6:
 		var p := AudioStreamPlayer2D.new()
