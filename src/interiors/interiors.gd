@@ -155,6 +155,10 @@ func remove_room(id: String) -> bool:
 	for key in _shapes.keys():
 		if String(key).begins_with(id + "/"):
 			_shapes.erase(key)
+	# M020 (the gray buildings): a room removed while its roof was still fading back in left the
+	# building's own picture see-through or hidden for good - the roof is put back first, at once.
+	if is_instance_valid(e.view):
+		(e.view as InteriorView).set_inside(false, true)
 	var holder: Node = e.holder
 	if is_instance_valid(holder):
 		if holder.get_parent() != null:  # out of its district's node at once (a district let go now must not meet it)

@@ -25,7 +25,11 @@ const LOAD_DISTANCE := 1300.0
 const UNLOAD_DISTANCE := 1900.0
 ## M015: three - the ward (pinned), the district Danny is in and the one he is nearing
 ## (the new quarters touch the ward only at one end: Canal Market not at all).
-const MAX_LOADED := 3
+## M020: five - where four districts meet, all four can be on screen at once (with three, one
+## of them was never built and showed as flat gray for as long as Danny stood there).
+const MAX_LOADED := 5
+## M020: a district this close to the camera's view is wanted before any merely near one.
+const VIEW_MARGIN := 300.0
 ## Work per frame while building a district (microseconds); at least one step runs.
 const BUDGET_USEC := 4000
 var budget_usec := BUDGET_USEC
@@ -37,6 +41,8 @@ var layouts := {}
 var order: Array[String] = []
 ## Loaded districts: id -> {layout, node, city, navigator, pinned}
 var loaded := {}
+## M020: the camera's view (world), as last given to update_view (empty until then).
+var view_rect := Rect2()
 ## Where the focus (Danny) is.
 var current := ""
 ## The district being built: {id, node, city, steps, next, nav_task, nav, started_usec, frames, worst_frame_usec, work_usec}
@@ -154,10 +160,19 @@ func wanted(p: Vector2) -> Array[String]:
 		if loaded.has(id) and loaded[id].pinned and not out.has(id):
 			out.append(id)
 	var near: Array[String] = []
+	var seen := view_rect.grow(VIEW_MARGIN) if view_rect.has_area() else Rect2()
+	var in_view := func(id: String) -> bool:
+		return seen.has_area() and (layouts[id] as DistrictLayout).bounds.intersects(seen)
 	for id in order:
-		if not out.has(id) and distance_to(id, p) <= LOAD_DISTANCE:
+		if not out.has(id) and (distance_to(id, p) <= LOAD_DISTANCE or in_view.call(id)):
 			near.append(id)
-	near.sort_custom(func(a: String, b: String) -> bool: return distance_to(a, p) < distance_to(b, p))
+	# M020: what the camera can see first, then the nearest
+	near.sort_custom(func(a: String, b: String) -> bool:
+		var va: bool = in_view.call(a)
+		var vb: bool = in_view.call(b)
+		if va != vb:
+			return va
+		return distance_to(a, p) < distance_to(b, p))
 	for id in near:
 		if out.size() < MAX_LOADED:
 			out.append(id)
@@ -414,6 +429,7 @@ func frontier_rects() -> Array[Rect2]:
 
 ## The neighbours' perspective (the adopted district is the game's to update).
 func update_view(eye: Vector2, eye_height: float, view: Rect2) -> void:
+	view_rect = view  # M020: what the camera shows, for wanted()
 	for id in loaded:
 		if not loaded[id].get("adopted", false):
 			(loaded[id].city as City).update_view(eye, eye_height, view)

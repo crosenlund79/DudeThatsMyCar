@@ -174,7 +174,7 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 	var dir := 1.0 if front == Vector2.UP else -1.0
 	p.partitions = [
 		{"a": Vector2(split, y0), "b": Vector2(split, y0 + deep), "door_at": y0 + deep * 0.5, "door_width": 30.0},
-		{"a": Vector2(office, y0 + deep * 0.45), "b": Vector2(office, y0 + deep), "door_at": y0 + deep * 0.72, "door_width": 26.0},
+		{"a": Vector2(office, y0 + deep * 0.45), "b": Vector2(office, y0 + deep), "door_at": y0 + deep * 0.72, "door_width": 30.0},  # M020: a little wider
 		{"a": Vector2(office, y0 + deep * 0.45), "b": Vector2(x0 + w, y0 + deep * 0.45)},  # (no door: the key is the doorway)
 	]
 	p.furniture = [
@@ -182,20 +182,21 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 		{"kind": "interiors/clerk_counter", "pos": Vector2(x0 + 70.0, by - dir * 46.0), "box": Vector2(90, 16)},
 		{"kind": "interiors/staircase", "pos": Vector2(x0 + 26.0, by - dir * 30.0), "box": Vector2(30, 56)},
 		{"kind": "interiors/palm", "pos": Vector2(x0 + 128.0, ty + dir * 18.0), "radius": 8.0},
-		{"kind": "interiors/bench", "pos": Vector2(x0 + 112.0, by - dir * 16.0), "box": Vector2(50, 12)},
+		{"kind": "interiors/bench", "pos": Vector2(x0 + 112.0, by - dir * 10.0), "box": Vector2(50, 12)},  # M020: back to the wall (the way to the stairs)
 		{"kind": "interiors/coat_rack", "pos": Vector2(x0 + 18.0, ty + dir * 18.0), "radius": 6.0},
 		# the lounge
 		{"kind": "interiors/rug", "pos": Vector2(split + 70.0, y0 + deep * 0.5)},
 		{"kind": "interiors/couch", "pos": Vector2(split + 40.0, ty + dir * 24.0), "box": Vector2(60, 18)},
 		{"kind": "interiors/armchair", "pos": Vector2(split + 110.0, ty + dir * 26.0), "radius": 9.0},
 		{"kind": "interiors/side_table", "pos": Vector2(split + 75.0, ty + dir * 30.0), "radius": 7.0},
-		{"kind": "interiors/table_club", "pos": Vector2(split + 60.0, by - dir * 34.0), "radius": 14.0},
-		{"kind": "interiors/chair", "pos": Vector2(split + 36.0, by - dir * 34.0), "rot": PI / 2},
+		# M020: the club table and its chairs moved away from the office doorway (they blocked it)
+		{"kind": "interiors/table_club", "pos": Vector2(split + 38.0, by - dir * 34.0), "radius": 14.0},
+		{"kind": "interiors/chair", "pos": Vector2(split + 14.0, by - dir * 34.0), "rot": PI / 2},
 		{"kind": "interiors/piano", "pos": Vector2(office - 30.0, ty + dir * 22.0), "box": Vector2(40, 18)},
 		{"kind": "interiors/radio", "pos": Vector2(office - 8.0, y0 + deep * 0.5), "box": Vector2(14, 12)},
-		{"kind": "interiors/smoke", "pos": Vector2(split + 60.0, by - dir * 40.0), "z": 11},
+		{"kind": "interiors/smoke", "pos": Vector2(split + 38.0, by - dir * 40.0), "z": 11},
 		# the office
-		{"kind": "interiors/desk", "pos": Vector2(office + 50.0, by - dir * 22.0), "box": Vector2(56, 22)},
+		{"kind": "interiors/desk", "pos": Vector2(office + 56.0, by - dir * 20.0), "box": Vector2(56, 22)},  # M020: clear of the doorway
 		{"kind": "interiors/safe", "pos": Vector2(x0 + w - 16.0, y0 + deep * 0.56), "box": Vector2(18, 18)},
 		{"kind": "interiors/filing_cabinet", "pos": Vector2(office + 14.0, y0 + deep * 0.56), "box": Vector2(16, 14)},
 		{"kind": "interiors/portrait", "pos": Vector2(office + 50.0, by)},
@@ -211,8 +212,8 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 		{"id": "odette", "name": "Madame Lavigne", "look": "characters/lady", "pos": Vector2(office + 50.0, by - dir * 6.0 + dir * -4.0), "facing": -dir * PI / 2},
 		{"id": "lottie", "name": "Lottie Sayers", "look": "characters/patron_woman", "pos": Vector2(split + 40.0, ty + dir * 40.0), "facing": dir * PI / 2},
 		{"id": "mae", "name": "Mae", "look": "characters/singer", "pos": Vector2(split + 110.0, ty + dir * 44.0), "facing": PI},
-		{"id": "clara", "name": "Clara Voss", "look": "characters/patron_woman", "pos": Vector2(split + 36.0, by - dir * 34.0), "facing": 0.0},
-		{"id": "malloy", "name": "Sgt. Malloy", "look": "characters/patron_man", "pos": Vector2(split + 84.0, by - dir * 34.0), "facing": PI},
+		{"id": "clara", "name": "Clara Voss", "look": "characters/patron_woman", "pos": Vector2(split + 14.0, by - dir * 34.0), "facing": 0.0},
+		{"id": "malloy", "name": "Sgt. Malloy", "look": "characters/patron_man", "pos": Vector2(split + 62.0, by - dir * 34.0), "facing": PI},
 	]
 	p.spots = [
 		{"id": "gus", "pos": Vector2(x0 + 70.0, by - dir * 64.0), "radius": 20.0, "prompt": "Talk to the doorman"},
@@ -220,7 +221,7 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 		{"id": "odette", "pos": Vector2(office + 50.0, by - dir * 44.0), "radius": 18.0, "prompt": "Talk to Madame Lavigne"},
 		{"id": "lottie", "pos": Vector2(split + 40.0, ty + dir * 58.0), "radius": 16.0, "prompt": "Talk to the redhead on the couch"},
 		{"id": "mae", "pos": Vector2(split + 110.0, ty + dir * 62.0), "radius": 16.0, "prompt": "Talk to the woman by the piano"},
-		{"id": "clara", "pos": Vector2(split + 36.0, by - dir * 58.0), "radius": 16.0, "prompt": "Talk to the woman with the racing form"},
-		{"id": "malloy", "pos": Vector2(split + 84.0, by - dir * 58.0), "radius": 16.0, "prompt": "Talk to the man drinking alone"},
+		{"id": "clara", "pos": Vector2(split + 14.0, by - dir * 58.0), "radius": 16.0, "prompt": "Talk to the woman with the racing form"},
+		{"id": "malloy", "pos": Vector2(split + 62.0, by - dir * 58.0), "radius": 16.0, "prompt": "Talk to the man drinking alone"},
 	]
 	return p

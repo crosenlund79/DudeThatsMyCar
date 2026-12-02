@@ -161,7 +161,7 @@ func test_never_more_than_three_with_five_districts() -> void:
 	# east along Front Street into the yards: the square, far behind, makes room
 	walker().place(Vector2(-1500, 2790), 0.0)
 	for i in 900:
-		assert_lte(main.world.loaded.size(), 3, "three districts at most")
+		assert_lte(main.world.loaded.size(), DistrictStreamer.MAX_LOADED, "never more than MAX_LOADED districts")
 		if _ready_in("yards"):
 			break
 		await wait_physics_frames(1)
