@@ -64,7 +64,7 @@ func context() -> Dictionary:
 		"time": clock.text(), "minute": clock.minute, "late": clock.is_late(), "period": clock.period(),
 		"sleep_choices": game.night.bed_choices() if talking == "bed" else [], "done": game.stage.done,
 		"first_meeting": game.voice_lines.due(Conversations.greeting_line(talking)),
-		"treatment": walker.condition.treatment_price(), "lefty_dead": rival != null and rival.is_down(),
+		"treatment": walker.condition.treatment_price(), "dressed": walker.condition.dressed, "lefty_dead": rival != null and rival.is_down(),
 		"lefty_hurt": rival != null and rival.body.condition.worst() >= BodyCondition.Level.WOUNDED,
 		"danny_worst": walker.condition.worst(), "night": r.night, "money": r.money,
 		"incident_kind": game.incidents.get_incident(incident_talking).get("kind", "") if incident_talking != "" else ""}

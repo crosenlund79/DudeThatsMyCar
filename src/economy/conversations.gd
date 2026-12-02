@@ -949,7 +949,10 @@ func _vet(step: String, context: Dictionary) -> Dictionary:
 					"You look healthy as a horse, Mercer. Healthier than most of my horses.", [
 					{"id": "horses", "text": "You really patch up gangsters, Doc?"},
 				])
-			return _page("pettibone", "Up on the table. Let's see what they did to you this time.", [
+			var greet := "Up on the table. Let's see what they did to you this time."
+			if context.get("dressed", false):  # M020R: after going down, only dressed in a hurry
+				greet = "That was a field dressing, Mercer - I had you on the table ten minutes. Up again, and I'll do the job right."
+			return _page("pettibone", greet, [
 				{"id": "patch", "text": "Patch me up, Doc. (%s)" % Rackets.dollars(price)},
 				{"id": "horses", "text": "You really patch up gangsters, Doc?"},
 			])
@@ -959,7 +962,7 @@ func _vet(step: String, context: Dictionary) -> Dictionary:
 			if r.money < price:
 				return _page("pettibone", "Cash first, Mr. Mercer. Even the horses pay up front.")
 			r.pay_doctor(price)
-			return _page("pettibone", "Hold still... there. Same thing I tell a bulldog: no running for a week. " +
+			return _page("pettibone", "Hold still... there. All of it, head to foot. Same thing I tell a bulldog: no running for a week. " +
 				"You won't listen either.", [], {"heal": true, "paid": price})
 		"horses":
 			return _page("pettibone", "A bullet's a bullet, son. Goes into a horse much the same as a hoodlum. " +

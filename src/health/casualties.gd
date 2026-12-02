@@ -80,8 +80,22 @@ func danny_down() -> void:
 	game.interiors.snap()
 	game.camera.snap_to(walker)
 	game.hud.set_purse(r.money, r.bottles, r.held)
-	game.hud.wake_up(game.night.day_label(), game.clock.text(), "You came to on Doc Pettibone's table.\nSomebody dragged you in. He took %s for his trouble." % Rackets.dollars(fee))
+	game.hud.wake_up(game.night.day_label(), game.clock.text(), collapse_words(walker.condition, fee))
 	game.save()
+
+
+## M020R: what the wake card says after going down: the fee was for dragging
+## him in and dressing his wounds in a hurry, not for treating them - what is
+## still sore, and that the Doc (or a day's sleep) will see to it.
+static func collapse_words(c: BodyCondition, fee: int) -> String:
+	var words := "You came to on Doc Pettibone's table.\nHe dressed you in a hurry and took %s for his trouble." % Rackets.dollars(fee)
+	if c.is_hurt():
+		var sore: Array[String] = []
+		for r in BodyCondition.REGIONS:
+			if c.level(r) > BodyCondition.Level.FINE:
+				sore.append(String(BodyCondition.NAMES[r]))
+		words += "\nStill sore: %s. Pay him to treat it properly, or sleep it off." % ", ".join(sore)
+	return words
 
 
 ## M006: someone in a room was struck down. One of the ward's own people (named)
@@ -118,7 +132,7 @@ func contact_down(id: String) -> void:
 func heal(v: Variant) -> void:
 	if v:
 		game.walker.condition.heal_all()
-		game.hud.show_notice("Patched up. Good as new, near enough.")
+		game.hud.show_notice("Treated, head to foot. Every wound seen to.")
 
 
 ## Tonight's casualties from the save (an earlier night's are back on their feet).

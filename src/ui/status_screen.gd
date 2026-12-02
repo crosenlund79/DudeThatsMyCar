@@ -93,7 +93,10 @@ func effects() -> Array[String]:
 		out.append("Wounds don't heal by themselves. Doc Pettibone")
 		out.append("on Pruitt Street patches up anything, for cash.")
 	else:
-		out.append("Grazes heal with a day's sleep.")
+		if condition.dressed:
+			out.append("Dressed in a hurry after going down.")
+		out.append("Grazes heal with a day's sleep - or Doc")
+		out.append("Pettibone treats them now, for cash.")
 	return out
 
 

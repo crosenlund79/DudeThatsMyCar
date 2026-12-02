@@ -25,6 +25,9 @@ const ROUND := 46.0
 const MULTIPLIER := {"head": 1.7, "torso": 1.0, "left_arm": 0.9, "right_arm": 0.9, "left_leg": 0.9, "right_leg": 0.9}
 
 var damage := {}
+## M020R: dressed in a hurry after going down (the wounds only grazes now);
+## cleared by proper treatment, a night's sleep or a fresh wound. Words only, not saved.
+var dressed := false
 
 
 func _init() -> void:
@@ -71,6 +74,8 @@ static func car_injuries(impact: float, right: bool) -> Dictionary:
 
 func hurt(region: String, amount: int) -> int:
 	var before: int = damage[region]
+	if amount > 0:
+		dressed = false
 	damage[region] = mini(MAX, before + maxi(0, amount))
 	return damage[region] - before
 
@@ -139,6 +144,7 @@ func aim_spread() -> float:
 
 ## A night's sleep: grazes heal, wounds stay until someone treats them.
 func rest() -> void:
+	dressed = false
 	for r in REGIONS:
 		if int(damage[r]) < WOUNDED:
 			damage[r] = 0
@@ -146,6 +152,7 @@ func rest() -> void:
 
 ## Patched up properly (the vet): good as new.
 func heal_all() -> void:
+	dressed = false
 	for r in REGIONS:
 		damage[r] = 0
 
@@ -154,6 +161,7 @@ func heal_all() -> void:
 func patch_up() -> void:
 	for r in REGIONS:
 		damage[r] = mini(int(damage[r]), WOUNDED - 1)
+	dressed = is_hurt()
 
 
 ## What Doc Pettibone charges to patch all of it up (cents): a visit, and
