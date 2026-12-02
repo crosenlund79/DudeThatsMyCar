@@ -49,7 +49,7 @@ const BATHS := "Canal Street Baths"
 static func create() -> DistrictLayout:
 	var w := CanalMarket.new()
 	w._build()
-	w._taxi_stand("market_hall", "the Market Hall", Vector2(910, 889), Vector2(880, 853), PI)  # M016
+	w._taxi_stand("market_hall", "the Market Hall", Vector2(910, 883), Vector2(880, 853), PI)  # M016
 	return w.d.shift(ORIGIN)
 
 

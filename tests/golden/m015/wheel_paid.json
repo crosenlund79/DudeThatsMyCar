@@ -770,8 +770,7 @@
 			"found": [
 				"place/copper_owl",
 				"place/grocery",
-				"place/home",
-				"stand/riverside/hotel"
+				"place/home"
 			]
 		},
 		"voices": {

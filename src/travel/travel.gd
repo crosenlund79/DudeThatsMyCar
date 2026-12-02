@@ -1,7 +1,7 @@
 class_name Travel
 extends JobDirector
 ## M016: the cab stands in the game. At a stand's TAXI sign (one in every
-## district - the ward's outside the Hotel Marlowe) E hails the cab waiting at
+## district - the ward's on Marlowe Avenue by Wharf Street) E hails the cab waiting at
 ## the kerb; the city map opens on "where to?" with the places Danny has
 ## found (TravelNetwork: the stands he has seen, the places with a badge he
 ## has been near, his flat always, and the job he follows), each with the

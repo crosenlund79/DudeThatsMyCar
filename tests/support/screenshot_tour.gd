@@ -1034,7 +1034,7 @@ func _run(shots: Array) -> void:
 				await _frames(60)
 				await _shot(s, false)
 			"m016_taxi_stand", "m016_taxi_map":
-				# M016: the cab stand outside the Hotel Marlowe; then the city map asking where to
+				# M016: the ward's cab stand on Marlowe Avenue by Wharf Street; then the city map asking where to
 				main.weather.force("clear")
 				main.clock.set_time(22 * 60.0)
 				for pid in main.travel.network.places:

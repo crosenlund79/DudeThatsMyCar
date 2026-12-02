@@ -33,7 +33,7 @@ const COLS := [[0.0, 1615.0], [1785.0, 3265.0], [3435.0, 4915.0], [5085.0, 5600.
 static func create() -> DistrictLayout:
 	var w := RiverfrontYards.new()
 	w._build()
-	w._taxi_stand("front", "Front Street", Vector2(3990, 184), Vector2(3960, 148), PI)  # M016: by North Branch Freight
+	w._taxi_stand("front", "Front Street", Vector2(3990, 178), Vector2(3960, 148), PI)  # M016: by North Branch Freight
 	return w.d.shift(ORIGIN)
 
 

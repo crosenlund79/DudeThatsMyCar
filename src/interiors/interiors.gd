@@ -157,6 +157,8 @@ func remove_room(id: String) -> bool:
 			_shapes.erase(key)
 	var holder: Node = e.holder
 	if is_instance_valid(holder):
+		if holder.get_parent() != null:  # out of its district's node at once (a district let go now must not meet it)
+			holder.get_parent().remove_child(holder)
 		holder.queue_free()
 	_rooms.erase(id)
 	return true

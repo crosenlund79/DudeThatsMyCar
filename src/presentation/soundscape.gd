@@ -317,10 +317,12 @@ static func cutoff_of(bus: String) -> float:
 func _update_traffic() -> void:
 	var back := SoundscapeMix.DUCK_DB * duck
 	# M008: a district's traffic goes with the district
-	_traffic = _traffic.filter(func(t: Dictionary) -> bool: return is_instance_valid(t.car))
+	_traffic = _traffic.filter(func(t: Dictionary) -> bool: return is_instance_valid(t.car) and is_instance_valid(t.player))
 	for t in _traffic:
 		var c: Car = t.car
 		var p: AudioStreamPlayer2D = t.player
+		if not p.is_inside_tree():
+			continue  # M016: a district being taken apart (a cab ride builds another at once): its cars are going
 		var on: bool = c.visible and c.active
 		if on != p.playing:
 			if on and _engine != null:

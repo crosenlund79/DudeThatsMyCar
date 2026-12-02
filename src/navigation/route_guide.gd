@@ -28,7 +28,7 @@ const MODE_NAMES := {"route": "the dotted route", "marker": "the destination's m
 const EVERY := 0.25
 const OFF_ROUTE := 70.0
 const ARRIVED := 46.0
-const REFRESH := 6.0
+const REFRESH := 30.0
 ## The room a car needs either side of its centre line.
 const CAR_CLEARANCE := 22.0
 

@@ -240,10 +240,10 @@ func _retire(node: Node2D) -> void:
 func _free_some(budget: int) -> void:
 	var t0 := Time.get_ticks_usec()
 	while not _dying.is_empty() and Time.get_ticks_usec() - t0 < budget:
-		var n: Node = _dying.back()
-		if not is_instance_valid(n):
+		if not is_instance_valid(_dying.back()):  # (freed by its owner meanwhile)
 			_dying.pop_back()
 			continue
+		var n: Node = _dying.back()
 		if n.get_child_count() > 0:
 			var c := n.get_child(n.get_child_count() - 1)
 			if n.get_child_count() > 24 or c.get_child_count() > 0:

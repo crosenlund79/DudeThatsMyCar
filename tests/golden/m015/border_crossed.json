@@ -714,8 +714,7 @@
 				"place/copper_owl",
 				"place/grocery",
 				"place/hardware",
-				"place/home",
-				"stand/riverside/hotel"
+				"place/home"
 			]
 		},
 		"voices": {

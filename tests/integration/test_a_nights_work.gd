@@ -75,7 +75,7 @@ func test_a_nights_work() -> void:
 		"a profit on the rye and the protection money")
 	# home to bed
 	await _walk_path([Vector2(2280, 330), club.inside_door(0, 30.0), club.outside_door(0, 30.0), Vector2(2380, 470),
-		home.outside_door(0, 22.0), home.inside_door(0, 20.0), Vector2(2516, 352)])
+		home.outside_door(0, 22.0), home.inside_door(0, 20.0), Vector2(2520, 340), Vector2(2520, 296), Vector2(2594, 278)])  # M016: the bed is in the bedroom now
 	assert_eq(main.interiors.current, home)
 	assert_string_contains(main.hud.prompt_label.text, "Go to bed")
 	await press_e()

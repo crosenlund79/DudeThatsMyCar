@@ -333,7 +333,7 @@ static func hardware_store(d: DistrictLayout) -> InteriorPlan:
 ## with a bottle of Sal's rye and two glasses, the range, the coat stand by
 ## the door. Through the doorway at the back, the bedroom: the iron bed, the
 ## wardrobe with the good suit in it, photographs on the wall. Every night
-## starts here (by the rug), and here you sleep.
+## starts here (by the rug, with room about him), and here you sleep.
 static func flat(d: DistrictLayout) -> InteriorPlan:
 	var p := InteriorPlan.new("home", "Your Flat")
 	p.marker = "ui/marker_home"
@@ -349,8 +349,8 @@ static func flat(d: DistrictLayout) -> InteriorPlan:
 		{"kind": "interiors/rug", "pos": Vector2(2540, 384), "z": -1},
 		{"kind": "interiors/radio", "pos": Vector2(2478, 330), "box": Vector2(16, 12)},
 		{"kind": "interiors/armchair", "pos": Vector2(2478, 350), "radius": 10.0},
-		{"kind": "interiors/sideboard", "pos": Vector2(2590, 334), "box": Vector2(56, 20)},
-		{"kind": "interiors/flat_table", "pos": Vector2(2600, 386), "radius": 15.0},
+		{"kind": "interiors/sideboard", "pos": Vector2(2634, 360), "rot": PI / 2, "box": Vector2(56, 20)},
+		{"kind": "interiors/flat_table", "pos": Vector2(2594, 352), "radius": 15.0},
 		{"kind": "interiors/stove", "pos": Vector2(2632, 416), "box": Vector2(24, 22)},
 		{"kind": "interiors/coat_rack", "pos": Vector2(2504, 422), "radius": 6.0},
 		# the bedroom
@@ -366,7 +366,7 @@ static func flat(d: DistrictLayout) -> InteriorPlan:
 	p.spots = [
 		{"id": "bed", "pos": Vector2(2594, 278), "radius": 26.0, "prompt": "Go to bed"},
 		{"id": "home_photos", "pos": Vector2(2556, 254), "radius": 20.0, "prompt": "Look at the photographs"},
-		{"id": "home_paper", "pos": Vector2(2568, 392), "radius": 20.0, "prompt": "Read the paper"},
+		{"id": "home_paper", "pos": Vector2(2566, 362), "radius": 20.0, "prompt": "Read the paper"},
 	]
 	return p
 

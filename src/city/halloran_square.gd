@@ -35,7 +35,7 @@ const ROWS := [[350.0, 915.0], [1085.0, 1785.0], [2015.0, 2715.0], [2885.0, 4000
 static func create() -> DistrictLayout:
 	var w := HalloranSquare.new()
 	w._build()
-	w._taxi_stand("city_hall", "City Hall", Vector2(1970, 2899), Vector2(1940, 2863), PI)  # M016
+	w._taxi_stand("city_hall", "City Hall", Vector2(1970, 2893), Vector2(1940, 2863), PI)  # M016
 	return w.d.shift(ORIGIN)
 
 
