@@ -109,6 +109,10 @@ func use(_at: Vector2) -> bool:
 			# M010: the yards' works trucks are scenery; say so, and where a truck can be had
 			hud.show_notice("The cab's chained and padlocked for the night. Brennan's coal truck on Wharf Street is another story.")
 			return true
+		if player.enterable_car() == null and _emergency_near(walker.global_position):
+			# M020R: the emergency vehicles are not to be had - say why
+			hud.show_notice("Not with the crew all round it - and the driver's got the keys in his pocket.")
+			return true
 		return false
 	var dialogue := game.dialogue
 	if UnderworldLife.handles_spot(String(s.id)):
@@ -172,12 +176,25 @@ func prompt() -> String:
 			out = "E   %s" % ("Interrupt the Bird" if s.id == "bird" and game.stage.singing() else s.prompt)
 		elif c == null and game.districts.scenery_truck_near(walker.global_position):
 			out = "A works truck - chained up for the night"
+		elif c == null and _emergency_near(walker.global_position):
+			out = "The crew's all round it - no chance"
 		elif c != null:
-			out = game.fleet.prompt_for(c)
+			out = game.fleet.prompt_for(c) if game.fleet.cars.has(c) else game.motorists.prompt_for(c)  # M020R: the traffic's
 	elif player.car.speed() < 30.0:
 		out = "E   Get out"
 	game.highlight.show_target(target)
 	return out
+
+
+## M020R: an ambulance, fire engine or police car of the emergency standing within reach.
+func _emergency_near(p: Vector2) -> bool:
+	var views: EmergencyViews = game.cafe.emergency_views if game.cafe != null else null
+	if views == null:
+		return false
+	for b in views.bodies:
+		if b.visible and b.global_position.distance_to(p) < 60.0:
+			return true
+	return false
 
 
 ## M012: what the ring goes under - the thing E would act on now (the spot

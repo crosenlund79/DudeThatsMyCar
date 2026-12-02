@@ -52,6 +52,14 @@ var _made := {}
 var _layered_in := {}
 ## M018: the layered cars' damage from the save (lasting name -> zone damage), laid on as each car is made.
 var _wrecks_saved := {}
+## M020R: the cars taken out of the street's traffic (lasting name -> {type, paint, owner}):
+## kept like any parked car from then on, and in the save, so they are never made twice.
+var adopted := {}
+## M020R: the next car Danny gets into was pulled from under its driver (the victim shouts).
+var carjacked := false
+## M020R: how far a shout for the police carries at night, and a squad car's absence.
+const VICTIM_HEARD := 700.0
+const SQUAD_MISSED := 1300.0
 
 
 func _init(p_game: Game) -> void:
@@ -115,7 +123,7 @@ func make_car(spec: Dictionary, id: String = "") -> Car:
 ## M018: the paint of a layered car (CarWreckage.LayeredSedan.PAINTS), or -1 for a flat one:
 ## Danny's own sedan in its maroon, and the first other sedan each district parks.
 func layered_paint(spec: Dictionary, id: String) -> int:
-	if String(spec.get("type", "")) != "sedan":
+	if String(spec.get("type", "")) != "sedan" or spec.get("adopted", false):  # M020R: a car from the traffic stays as it was
 		return -1
 	if String(spec.get("owner", "")) == CarThefts.DANNY:
 		return 0
@@ -148,6 +156,51 @@ func restore_wrecks(saved: Dictionary) -> void:
 			var w := cars[i].get_node_or_null("Wreckage") as CarWreckage
 			if w != null and _wrecks_saved[id] is Dictionary:
 				w.restore(_wrecks_saved[id])
+
+
+## M020R: car `c` of the street's traffic (or a delivery van) of district `district`, its
+## lasting key `key` ("t<n>"/"s<n>"), becomes a car like any other parked car: out of the
+## street's node (so it is not freed with the district), its engine hum left with the
+## traffic, its lamps off, owned by `owner` - stealable, saved, never made twice.
+func adopt(c: Car, district: String, key: String, owner_name := "citizen") -> void:
+	var id := "%s/%s" % [district, key]
+	if c.get_parent() != game.root:
+		c.reparent(game.root)
+	var hum := c.get_node_or_null("EngineSound")
+	if hum != null:
+		hum.queue_free()
+	c.name = "Taken_" + id.replace("/", "_")
+	c.driven = false
+	c.active = true
+	c.clear_command()
+	c.strikes_people = true
+	c.struck_person.connect(func(person: Walker, impact: float) -> void: person_struck.emit(c, person, impact))
+	var lights := c.get_node_or_null("Lights") as VehicleLights
+	if lights == null:  # a delivery van stood at the kerb with no lamps lit: it has some now
+		lights = VehicleLights.new()
+		lights.setup(c, game.resolver.get_texture("fx/glow"))
+	lights.set_on(false)
+	if c.get_node_or_null("Wheels") == null:  # (the vans' front tyres were painted as scenery)
+		CarWheels.new().setup(c, game.resolver.get_texture(CarWheels.LOGICAL))
+	if game.root.process_mode == Node.PROCESS_MODE_ALWAYS:
+		c.process_mode = Node.PROCESS_MODE_PAUSABLE
+	var paint := c.vehicle.paints.find(c.paint)
+	var spec := {"type": c.vehicle.id, "paint": maxi(paint, 0), "pos": c.global_position, "rot": c.global_rotation,
+		"owner": owner_name, "adopted": true}
+	adopted[id] = {"type": spec.type, "paint": spec.paint, "owner": owner_name}
+	cars.append(c)
+	specs.append(spec)
+	ids.append(id)
+	thefts.add(owner_name)
+
+
+## M020R: the keys taken out of district `district`'s traffic ("t<n>"/"s<n>" -> true).
+func retired_for(district: String) -> Dictionary:
+	var out := {}
+	for id in adopted:
+		if String(id).get_slice("/", 0) == district:
+			out[String(id).get_slice("/", 1)] = true
+	return out
 
 
 ## A car in a district that is not loaded is put away (hidden, out of the
@@ -204,12 +257,21 @@ func entered(c: Car) -> void:
 			return o.witness_theft(c.global_position) and not game.police.looks_away(o))  # M019: a squared copper saw nothing
 		if not seen:
 			seen = _citizens_saw(c)  # M018: by day the street is full of eyes
+		var squad := c.vehicle.id == "police"
+		if not seen and (carjacked or squad):  # M020R: the victim shouts for a copper; a squad car is missed at once
+			seen = _shout_for_police(c.global_position, SQUAD_MISSED if squad else VICTIM_HEARD)
 		if seen:
 			thefts_witnessed += 1
-			game.hud.show_notice("The beat cop saw you take it!")
+			game.hud.show_notice("A police car! Every copper in the district will be after it." if squad
+				else "The beat cop saw you take it!")
+		elif carjacked:
+			game.hud.show_notice("No copper in earshot. The owner will be telling it all over town.")
 		else:
 			game.hud.show_notice("Not your car. Nobody saw you take it.")
 		car_taken.emit(i, seen)
+		if squad and seen and game.underworld_life != null:
+			game.underworld_life.heat(1.5)  # M020R: stealing from the police is worse than stealing from anyone
+	carjacked = false
 	game.camera.target = c
 	(c.get_node("Lights") as VehicleLights).set_on(true)
 	game.vehicle_audio.attach(c)
@@ -244,6 +306,17 @@ func _citizens_saw(c: Car) -> bool:
 		if not o.is_down() and o.body.global_position.distance_to(at) < SHOUT_HEARD and not game.police.looks_away(o):
 			o.brain.witness_theft(at)
 	return true
+
+
+## M020R: a shout (or the squad car's absence) reaches the coppers on their feet within
+## `reach` of `at` (a squared one hears nothing). Returns whether any did.
+func _shout_for_police(at: Vector2, reach: float) -> bool:
+	var heard := false
+	for o in game.police.officers():
+		if not o.is_down() and o.body.global_position.distance_to(at) < reach and not game.police.looks_away(o):
+			o.brain.witness_theft(at)
+			heard = true
+	return heard
 
 
 func exited(c: Car) -> void:
@@ -347,7 +420,8 @@ func to_save() -> Dictionary:
 		var c := cars[i]
 		var spec: Dictionary = specs[i]
 		var m := {}
-		if c.global_position.distance_to(spec.pos) > 0.5 or absf(angle_difference(c.global_rotation, float(spec.rot))) > 0.002:
+		if spec.get("adopted", false) or c.global_position.distance_to(spec.pos) > 0.5 \
+				or absf(angle_difference(c.global_rotation, float(spec.rot))) > 0.002:  # M020R: a car from the traffic, always where it stands
 			m = {"x": c.global_position.x, "y": c.global_position.y, "rot": c.global_rotation}
 		if c.has_meta("cargo"):
 			m["cargo"] = String(c.get_meta("cargo"))
@@ -360,6 +434,8 @@ func to_save() -> Dictionary:
 	if player != null and player.car != null and cars.has(player.car):
 		driving = ids[cars.find(player.car)]
 	var out := {"night": game.rackets.night, "moved": moved, "taken": taken, "driving": driving}
+	if not adopted.is_empty():
+		out["adopted"] = adopted.duplicate(true)  # M020R: the cars taken out of the traffic
 	var w := wrecks()
 	if not w.is_empty():
 		out["wrecks"] = w  # M018: only when a layered car is damaged (a save without is as before)
@@ -376,6 +452,20 @@ func to_save() -> Dictionary:
 func restore(saved: Dictionary, ward_id: String) -> Car:
 	var world := game.world
 	var moved: Dictionary = saved.get("moved", {})
+	var from_traffic: Dictionary = saved.get("adopted", {}) if saved.get("adopted", {}) is Dictionary else {}
+	for id in from_traffic:  # M020R: a car taken out of the traffic is a parked car of its own
+		var a: Variant = from_traffic[id]
+		var m0: Variant = moved.get(id, {})
+		if ids.has(String(id)) or not (a is Dictionary) or not VEHICLES.has(String(a.get("type", ""))) \
+				or not (m0 is Dictionary) or not (m0 as Dictionary).has("x"):
+			continue
+		var spec := {"type": String(a.type), "paint": int(a.get("paint", 0)), "owner": String(a.get("owner", "citizen")),
+			"pos": Vector2(float(m0.x), float(m0.y)), "rot": float(m0.get("rot", 0.0)), "adopted": true}
+		make_car(spec, String(id))
+		adopted[String(id)] = {"type": spec.type, "paint": spec.paint, "owner": spec.owner}
+	if game.districts != null:
+		for s in game.districts.streets():
+			s.drop_slots(retired_for(s.layout.id))
 	var named := {}
 	for id in moved.keys() + (saved.get("taken", []) as Array) + [String(saved.get("driving", ""))]:
 		named[String(id).get_slice("/", 0)] = true

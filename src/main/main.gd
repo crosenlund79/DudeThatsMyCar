@@ -298,6 +298,7 @@ func _ready() -> void:
 	dev = game.make(&"dev", DevTools)  # M015: for testing, from the game menu
 	gun_watch = game.make(&"gun_watch", GunWatch)  # M015
 	casework = game.make(&"casework", Casework)  # M015
+	game.make(&"motorists", Motorists)  # M020R: drivers under fire, carjacking
 	route_guide = game.make(&"route_guide", RouteGuide)  # M016
 	_load_game()
 	layout = RiversideWard.create()
@@ -412,6 +413,7 @@ func _ready() -> void:
 		if collider is Walker and Blood.instance != null:
 			Blood.instance.shot(at, direction))
 	player.fired.connect(_on_player_fired)
+	game.motorists.setup()  # M020R
 	street = StreetLife.new()
 	add_child(street)
 	districts.add_ward_street(street)
@@ -725,6 +727,7 @@ func _process(delta: float) -> void:
 		casework.update(delta)  # M015: where the work points
 		route_guide.update(delta)  # M016: the dotted way to the job he follows
 		police.beat_life(delta)  # M015: the beat cops' posts and moods
+		game.motorists.update(delta)  # M020R: drivers getting out, hotheads, armed drivers
 
 
 ## M016: the zones' sounds where the listener is (AudioZones; the district's sources made the first time).

@@ -21,6 +21,10 @@ signal gun_event(event: String, at: Vector2)
 const ENTER_RANGE := 26.0
 ## A car moving faster than this cannot be entered (px/s).
 const ENTER_MAX_SPEED := 40.0
+## M020R: (at: Vector2) -> Array: the street's own cars near `at` (the traffic with its
+## drivers, the delivery vans); and (car) -> void: E at one of them (Motorists.take).
+var street_cars: Callable
+var take_street_car: Callable
 ## Below this speed the driver steps out at once; faster, the car stops first.
 const EXIT_SPEED := 40.0
 
@@ -129,7 +133,10 @@ func _walk(cmd: PlayerCommand) -> void:
 			return
 		var c := enterable_car()
 		if c != null:
-			enter(c)
+			if not cars.has(c) and take_street_car.is_valid():
+				take_street_car.call(c)  # M020R: a car of the traffic: its driver has a say
+			else:
+				enter(c)
 			return
 	if walker.gun == null:
 		return
@@ -254,8 +261,12 @@ static func distance_to_body(c: Car, p: Vector2) -> float:
 func enterable_car() -> Car:
 	var best: Car = null
 	var best_d := INF
-	for c in cars:
-		if c.driven or c.speed() > ENTER_MAX_SPEED or not c.visible:
+	var near: Array = []
+	near.append_array(cars)
+	if street_cars.is_valid():
+		near.append_array(street_cars.call(walker.global_position))  # M020R: the traffic too
+	for c: Car in near:
+		if (c.driven and cars.has(c)) or c.speed() > ENTER_MAX_SPEED or not c.visible:
 			continue
 		var dist := distance_to_body(c, walker.global_position)
 		if dist <= ENTER_RANGE and dist < best_d:

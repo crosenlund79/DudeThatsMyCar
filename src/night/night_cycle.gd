@@ -139,6 +139,8 @@ func turn_over(asleep: bool) -> String:
 	game.club.new_night()  # the Bird is singing when the club opens
 	game.casualties.new_night()  # back from the Doc's, patched up (and they remember)
 	game.fleet.new_night()  # nothing in a boot (M009)
+	if game.motorists != null:
+		game.motorists.new_night()  # M020R: the armed drivers and hotheads gone home
 	var here := game.interiors.current
 	for v in game.interiors.views:
 		if asleep or here == null or v.plan != here:

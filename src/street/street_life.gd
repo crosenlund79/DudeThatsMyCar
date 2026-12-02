@@ -52,12 +52,25 @@ var _traffic_hours: Array[Vector2] = []
 ## M018: every vehicle's spec (the layout's, then the day's own).
 var _traffic_specs: Array = []
 var _recount := 0.0
+## M020R: who is at the wheel of each car of the traffic (parallel to `traffic`), and each
+## car's lasting place in the district's list ("t<n>"; a delivery van "s<n>") - the key a car
+## keeps when it is taken out of the traffic (Fleet.adopt) and is never made again.
+var motorists: Array[Motorist] = []
+var _slot: Array[String] = []
+var _service_slot: Array[String] = []
+## M020R: a car whose driver has been frightened: Car -> {mode: "flee" | "stop" | "skid", t, swerve}.
+var _override := {}
+## M020R: drivers out of their cars on foot (running off, or left lying where they fell).
+var on_foot: Array[Pedestrian] = []
+var _resolver: AssetResolver
+var _resets := 0
 
 
 func setup(p_layout: DistrictLayout, resolver: AssetResolver, p_clock: NightClock, car_scene: PackedScene,
 		vehicles: Dictionary, p_parked: Array[Car], p_others: Array[Walker]) -> void:
 	layout = p_layout
 	clock = p_clock
+	_resolver = resolver
 	parked = p_parked
 	others = p_others
 	name = "StreetLife"
@@ -72,7 +85,13 @@ func setup(p_layout: DistrictLayout, resolver: AssetResolver, p_clock: NightCloc
 	_make_locals(resolver, vehicles, car_scene)
 	var glow := resolver.get_texture("fx/glow")
 	var wheel := resolver.get_texture(CarWheels.LOGICAL)
+	var slot := 0
+	var temper := RandomNumberGenerator.new()
+	temper.seed = hash(layout.id) + 2020
 	for spec in layout.traffic + DayStreet.traffic(layout):  # M018: and the day's own vehicles
+		_slot.append("t%d" % slot)
+		slot += 1
+		motorists.append(Motorist.make(temper.randf(), temper.randf()))  # M020R: the same driver each time
 		var loop: PackedVector2Array = layout.drive_loops[spec.loop]
 		var seg: int = spec.segment
 		var a := loop[seg]
@@ -135,6 +154,7 @@ func _make_locals(resolver: AssetResolver, vehicles: Dictionary, car_scene: Pack
 		c.setup(vehicle, resolver.get_texture(paint), paint)
 		c.place(Transform2D(float(dv.rot), dv.pos))
 		service.append(c)
+		_service_slot.append("s%d" % (service.size() - 1))
 		var hrs := Vector2(float(dv.hours[0]), float(dv.hours[1]))
 		_service_hours.append(hrs)
 		var back: Vector2 = (dv.pos as Vector2) - Vector2.from_angle(float(dv.rot)) * (vehicle.size.x * 0.5 + 12.0)
@@ -157,6 +177,7 @@ func _make_locals(resolver: AssetResolver, vehicles: Dictionary, car_scene: Pack
 func everyone() -> Array[Pedestrian]:
 	var out: Array[Pedestrian] = pedestrians.duplicate()
 	out.append_array(locals)
+	out.append_array(on_foot)  # M020R
 	return out
 
 
@@ -229,6 +250,15 @@ func clear() -> void:
 func reset() -> void:
 	if not enabled:
 		return
+	for p in on_foot:  # M020R: the drivers who got out have gone home
+		p.queue_free()
+	on_foot.clear()
+	_override.clear()
+	var temper := RandomNumberGenerator.new()
+	_resets += 1
+	temper.seed = hash(layout.id) + 2020 + _resets * 7
+	for i in motorists.size():
+		motorists[i] = Motorist.make(temper.randf(), temper.randf())
 	for p in everyone():
 		p.reset()
 	recount_locals(true)
@@ -309,6 +339,11 @@ func recount() -> void:
 			_set_traffic(i, true)
 			have_t += 1
 	recount_locals()
+	for p in on_foot.duplicate():  # M020R: a driver who ran off is gone once out of sight
+		if not p.has_meta("held") and not p.body.down and _out_of_sight(p.body.global_position) \
+				and p.brain.state != PedestrianBrain.State.FLEE:
+			on_foot.erase(p)
+			p.queue_free()
 
 
 func _physics_process(dt: float) -> void:
@@ -325,17 +360,131 @@ func _physics_process(dt: float) -> void:
 		_tick(p, dt, movers, danny)
 	for p in locals:
 		_tick(p, dt, movers, danny)
+	for p in on_foot:
+		if not p.has_meta("held"):
+			_tick(p, dt, movers, danny)
 	_chatter(dt)
 	var obstacles := _obstacles()
 	for i in traffic.size():
 		if not _traffic_on[i]:
 			continue
 		var c := traffic[i]
+		if _override.has(c):
+			_panicked(i, c, dt)
+			continue
 		var mine := obstacles.filter(func(o: Dictionary) -> bool: return o.owner != c)
 		var cmd := drivers[i].decide(c.global_position, c.model.heading, c.model.forward_speed(), mine, _crossing_busy(c))
 		c.steer = cmd.steer
 		c.throttle = cmd.throttle
 		c.brake = cmd.brake
+
+
+# ------------------------------------------------------------------ M020R: drivers under fire
+
+## A frightened driver: "flee" (foot down along the road, a swerve first, for `secs`, then
+## driving as before), "stop" (brakes on and sits there) or "skid" (hit: the wheel goes for
+## `secs`, then brakes and stops). `swerve`: which way the wheel jerks (-1..1).
+func panic(c: Car, mode: String, secs: float, swerve := 0.0) -> void:
+	_override[c] = {"mode": mode, "t": secs, "total": secs, "swerve": swerve}
+
+
+func panicking(c: Car) -> String:
+	return String(_override.get(c, {}).get("mode", ""))
+
+
+func calm(c: Car) -> void:
+	_override.erase(c)
+
+
+func _panicked(i: int, c: Car, dt: float) -> void:
+	var ov: Dictionary = _override[c]
+	ov.t = float(ov.t) - dt
+	match String(ov.mode):
+		"flee":
+			var cmd := drivers[i].decide(c.global_position, c.model.heading, c.model.forward_speed(), [], false)
+			var jerk := float(ov.swerve) if float(ov.total) - float(ov.t) < 0.5 else 0.0
+			c.steer = clampf(cmd.steer + jerk, -1.0, 1.0)
+			c.throttle = true
+			c.brake = false
+			if float(ov.t) <= 0.0:
+				_override.erase(c)  # breathing again: back to the road's pace
+		"skid":
+			c.steer = float(ov.swerve)
+			c.throttle = false
+			c.brake = float(ov.t) < 0.5
+			if float(ov.t) <= 0.0:
+				_override[c] = {"mode": "stop", "t": INF, "total": INF, "swerve": 0.0}
+		_:
+			c.steer = 0.0
+			c.throttle = false
+			c.brake = true
+
+
+## The driver of car `c` (null for a car not in the traffic).
+func motorist_of(c: Car) -> Motorist:
+	var i := traffic.find(c)
+	return motorists[i] if i >= 0 else null
+
+
+## Whether `c` is one of this street's cars (the traffic or a delivery van).
+func owns(c: Car) -> bool:
+	return traffic.has(c) or service.has(c)
+
+
+## M020R: car `c` leaves the street's keeping (taken: the Fleet keeps it from now on, as
+## any parked car). Returns its lasting key ("t<n>" or "s<n>"; "" when it is not ours).
+## The caller moves the node out of the street (it would go with the district otherwise).
+func release(c: Car) -> String:
+	_override.erase(c)
+	var i := traffic.find(c)
+	if i >= 0:
+		var key := _slot[i]
+		for a in [traffic, drivers, _traffic_start, _traffic_on, _traffic_hours, _traffic_specs, motorists, _slot]:
+			a.remove_at(i)
+		return key
+	var j := service.find(c)
+	if j >= 0:
+		var key2 := _service_slot[j]
+		service.remove_at(j)
+		_service_hours.remove_at(j)
+		_service_slot.remove_at(j)
+		return key2
+	return ""
+
+
+## M020R: the cars taken out of this district's traffic in an earlier session are not made
+## twice: `keys` ("t<n>"/"s<n>" -> anything) are taken away again.
+func drop_slots(keys: Dictionary) -> void:
+	for k in keys:
+		var i := _slot.find(String(k))
+		var c: Car = traffic[i] if i >= 0 else null
+		if c == null:
+			var j := _service_slot.find(String(k))
+			c = service[j] if j >= 0 else null
+		if c != null:
+			release(c)
+			c.queue_free()
+
+
+## M020R: a driver out of a car, on foot at `at` (a passer-by from then on: they run when
+## frightened and walk off along the nearest pavement). `held`: someone else moves them for now.
+func add_on_foot(look_name: String, at: Vector2, seed_value: int, held := false) -> Pedestrian:
+	var route := PackedVector2Array([at])
+	var best := INF
+	for r in layout.walk_routes:  # the nearest pavement to walk away along
+		var pr: PackedVector2Array = r
+		for q in pr:
+			if q.distance_to(at) < best:
+				best = q.distance_to(at)
+				route = pr
+	var p := Pedestrian.new()
+	add_child(p)
+	p.setup(_resolver, look_name, route, at, seed_value)
+	p.body.place(at, 0.0)
+	if held:
+		p.set_meta("held", true)
+	on_foot.append(p)
+	return p
 
 
 ## Cars as circles along their length (three for a car; M009: more, and a

@@ -72,6 +72,7 @@ func _district_street(l: DistrictLayout, node: Node2D) -> void:
 		others.append(o.body)
 	s.setup(l, game.resolver, game.clock, Fleet.CAR_SCENE, Fleet.VEHICLES, game.fleet.cars, others)
 	s.gun_shown = game.armoury.shown  # M015
+	s.drop_slots(game.fleet.retired_for(l.id))  # M020R: the cars taken out of its traffic are parked cars now
 	_hear(s)
 	s.name = "StreetLife"
 	if quiet_streets:
