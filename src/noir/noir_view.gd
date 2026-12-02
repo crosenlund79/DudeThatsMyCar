@@ -133,9 +133,10 @@ func _gather() -> void:
 
 
 func _mirror(s: Dictionary, view: Rect2) -> void:
-	var n: CanvasItem = s.node
-	if not is_instance_valid(n):
-		return
+	var src: Variant = s.node
+	if not is_instance_valid(src):
+		return  # freed since the last gathering (its mirror goes at the next)
+	var n: CanvasItem = src
 	var id := n.get_instance_id()
 	var m: Sprite2D = _mirrors.get(id)
 	if m == null:

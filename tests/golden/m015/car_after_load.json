@@ -405,6 +405,16 @@
 				"stock": 2.0
 			},
 			"night_done": 0.002
+		},
+		"underworld": {
+			"arrangements": {},
+			"flags": {},
+			"heat": 0.0,
+			"log": [],
+			"scrutiny": {},
+			"secrets": {},
+			"squared": {},
+			"trust": {}
 		}
 	},
 	"rival": {
@@ -659,6 +669,16 @@
 					"stock": 2.0
 				},
 				"night_done": 0.002
+			},
+			"underworld": {
+				"arrangements": {},
+				"flags": {},
+				"heat": 0.0,
+				"log": [],
+				"scrutiny": {},
+				"secrets": {},
+				"squared": {},
+				"trust": {}
 			}
 		},
 		"slots": [

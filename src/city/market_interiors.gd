@@ -175,7 +175,7 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 	p.partitions = [
 		{"a": Vector2(split, y0), "b": Vector2(split, y0 + deep), "door_at": y0 + deep * 0.5, "door_width": 30.0},
 		{"a": Vector2(office, y0 + deep * 0.45), "b": Vector2(office, y0 + deep), "door_at": y0 + deep * 0.72, "door_width": 26.0},
-		{"a": Vector2(office, y0 + deep * 0.45), "b": Vector2(x0 + w, y0 + deep * 0.45), "door_at": NAN, "door_width": 0.0},
+		{"a": Vector2(office, y0 + deep * 0.45), "b": Vector2(x0 + w, y0 + deep * 0.45)},  # (no door: the key is the doorway)
 	]
 	p.furniture = [
 		# the front desk

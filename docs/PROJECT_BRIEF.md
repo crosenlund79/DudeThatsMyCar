@@ -87,7 +87,25 @@ M014 moved the game-side behaviour out of `main.gd` into directors (one part of 
 
 ## Current approved development objective
 
-**Status: Delivered for user review: M018 - Chicago Never Sleeps** (on top of the consolidation build and M017, below).
+**Status: Delivered for user review: M019 - The Price of Everything** (on top of M018, below).
+
+- **Approval:** User, 2026-12-02, "Chicago, 1932 — M019: The Price of Everything": selective-colour noir rendering with light restoring colour and blood always red; a persistent corruption, bribery, leverage and protection system; an adult underworld with women in meaningful roles; a functioning adult establishment; living consequences; ElevenLabs at most 10,000 credits, no new voices; one Windows build; no merge to `main`, no tags.
+  - **Branch:** `claude/chicago-m019-price-of-everything` from `claude/chicago-m018-never-sleeps` (`7d6b35d`; a verified git bundle of it in the session's scratch space, no tag).
+  - **Design (Claude, for review):**
+    - **Noir:** one full-screen grading pass (`src/noir/`) over the world, under the rain, vignette and HUD. A quarter-size mask viewport draws where colour returns: the game's own lights, with their textures and energy, and the glows. People and cars keep a measured share of their colour; blood always keeps all of it; at night, what shines far brighter than the ambient keeps its own.
+    - **Corruption:** `Corruption` lives in `Rackets.underworld` and is saved with it. Beat patrolmen have their own dispositions; a night's blind eye or a weekly arrangement gets dearer each renewal; secrets, favours and trust; police attention (heat), never shown as a number. Each night, arrangements lapse, raids hit an unprotected house, Malloy tips off a payer or betrays a defaulter, and Nell's men call.
+    - **The Bohemia:** Madame Lavigne's house in the Hotel Bohemia, Canal Market. Front desk, lounge and office; upstairs is heard, not entered.
+    - **People:** Gus, Lottie Sayers (formerly of Ruby's Paradise), Mae, Clara Voss, Sgt. Malloy. Nell Brannigan sits at the Golden Lantern.
+  - **ElevenLabs:**
+    - 18 lines (2,522 characters) and 7 effects (583 credits): 3,105 in all.
+    - Casting is provisional and uses existing voices (`UnderworldTalk.VOICES`; see `docs/ELEVENLABS_VOICES.md`).
+  - **Tests:**
+    - integration: `test_underworld`, `test_noir`;
+    - probes: `tests/support/blood_shot.gd`, `day_tour.gd --noir=0|1`;
+    - screenshots: `docs/screenshots/m019/`;
+    - manual: `tests/manual/m019_checklist.md`.
+
+**Previous: Delivered for user review: M018 - Chicago Never Sleeps** (on top of the consolidation build and M017, below).
 
 - **Approval:** User, 2026-12-02, "Chicago, 1932 — M018: Chicago Never Sleeps": one integrated milestone turning the night-only city into a persistent 24-hour city - the clock, the light, people, businesses, traffic, police and crime by the hour, autonomous city activity told on waking, sound by the hour, a bounded layered-sedan pass, persistence, minimal UI; ElevenLabs at most 5,000 credits; one Windows playtest build; no merge to `main`, no deleted branches.
   - **Branch:** `claude/chicago-m018-never-sleeps` from `claude/chicago-consolidation-audio-cars` (`d8e6a56`, local tag `backup-20261202-m018-base`).

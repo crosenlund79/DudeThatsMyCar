@@ -117,3 +117,20 @@ Credits: by ElevenLabs' own count on each response, 6,061 characters of speech a
 6,078 at most, inside the 10,000 allowed for M017 (the earlier City Has a Voice used 458). The account's own
 counters rose less while the lines were made (the subscription's count from 480 to 3,168; the usage statistics
 likewise), so the figure above is the upper bound.
+
+
+## M019: provisional casting for the underworld (for review)
+
+Existing voices of the account only; none created, cloned or changed. Recorded: each character's greeting and the lines that carry their story (only the words in quotation marks), with `eleven_multilingual_v2`, one candidate each. The assignments are in `UnderworldTalk.VOICES`; a recording replaced in `custom/audio/voice/underworld/` takes priority.
+
+| Character | Voice (id) | Why |
+|---|---|---|
+| Madame Odette Lavigne | Ada (`ral6VzPRIbrGHUj22BzM`, saved, first cast here) | "Smooth, sultry, sophisticated and quietly dangerous" |
+| Lottie Sayers | Jessica (`cgSgspJ2msm6clMCkdW9`) | Young woman |
+| Nell Brannigan | Matilda (`XrExE9yKIg1WjnnlVkGX`) | Older woman, tough |
+| Clara Voss | Sarah (`EXAVITQu4vr4xnSDxMaL`) | Woman, measured |
+| Gus | Callum (`N2lVS1w4EtoT3dr4eOWO`) | Working man |
+| Sgt. Malloy | Bill (`pqHfZKP75CvOlQylNhV4`) | Older man |
+| Mae | none (text) | No spare woman's voice |
+
+All of these voices are also in the townsfolk pool, except Ada; permanent voices for the new characters are the user's decision.

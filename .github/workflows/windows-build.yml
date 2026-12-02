@@ -6,7 +6,7 @@ name: Windows build
 
 on:
   push:
-    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps]
+    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything]
   workflow_dispatch:
 
 env:
@@ -54,6 +54,11 @@ jobs:
           reads at start-up. Put your own replacement sounds or pictures there too
           (custom/audio/..., custom/graphics/...; see the project's assets/README.md) and
           restart the game to hear or see them.
+
+          M019 "The Price of Everything": selective-colour noir (Developer tools -> Look: noir
+          compares it with the original); Madame Lavigne's house at the Hotel Bohemia in
+          Canal Market; Nell Brannigan at the Golden Lantern; talk to any beat patrolman
+          (E beside him) to buy a night's blind eye or a weekly arrangement.
 
           M018 "Chicago Never Sleeps": the clock runs the whole day. Sleep in your bed till
           morning, noon or evening; shops keep day hours, the night people come in through the

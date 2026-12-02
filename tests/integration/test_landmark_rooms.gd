@@ -121,6 +121,7 @@ func test_the_badges_hang_over_the_new_doors_and_on_the_maps() -> void:
 
 func test_mrs_dvoraks_coffee_holds_off_the_small_hours() -> void:
 	main.clock.set_time(float(main.night_rules.drowsy_minute) + 30.0)
+	main.clock.awake = float(main.night_rules.awake_drowsy) + 60.0  # M018: drowsy by hours awake, not the hour
 	await wait_physics_frames(2)
 	var heavy: float = main.clock.drowsiness()
 	assert_gt(heavy, 0.0, "half past four in the morning feels it")
