@@ -47,6 +47,7 @@ func catalogue() -> Array:
 		{"name": "Hear: cars, guns and events", "tools": _hear(["cars", "guns", "events"])},
 		{"name": "Hear: zone hooks", "tools": _hear(["zone_beds", "zone_oneshots", "cues"])},
 		{"name": "Hear: street voices", "tools": _hear(["street_voices"])},
+		{"name": "Hear: townsfolk and Augie", "tools": _hear(["town_voices"])},  # M017
 		{"name": "Hear: card players' taunts", "tools": _hear(["poker_taunts"])},
 		{"name": "Developer tools", "tools": [_tool("dev_off", "Switch the developer tools off", func() -> Dictionary:
 			game.prefs.set_pref("dev_tools", false)

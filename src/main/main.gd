@@ -388,7 +388,8 @@ func _ready() -> void:
 	rival.fired.connect(func(muzzle: Vector2, _dir: Vector2) -> void:
 		police.hear_gunshot(muzzle, gun_rules.noise_radius)
 		for s in districts.streets():
-			s.hear_gunshot(muzzle))
+			s.hear_gunshot(muzzle)
+		game.town_voices.gunfire(muzzle))  # M017
 	rival.provoked.connect(func() -> void: hud.show_notice("Lefty Moran goes for his gun!"))
 	rival.struck_down.connect(func() -> void: hud.show_notice("Lefty Moran goes down and stays down."))
 	missions.setup()  # M007: Danny's gun settles Rourke's job too; M009: Dutch's crate at Novak's in a talk
@@ -407,6 +408,9 @@ func _ready() -> void:
 	soundscape = Soundscape.new()
 	add_child(soundscape)
 	soundscape.setup(resolver, layout, game.ward_plan("copper_owl"))
+	if world != null:  # M017: the river heard by every district's water
+		for l in world.layouts.values():
+			soundscape.waters.append_array((l as DistrictLayout).water)
 	soundscape.track_traffic(street.traffic)
 	voice = VoicePlayer.new()
 	add_child(voice)
@@ -418,6 +422,7 @@ func _ready() -> void:
 	game.zone_audio.layers = game.audio_layers
 	game.zone_audio.gate = soundscape.gate
 	add_child(game.make(&"audio_debug", AudioDebug))  # the developer tools' Audio Debug
+	add_child(game.make(&"town_voices", TownVoices))  # M017: the townsfolk heard as well as read
 	var bird := interiors.person("copper_owl", "bird")
 	if bird != null:
 		bird_show = BirdPerformance.new()
@@ -562,6 +567,7 @@ func _on_player_fired(muzzle: Vector2, dir: Vector2) -> void:
 	police.player_fired(muzzle, dir)
 	for s in districts.streets():
 		s.hear_gunshot(muzzle)
+	game.town_voices.gunfire(muzzle)  # M017: the talk stops, somebody cries out, a dog, a window
 	if incident_views != null:
 		incident_director.hear_gunshot(muzzle)  # M009: they break off and run
 
@@ -665,6 +671,11 @@ func _zone_listen(at: Vector2, delta: float) -> void:
 	za.duck_db = SoundscapeMix.DUCK_DB * soundscape.duck  # (under speech with the rest)
 	za.update(at, here, template, room != null, clock.minute, weather.rain_strength(), delta)
 	soundscape.river_cover = za.cover()  # a supplied waterfront bed takes over from the river's
+	# M017: the template tug and horn give way where a recorded zone one-shot tells the same thing
+	soundscape.distant_yield = {
+		"foghorn": not resolver.variant_files("zone/waterfront_horn").is_empty(),
+		"horn": float(za.weights.get("nightlife", 0.0)) > ZoneAudio.EMIT_MIN_WEIGHT and not resolver.variant_files("zone/nightlife_taxi").is_empty(),
+	}
 	soundscape.street_cover = za.street_cover()  # City Has a Voice: the street's hum gives way a little to the zones' beds
 
 

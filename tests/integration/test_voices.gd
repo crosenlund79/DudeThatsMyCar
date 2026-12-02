@@ -41,7 +41,9 @@ func test_augie_greets_danny_the_first_time_only() -> void:
 	assert_lt(main.soundscape.duck, 0.1, "the band comes back up")
 	await talk_to("copper_owl", "augie")
 	assert_false(main.dialogue.page.has("voice"), "never twice")
-	assert_eq(main.voice.current, "")
+	assert_ne(main.voice.current, "augie_greeting", "the greeting never twice")
+	assert_eq(main.voice.current, "file:" + VoiceCast.augie_name(String(main.dialogue.page.text)),
+		"M017: his everyday hello, in his own voice")
 
 
 func test_eddie_greeting_then_his_sales_line_one_after_the_other() -> void:

@@ -130,27 +130,41 @@ func test_the_beat_cop_has_a_word_and_danny_answers() -> void:
 	assert_ne(main.street_lines.line_of(walker()), "", "Danny answers")
 
 
-func test_a_recorded_line_plays_and_a_missing_one_does_not_matter() -> void:
+## M017: the exchanges' lines ship recorded (VoiceCast): a woman's line from a woman, a man's from a man - the
+## two put the right way round - and a line whose voice does not fit the speaker stays words only.
+func test_a_recorded_line_plays_from_someone_it_fits() -> void:
 	main.clock.set_time(21 * 60.0)
 	walker().place(Vector2(1900, 600), 0.0)
 	_away_from_everyone_else(walker().global_position)
-	var pair := _two_beside_him()
+	var woman := _one("f", Vector2(60, 0))
+	var man := _one("m", Vector2(110, 10))
 	await wait_physics_frames(2)
 	var e: Dictionary = ExchangeBook.EXCHANGES.filter(func(x: Dictionary) -> bool: return x.id == "about.curious.1")[0]
-	S().play(e, pair[0].body, pair[1].body, main.clock.minute)
-	assert_eq(S().stats.voiced, 0, "nothing recorded: the words only")
-	assert_eq(main.street_lines.line_of(pair[0].body), "Ain't that Dimes Mercer?")
-	# somebody records the first line
-	_tmp = OS.get_user_data_dir().path_join("street_voices_%d" % Time.get_ticks_usec())
-	DirAccess.make_dir_recursive_absolute(_tmp.path_join("audio/voice/street"))
-	var f := FileAccess.open(_tmp.path_join("audio/voice/street/about_curious_1_1.wav"), FileAccess.WRITE)
-	f.store_buffer(_wav_bytes(4410))
-	f.close()
-	main.resolver.override_root = _tmp
-	main.resolver._audio_cache.erase("voice/street/about_curious_1_1")
+	S().play(e, man.body, woman.body, main.clock.minute)  # (passed the wrong way round)
+	assert_eq(main.street_lines.line_of(woman.body), "Ain't that Dimes Mercer?", "the woman's line is hers")
+	assert_eq(S().stats.voiced, 1, "and in a woman's voice")
+	assert_eq(main.game.town_voices.last, "voice/street/about_curious_1_1")
+	# two men: the woman's line stays words
+	main.game.town_voices.stop()
+	var other := _one("m", Vector2(60, 40), man)
 	S().queue.clear()
-	S().play(e, pair[0].body, pair[1].body, main.clock.minute)
-	assert_eq(S().stats.voiced, 1, "the recording played")
+	var voiced: int = S().stats.voiced
+	S().play(e, other.body, man.body, main.clock.minute)
+	assert_ne(main.street_lines.line_of(other.body) + main.street_lines.line_of(man.body), "", "the words are said")
+	assert_eq(S().stats.voiced, voiced, "but not in a woman's voice")
+
+
+## A passer-by of sex `g` in the ward put beside Danny at `off` (not `but`).
+func _one(g: String, off: Vector2, but: Pedestrian = null) -> Pedestrian:
+	for life in main.districts.streets():
+		if life.layout.id != "riverside":
+			continue
+		for p in life.pedestrians + life.locals:
+			if p != but and p.active and not p.body.down and VoiceCast.gender_of_look(p.look) == g and p.lines.is_empty():
+				p.body.place(walker().global_position + off, 0.0)
+				return p
+	assert_true(false, "a %s passer-by in the ward" % g)
+	return null
 
 
 ## Soundscape Preparation: a recorded line longer than the usual pause is said to the end before the next.
@@ -158,21 +172,22 @@ func test_a_long_recording_is_never_cut_off() -> void:
 	main.clock.set_time(21 * 60.0)
 	walker().place(Vector2(1900, 600), 0.0)
 	_away_from_everyone_else(walker().global_position)
-	var pair := _two_beside_him()
+	var woman := _one("f", Vector2(60, 0))
+	var man := _one("m", Vector2(110, 10))
 	await wait_physics_frames(2)
 	_tmp = OS.get_user_data_dir().path_join("street_voices_%d" % Time.get_ticks_usec())
 	DirAccess.make_dir_recursive_absolute(_tmp.path_join("audio/voice/street"))
 	var f := FileAccess.open(_tmp.path_join("audio/voice/street/about_curious_1_1.wav"), FileAccess.WRITE)
-	f.store_buffer(_wav_bytes(22050 * 4))  # four seconds
+	f.store_buffer(_wav_bytes(22050 * 4))  # four seconds (the user's own, in place of the one that ships)
 	f.close()
 	main.resolver.override_root = _tmp
 	main.resolver._audio_cache.erase("voice/street/about_curious_1_1")
 	var e: Dictionary = ExchangeBook.EXCHANGES.filter(func(x: Dictionary) -> bool: return x.id == "about.curious.1")[0]
-	S().play(e, pair[0].body, pair[1].body, main.clock.minute)
+	S().play(e, woman.body, man.body, main.clock.minute)
 	assert_eq(S().stats.voiced, 1)
 	var voice: AudioStreamPlayer2D = S().layer_players()[0][1]
 	assert_eq(voice.bus, "Voice")
-	assert_eq(voice.process_mode, Node.PROCESS_MODE_PAUSABLE, "waits under the menu")
+	assert_eq(main.game.town_voices.process_mode, Node.PROCESS_MODE_PAUSABLE, "waits under the menu")
 	S().clock(main.clock.minute, StreetTalk.LINE_GAP + 0.1)
 	assert_eq(S().stats.lines, 1, "the usual pause: the recording is still being said")
 	S().clock(main.clock.minute, 4.0 + StreetTalk.AFTER_VOICE - StreetTalk.LINE_GAP)

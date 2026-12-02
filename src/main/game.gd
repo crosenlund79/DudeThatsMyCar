@@ -95,6 +95,7 @@ var street_talk: StreetTalk  ## M016: the street's short exchanges, by how peopl
 var zone_audio: ZoneAudio  ## M016: the zones' optional sounds and the event cues (src/presentation/, src/audio/)
 var audio_layers := AudioLayers.new()  ## Soundscape Preparation: the sound's layers for listening tests (src/audio/)
 var audio_debug: AudioDebug  ## Soundscape Preparation: the developer tools' Audio Debug (src/dev/)
+var town_voices: TownVoices  ## M017: the townsfolk heard - chatter, exchanges, cries, Augie's hello (src/presentation/)
 var modals: Modals
 var saves: Saves
 

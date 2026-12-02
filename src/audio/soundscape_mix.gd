@@ -52,14 +52,16 @@ const ROOM_EVENT_DB := -11.0
 ## Where the listener stands, as plain numbers for `targets`. `room` is the
 ## room he is in (null outdoors), `activity` the street activity of the hour
 ## (NightClock.activity: 1 in the evening, down to 0.2 before dawn).
+## M017: `water` - every district's water (world rects; none given: the layout's own), so the
+## river is heard by the yards' river and the canal too, not only in the ward.
 static func listen(layout: DistrictLayout, club: InteriorPlan, p: Vector2, room: InteriorPlan,
-		driving: bool, activity: float) -> Dictionary:
+		driving: bool, activity: float, water: Array = []) -> Dictionary:
 	var club_rect: Rect2 = club.building_rect if club != null else Rect2()
 	var alley := 0.0
 	for a in layout.alleys:
 		alley = maxf(alley, clampf(1.0 - rect_distance(a.rect, p) / 70.0, 0.0, 1.0))
 	var river_d := INF
-	for w in layout.water:
+	for w in (water if not water.is_empty() else layout.water):
 		river_d = minf(river_d, rect_distance(w, p))
 	return {
 		"in_club": club != null and room == club,

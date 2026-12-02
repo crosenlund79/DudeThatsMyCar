@@ -243,6 +243,18 @@ recordings generated with ElevenLabs under their own names (`AudioCatalogue.GENE
 `assets/audio/zone/`, `assets/audio/cues/`; originals and record in `assets/audio/_inbox/elevenlabs/`).
 Scene tests run with an empty override folder (`city_test.gd`), whatever is in the project's `custom/`.
 
+**M017: the city heard.** `src/voices/voice_cast.gd` (`VoiceCast`, pure: the established character voices,
+the townsfolk pool, who says which line in which voice, file names from the words, the script of every cast line)
+and `src/presentation/town_voices.gd` (`TownVoices`, made by `game.make`: one street voice at a time from where
+the speaker stands, the regulars' chatter now and then, the hush after a shot with a cry, shouts at a car, crates
+set down, Augie's hello on walking into the Copper Owl). `StreetLife` gained `dodged` / `delivered` callbacks
+(wired in `Districts._hear`); `StreetTalk` plays its lines through `TownVoices` and puts the two speakers the way
+the voices fit; `ZoneAudio` places a zone's one-shot at one of the zone's own places, plays event sounds
+(`play_event`) and answers a shot (`startle`: a dog, a window, the radio stopped, one-shots held off);
+`Buildings._shutters` hears a shop closing; `Soundscape.waters` (every district's water) and `distant_yield`;
+`VoicePlayer.say_file` (a recorded line that is not one of `VoiceLines`). Every shot - Danny's, a copper's,
+Lefty's - reaches `TownVoices.gunfire`.
+
 ## 8. The save
 
 - One JSON file (`user://chicago1932_save.json`); written after deals, hands, films, on sleeping and

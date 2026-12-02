@@ -102,6 +102,12 @@ var _clock := 0.0  # (s) the zone's own time, paused with the game
 var _emitted_at := {}  # one-shot -> when last heard (_clock)
 var _rest_until := {}  # one-shot -> not before this (_clock)
 var _last_file_of := {}  # one-shot -> its recording last heard
+## M017: no zone one-shots before this (_clock): after a shot nearby the street holds its breath.
+var hush_until := -1.0
+var _district := ""
+var _listener := Vector2.ZERO
+var _pending: Array = []  # [{t (_clock), sound}] a dog, a window, after a shot
+var _startled_at := -1000.0
 
 
 func setup(resolver: AssetResolver) -> void:
@@ -221,6 +227,9 @@ func update(p: Vector2, district: String, room_template: String, indoors: bool, 
 	_left -= delta
 	_door_left -= delta
 	_clock += maxf(delta, 0.0)
+	_district = district
+	_listener = p
+	_startled(p)
 	var light := daylight_override if daylight_override >= 0.0 else AudioZones.daylight(minute)
 	daylight = move_toward(daylight, clampf(light, 0.0, 1.0), maxf(delta, 0.0) / DAY_GLIDE) if daylight_override >= 0.0 else light
 	var room := AudioZones.room_kind(room_template) if indoors else ""
@@ -279,7 +288,7 @@ static func _set_db(player: AudioStreamPlayer, db: float) -> void:
 ## Now and then one of the zones' one-shots, a little way off (see the top).
 func _emit(p: Vector2, indoors: bool, minute: float, delta: float) -> void:
 	_emit_left -= delta
-	if _emit_left > 0.0 or indoors or weights.is_empty():
+	if _emit_left > 0.0 or indoors or weights.is_empty() or _clock < hush_until:
 		return
 	var every := FORCED_EVERY if forced != "" else AudioZones.emit_every(minute, daylight)
 	_emit_left = _rng.randf_range(every.x, every.y)
@@ -289,7 +298,20 @@ func _emit(p: Vector2, indoors: bool, minute: float, delta: float) -> void:
 	var sound := _pick_sound(zone)
 	if sound == "":
 		return
+	var refused: int = stats.refused
+	if _play_sound(sound, _spot_for(zone, p)):
+		if forced != "":
+			_forced_turn += 1  # (the next in turn)
+	elif stats.refused > refused:
+		_emit_left = _rng.randf_range(RETRY.x, RETRY.y)
+
+
+## One of `sound`'s recordings (for the hour, not the last again) played from `at`, if the street's
+## rules allow (OneShotGate). Returns true when it plays.
+func _play_sound(sound: String, at: Vector2) -> bool:
 	var files := AudioVariants.for_time(_resolver.variant_files(sound), AudioZones.time_of(daylight))
+	if files.is_empty():
+		return false
 	var last := -1
 	for i in files.size():
 		if String(files[i].name) == String(_last_file_of.get(sound, "")):
@@ -297,26 +319,72 @@ func _emit(p: Vector2, indoors: bool, minute: float, delta: float) -> void:
 	var file: String = files[AudioVariants.pick(files.size(), last, _rng.randf())].name
 	var s := _resolver.find_audio(file)
 	if s == null:
-		return  # (a file that cannot be played: warned about once, skipped)
+		return false  # (a file that cannot be played: warned about once, skipped)
 	if gate != null and not gate.try_start(sound, s.get_length()):
 		stats.refused += 1
-		_emit_left = _rng.randf_range(RETRY.x, RETRY.y)
-		return
+		return false
 	var em := _emitter()
-	em.global_position = p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(AudioZones.EMIT_FROM.x, AudioZones.EMIT_FROM.y)
+	em.global_position = at
 	em.stream = s
 	em.set_meta("sound", file)
+	em.set_meta("zone_sound", sound)
 	em.set_meta("started", _clock)
 	em.volume_db = EMIT_DB + AudioZones.trim_db(sound) + duck_db + AudioLayers.gain(layers, "zone_oneshots")
 	em.play()
-	if forced != "":
-		_forced_turn += 1  # (the next in turn)
 	last_emitted = sound
 	last_file = file
 	_last_file_of[sound] = file
 	_emitted_at[sound] = _clock
 	_rest_until[sound] = _clock + AudioZones.emit_again(sound) * _rng.randf_range(1.0, REST_SPREAD)
 	stats.emitted += 1
+	return true
+
+
+## M017: where a zone's one-shot comes from - one of that zone's own places a little way off (a home's door
+## for a dog or a radio, a shed for the yard's iron, the water's edge for a tug), else somewhere at random.
+func _spot_for(zone: String, p: Vector2) -> Vector2:
+	var near := []
+	for s in _sources.get(_district, []):
+		if String(s.kind) != zone:
+			continue
+		var d := p.distance_to(s.pos)
+		if d >= AudioZones.EMIT_FROM.x * 0.5 and d <= AudioZones.EMIT_FROM.y:
+			near.append(s.pos)
+	if not near.is_empty():
+		return (near[_rng.randi() % near.size()] as Vector2) + Vector2(_rng.randf_range(-24.0, 24.0), _rng.randf_range(-24.0, 24.0))
+	return p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(AudioZones.EMIT_FROM.x, AudioZones.EMIT_FROM.y)
+
+
+## M017: a sound tied to something happening at `at` (a shutter at closing, a crate set down) - played if it
+## has a recording, by the street's rules. Returns true when it plays.
+func play_event(sound: String, at: Vector2) -> bool:
+	if _resolver == null:
+		return false
+	return _play_sound(sound, at)
+
+
+## M017: a shot at `at`. Where people live (the residential zone strong here) a dog starts up and,
+## often, a window slams shut; a radio playing stops; then the zones' one-shots hold off STARTLE_HUSH s.
+const STARTLE_HUSH := 40.0
+func startle(at: Vector2) -> void:
+	var fresh := _clock - _startled_at > 15.0
+	hush_until = _clock + STARTLE_HUSH
+	for e: AudioStreamPlayer2D in _emitters:
+		if e.playing and String(e.get_meta("zone_sound", "")) == "zone/residential_radio":
+			e.stop()
+	if not fresh or float(weights.get("residential", 0.0)) < 0.2:
+		return
+	_startled_at = _clock
+	_pending.append({"t": _clock + _rng.randf_range(0.8, 1.6), "sound": "zone/residential_dog", "near": at})
+	if _rng.randf() < 0.6:
+		_pending.append({"t": _clock + _rng.randf_range(1.8, 3.2), "sound": "zone/residential_window", "near": at})
+
+
+func _startled(p: Vector2) -> void:
+	for e in _pending.duplicate():
+		if _clock >= float(e.t):
+			_pending.erase(e)
+			_play_sound(String(e.sound), _spot_for("residential", p))
 
 
 ## The zone a one-shot comes from: one strong here (weight over EMIT_MIN_WEIGHT) with something to play, the stronger the likelier.

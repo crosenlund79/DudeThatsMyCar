@@ -52,6 +52,26 @@ func say(ids: Array) -> Array[String]:
 	return out
 
 
+## M017: a recorded line that is not one of VoiceLines (Augie's hello at the bar),
+## said now if nobody is speaking - never queued, never remembered as heard.
+## The soundscape steps back under it like any voice. Returns true when it plays.
+func say_file(logical: String, gain_db: float = 0.0) -> bool:
+	if current != "" or _resolver == null:
+		return false
+	var s := _resolver.find_audio(logical)
+	if s == null:
+		return false
+	current = "file:" + logical
+	time = 0.0
+	_fading = false
+	player.stream = s
+	player.volume_db = gain_db + AudioLayers.gain(layers, "voices")
+	player.set_meta("sound", logical)
+	player.play()
+	line_started.emit(current)
+	return true
+
+
 ## The talk is over: the voice fades out at once and nothing more is said.
 func stop() -> void:
 	queue.clear()

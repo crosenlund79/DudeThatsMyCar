@@ -43,11 +43,11 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 
 ## Summary
 
-211 sounds in 13 groups:
+327 sounds in 14 groups:
 - template: 64
 - user's recording: 8
-- generated (ElevenLabs): 14
-- hook - no file: 114
+- generated (ElevenLabs): 211
+- hook - no file: 33
 - custom file: 11
 
 ## Music
@@ -161,6 +161,7 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 | `places/cup` | one-shot, from a place (mono) | Effects | template | M015.12: a cup set down on its saucer - the market's coffee urn, the Golden Lantern's tables (0.4 s). |
 | `places/register` | one-shot | Effects | template | A shop's till when money changes hands. |
 | `places/bottles` | one-shot | Effects | template | Bottles of rye changing hands. |
+| `places/crate_down` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | M017: a delivery man sets a crate down at a door (heard where it happens). |
 
 ## Zone and room beds (hooks)
 
@@ -207,90 +208,210 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 
 | File (`custom/audio/<name>.ogg`) | Plays | Level | Status | What it is |
 | --- | --- | --- | --- | --- |
-| `voice/street/about_curious_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.curious.1/1 (a): "Ain't that Dimes Mercer?" - a loud whisper, impressed |
-| `voice/street/about_curious_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.curious.1/2 (b): "Don't stare, Edie." - low, embarrassed |
-| `voice/street/about_curious_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.curious.2/1 (a): "That's Rourke's fella. The one from the Copper Owl." - matter-of-fact |
-| `voice/street/about_curious_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.curious.2/2 (b): "Looks like anybody else." - unimpressed |
-| `voice/street/about_curious_2_3` | one-shot, from a place (mono) | Voice | **hook - no file** | about.curious.2/3 (a): "That's the idea." - knowing |
-| `voice/street/about_curious_3_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.curious.3/1 (a): "My cousin says he's all right. Pays his tab." - defending him |
-| `voice/street/about_curious_3_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.curious.3/2 (b): "Your cousin says a lot of things." - dry |
-| `voice/street/about_wary_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.wary.1/1 (a): "Cross the street." - urgent, quiet |
-| `voice/street/about_wary_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.wary.1/2 (b): "Why? Oh. Him." - catching on, scared |
-| `voice/street/about_wary_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.wary.2/1 (a): "That's the one they're talking about." - barely audible |
-| `voice/street/about_wary_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.wary.2/2 (b): "Keep walking. Don't look." - tight |
-| `voice/street/about_wary_3_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.wary.3/1 (a): "I heard what he did." - nervous |
-| `voice/street/about_wary_3_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.wary.3/2 (b): "You didn't hear nothing." - firm, scared |
-| `voice/street/about_stranger_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.stranger.1/1 (a): "Who's the sharp dresser?" - idle curiosity |
-| `voice/street/about_stranger_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.stranger.1/2 (b): "Search me. Not from round here." - shrug |
-| `voice/street/about_stranger_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | about.stranger.2/1 (a): "Fella's got a walk on him like he owns the block." - amused |
-| `voice/street/about_stranger_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | about.stranger.2/2 (b): "Maybe he does." - half-joking |
-| `voice/street/greet_familiar_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.familiar.1/1 (a): "Evening, Dimes." - easy, neighbourly |
-| `voice/street/greet_familiar_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.familiar.1/2 (danny): "Evening." - a nod |
-| `voice/street/greet_familiar_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.familiar.2/1 (a): "Out late again, Dimes?" - teasing |
-| `voice/street/greet_familiar_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.familiar.2/2 (danny): "Somebody's got to be." - dry |
-| `voice/street/greet_warm_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.warm.1/1 (a): "Dimes! Good to see you, pal." - genuinely pleased |
-| `voice/street/greet_warm_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.warm.1/2 (danny): "Keep your nose clean, kid." - friendly |
-| `voice/street/greet_warm_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.warm.2/1 (a): "Thanks again for the other night, Mr. Mercer." - grateful |
-| `voice/street/greet_warm_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.warm.2/2 (danny): "Forget it." - brushing it off |
-| `voice/street/greet_admiring_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.admiring.1/1 (a): "Evening, Mr. Mercer. Anything you need, you ask." - eager, a little in awe |
-| `voice/street/greet_admiring_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.admiring.1/2 (danny): "I'll remember." - cool |
-| `voice/street/greet_admiring_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.admiring.2/1 (a): "They're saying you're going places, Mr. Mercer." - admiring |
-| `voice/street/greet_admiring_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.admiring.2/2 (danny): "They talk too much." - flat |
-| `voice/street/greet_curious_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.curious.1/1 (a): "Evening, Mr. Mercer." - polite, a touch nervous |
-| `voice/street/greet_curious_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.curious.1/2 (danny): "Evening." - short |
+| `voice/street/about_curious_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.curious.1/1 (a): "Ain't that Dimes Mercer?" - a loud whisper, impressed |
+| `voice/street/about_curious_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.curious.1/2 (b): "Don't stare, Edie." - low, embarrassed |
+| `voice/street/about_curious_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.curious.2/1 (a): "That's Rourke's fella. The one from the Copper Owl." - matter-of-fact |
+| `voice/street/about_curious_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.curious.2/2 (b): "Looks like anybody else." - unimpressed |
+| `voice/street/about_curious_2_3` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.curious.2/3 (a): "That's the idea." - knowing |
+| `voice/street/about_curious_3_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.curious.3/1 (a): "My cousin says he's all right. Pays his tab." - defending him |
+| `voice/street/about_curious_3_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.curious.3/2 (b): "Your cousin says a lot of things." - dry |
+| `voice/street/about_wary_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.wary.1/1 (a): "Cross the street." - urgent, quiet |
+| `voice/street/about_wary_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.wary.1/2 (b): "Why? Oh. Him." - catching on, scared |
+| `voice/street/about_wary_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.wary.2/1 (a): "That's the one they're talking about." - barely audible |
+| `voice/street/about_wary_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.wary.2/2 (b): "Keep walking. Don't look." - tight |
+| `voice/street/about_wary_3_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.wary.3/1 (a): "I heard what he did." - nervous |
+| `voice/street/about_wary_3_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.wary.3/2 (b): "You didn't hear nothing." - firm, scared |
+| `voice/street/about_stranger_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.stranger.1/1 (a): "Who's the sharp dresser?" - idle curiosity |
+| `voice/street/about_stranger_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.stranger.1/2 (b): "Search me. Not from round here." - shrug |
+| `voice/street/about_stranger_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.stranger.2/1 (a): "Fella's got a walk on him like he owns the block." - amused |
+| `voice/street/about_stranger_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | about.stranger.2/2 (b): "Maybe he does." - half-joking |
+| `voice/street/greet_familiar_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.familiar.1/1 (a): "Evening, Dimes." - easy, neighbourly |
+| `voice/street/greet_familiar_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.familiar.1/2 (danny): "Evening." - a nod |
+| `voice/street/greet_familiar_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.familiar.2/1 (a): "Out late again, Dimes?" - teasing |
+| `voice/street/greet_familiar_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.familiar.2/2 (danny): "Somebody's got to be." - dry |
+| `voice/street/greet_warm_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.warm.1/1 (a): "Dimes! Good to see you, pal." - genuinely pleased |
+| `voice/street/greet_warm_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.warm.1/2 (danny): "Keep your nose clean, kid." - friendly |
+| `voice/street/greet_warm_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.warm.2/1 (a): "Thanks again for the other night, Mr. Mercer." - grateful |
+| `voice/street/greet_warm_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.warm.2/2 (danny): "Forget it." - brushing it off |
+| `voice/street/greet_admiring_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.admiring.1/1 (a): "Evening, Mr. Mercer. Anything you need, you ask." - eager, a little in awe |
+| `voice/street/greet_admiring_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.admiring.1/2 (danny): "I'll remember." - cool |
+| `voice/street/greet_admiring_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.admiring.2/1 (a): "They're saying you're going places, Mr. Mercer." - admiring |
+| `voice/street/greet_admiring_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.admiring.2/2 (danny): "They talk too much." - flat |
+| `voice/street/greet_curious_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.curious.1/1 (a): "Evening, Mr. Mercer." - polite, a touch nervous |
+| `voice/street/greet_curious_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.curious.1/2 (danny): "Evening." - short |
 | `voice/street/greet_respect_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.respect.1/1 (a): "Mercer." - a nod between equals |
-| `voice/street/greet_respect_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.respect.1/2 (danny): "How's business?" - level |
+| `voice/street/greet_respect_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.respect.1/2 (danny): "How's business?" - level |
 | `voice/street/greet_respect_1_3` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.respect.1/3 (a): "Can't complain. Wouldn't do no good." - wry |
 | `voice/street/greet_compete_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.compete.1/1 (a): "Rourke's errand boy. Out for a stroll?" - needling |
-| `voice/street/greet_compete_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | greet.compete.1/2 (danny): "Out for air. Yours smells." - cold |
-| `voice/street/pair_late_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.late.1/1 (a): "Ain't you got a home to go to?" - joshing |
-| `voice/street/pair_late_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.late.1/2 (b): "Not one I like." - rueful |
-| `voice/street/pair_late_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.late.2/1 (a): "What time you make it?" - squinting |
-| `voice/street/pair_late_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.late.2/2 (b): "Late. Later'n yesterday." - tired |
-| `voice/street/pair_early_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.early.1/1 (a): "We'll miss the picture." - hurrying |
-| `voice/street/pair_early_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.early.1/2 (b): "So we'll see the next one." - unbothered |
-| `voice/street/pair_rain_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.rain.1/1 (a): "Some weather." - grumbling |
-| `voice/street/pair_rain_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.rain.1/2 (b): "Lake's coming down to see us." - wry |
-| `voice/street/pair_rain_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.rain.2/1 (a): "My good shoes, too." - despairing |
-| `voice/street/pair_rain_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.rain.2/2 (b): "Should've worn your bad ones." - deadpan |
-| `voice/street/pair_money_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.money.1/1 (a): "They laid off forty at the box works." - worried |
-| `voice/street/pair_money_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.money.1/2 (b): "Forty more for the breadline." - bitter |
-| `voice/street/pair_money_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.money.2/1 (a): "Lend us a nickel?" - hopeful |
-| `voice/street/pair_money_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.money.2/2 (b): "Lend you a nickel? Lend me a dime." - scoffing |
-| `voice/street/pair_dry_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.dry.1/1 (a): "They'll vote it wet by next year, you watch." - confident |
-| `voice/street/pair_dry_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.dry.1/2 (b): "And put half this town out of work." - dark joke |
-| `voice/street/pair_dry_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.dry.2/1 (a): "Copper Owl's busy tonight." - envious |
-| `voice/street/pair_dry_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | pair.dry.2/2 (b): "Copper Owl's always busy. That's the trick of it." - knowing |
-| `voice/street/work_yards_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | work.yards.1/1 (a): "Foreman wants the hides out by two." - weary |
-| `voice/street/work_yards_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | work.yards.1/2 (b): "Foreman can carry them himself." - grumbling |
-| `voice/street/work_yards_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | work.yards.2/1 (a): "Union says we hold out for the six." - determined |
-| `voice/street/work_yards_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | work.yards.2/2 (b): "Union don't pay my rent." - sour |
-| `voice/street/work_yards_2_3` | one-shot, from a place (mono) | Voice | **hook - no file** | work.yards.2/3 (a): "Neither does the six, the way they dock it." - sardonic |
-| `voice/street/work_yards_3_1` | one-shot, from a place (mono) | Voice | **hook - no file** | work.yards.3/1 (a): "Boxcar from Omaha's late again." - resigned |
-| `voice/street/work_yards_3_2` | one-shot, from a place (mono) | Voice | **hook - no file** | work.yards.3/2 (b): "Good. Gives my back a rest." - relieved |
-| `voice/street/work_market_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | work.market.1/1 (a): "Ice wagon's not been." - anxious |
-| `voice/street/work_market_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | work.market.1/2 (b): "Then sell the fish quick." - practical |
-| `voice/street/work_any_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | work.any.1/1 (a): "Double shift?" - sympathetic |
-| `voice/street/work_any_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | work.any.1/2 (b): "Triple, if you count the walk." - exhausted joke |
-| `voice/street/work_any_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | work.any.2/1 (a): "Foreman's nephew got the job." - resentful |
-| `voice/street/work_any_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | work.any.2/2 (b): "Foreman's nephew gets every job." - bitter laugh |
-| `voice/street/shop_open_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | shop.open.1/1 (a): "Still open? Thank God." - relieved |
-| `voice/street/shop_open_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | shop.open.2/1 (a): "Prices in there'd make a bishop swear." - grumbling |
-| `voice/street/shop_open_3_1` | one-shot, from a place (mono) | Voice | **hook - no file** | shop.open.3/1 (a): "Who keeps a shop open at this hour?" - puzzled |
-| `voice/street/shop_open_3_2` | one-shot, from a place (mono) | Voice | **hook - no file** | shop.open.3/2 (b): "Somebody who needs the money." - plain |
-| `voice/street/cop_watch_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.watch.1/1 (a): "Evening, Mercer. Behaving yourself?" - dry, unfriendly |
-| `voice/street/cop_watch_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.watch.1/2 (danny): "Always, officer." - too polite |
-| `voice/street/cop_watch_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.watch.2/1 (a): "Give my regards to Rourke." - sour |
-| `voice/street/cop_watch_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.watch.2/2 (danny): "He'll be touched." - deadpan |
-| `voice/street/cop_suspect_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.suspect.1/1 (a): "I've got my eye on you, Mercer." - hard |
-| `voice/street/cop_suspect_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.suspect.1/2 (danny): "Lucky eye." - insolent |
-| `voice/street/cop_suspect_2_1` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.suspect.2/1 (a): "Where were you around midnight, Mercer?" - probing |
-| `voice/street/cop_suspect_2_2` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.suspect.2/2 (danny): "Home. Ask my landlady." - smooth |
-| `voice/street/cop_suspect_2_3` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.suspect.2/3 (a): "I might." - unconvinced |
-| `voice/street/cop_hostile_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.hostile.1/1 (a): "One of these nights, Mercer. One of these nights." - quiet menace |
-| `voice/street/cop_hostile_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.hostile.1/2 (danny): "Not tonight, though." - cool |
-| `voice/street/cop_stranger_1_1` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.stranger.1/1 (a): "Move along, mister." - routine |
-| `voice/street/cop_stranger_1_2` | one-shot, from a place (mono) | Voice | **hook - no file** | cop.stranger.1/2 (danny): "Moving." - unbothered |
+| `voice/street/greet_compete_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | greet.compete.1/2 (danny): "Out for air. Yours smells." - cold |
+| `voice/street/pair_late_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.late.1/1 (a): "Ain't you got a home to go to?" - joshing |
+| `voice/street/pair_late_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.late.1/2 (b): "Not one I like." - rueful |
+| `voice/street/pair_late_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.late.2/1 (a): "What time you make it?" - squinting |
+| `voice/street/pair_late_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.late.2/2 (b): "Late. Later'n yesterday." - tired |
+| `voice/street/pair_early_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.early.1/1 (a): "We'll miss the picture." - hurrying |
+| `voice/street/pair_early_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.early.1/2 (b): "So we'll see the next one." - unbothered |
+| `voice/street/pair_rain_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.rain.1/1 (a): "Some weather." - grumbling |
+| `voice/street/pair_rain_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.rain.1/2 (b): "Lake's coming down to see us." - wry |
+| `voice/street/pair_rain_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.rain.2/1 (a): "My good shoes, too." - despairing |
+| `voice/street/pair_rain_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.rain.2/2 (b): "Should've worn your bad ones." - deadpan |
+| `voice/street/pair_money_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.money.1/1 (a): "They laid off forty at the box works." - worried |
+| `voice/street/pair_money_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.money.1/2 (b): "Forty more for the breadline." - bitter |
+| `voice/street/pair_money_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.money.2/1 (a): "Lend us a nickel?" - hopeful |
+| `voice/street/pair_money_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.money.2/2 (b): "Lend you a nickel? Lend me a dime." - scoffing |
+| `voice/street/pair_dry_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.dry.1/1 (a): "They'll vote it wet by next year, you watch." - confident |
+| `voice/street/pair_dry_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.dry.1/2 (b): "And put half this town out of work." - dark joke |
+| `voice/street/pair_dry_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.dry.2/1 (a): "Copper Owl's busy tonight." - envious |
+| `voice/street/pair_dry_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | pair.dry.2/2 (b): "Copper Owl's always busy. That's the trick of it." - knowing |
+| `voice/street/work_yards_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.yards.1/1 (a): "Foreman wants the hides out by two." - weary |
+| `voice/street/work_yards_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.yards.1/2 (b): "Foreman can carry them himself." - grumbling |
+| `voice/street/work_yards_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.yards.2/1 (a): "Union says we hold out for the six." - determined |
+| `voice/street/work_yards_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.yards.2/2 (b): "Union don't pay my rent." - sour |
+| `voice/street/work_yards_2_3` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.yards.2/3 (a): "Neither does the six, the way they dock it." - sardonic |
+| `voice/street/work_yards_3_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.yards.3/1 (a): "Boxcar from Omaha's late again." - resigned |
+| `voice/street/work_yards_3_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.yards.3/2 (b): "Good. Gives my back a rest." - relieved |
+| `voice/street/work_market_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.market.1/1 (a): "Ice wagon's not been." - anxious |
+| `voice/street/work_market_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.market.1/2 (b): "Then sell the fish quick." - practical |
+| `voice/street/work_any_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.any.1/1 (a): "Double shift?" - sympathetic |
+| `voice/street/work_any_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.any.1/2 (b): "Triple, if you count the walk." - exhausted joke |
+| `voice/street/work_any_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.any.2/1 (a): "Foreman's nephew got the job." - resentful |
+| `voice/street/work_any_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | work.any.2/2 (b): "Foreman's nephew gets every job." - bitter laugh |
+| `voice/street/shop_open_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | shop.open.1/1 (a): "Still open? Thank God." - relieved |
+| `voice/street/shop_open_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | shop.open.2/1 (a): "Prices in there'd make a bishop swear." - grumbling |
+| `voice/street/shop_open_3_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | shop.open.3/1 (a): "Who keeps a shop open at this hour?" - puzzled |
+| `voice/street/shop_open_3_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | shop.open.3/2 (b): "Somebody who needs the money." - plain |
+| `voice/street/cop_watch_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.watch.1/1 (a): "Evening, Mercer. Behaving yourself?" - dry, unfriendly |
+| `voice/street/cop_watch_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.watch.1/2 (danny): "Always, officer." - too polite |
+| `voice/street/cop_watch_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.watch.2/1 (a): "Give my regards to Rourke." - sour |
+| `voice/street/cop_watch_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.watch.2/2 (danny): "He'll be touched." - deadpan |
+| `voice/street/cop_suspect_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.suspect.1/1 (a): "I've got my eye on you, Mercer." - hard |
+| `voice/street/cop_suspect_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.suspect.1/2 (danny): "Lucky eye." - insolent |
+| `voice/street/cop_suspect_2_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.suspect.2/1 (a): "Where were you around midnight, Mercer?" - probing |
+| `voice/street/cop_suspect_2_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.suspect.2/2 (danny): "Home. Ask my landlady." - smooth |
+| `voice/street/cop_suspect_2_3` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.suspect.2/3 (a): "I might." - unconvinced |
+| `voice/street/cop_hostile_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.hostile.1/1 (a): "One of these nights, Mercer. One of these nights." - quiet menace |
+| `voice/street/cop_hostile_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.hostile.1/2 (danny): "Not tonight, though." - cool |
+| `voice/street/cop_stranger_1_1` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.stranger.1/1 (a): "Move along, mister." - routine |
+| `voice/street/cop_stranger_1_2` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | cop.stranger.1/2 (danny): "Moving." - unbothered |
+
+## Townsfolk and Augie (M017 voices)
+
+| File (`custom/audio/<name>.ogg`) | Plays | Level | Status | What it is |
+| --- | --- | --- | --- | --- |
+| `voice/town/so_i_says_to_him_bill_that_s_no_way_to_treat_a_l` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, man (Chris): "So I says to him, Bill, that's no way to treat a lady." |
+| `voice/town/another_round_inside_my_shout` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, man (Chris): "Another round inside? My shout." |
+| `voice/town/listen_that_s_the_bird_hush_a_minute` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, man (Chris): "Listen - that's the Bird. Hush a minute." |
+| `voice/town/cold_enough_to_freeze_a_bootlegger_s_heart` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, man (Chris): "Cold enough to freeze a bootlegger's heart." |
+| `voice/town/ha_you_never` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, older_woman (Matilda): "Ha! You never." |
+| `voice/town/bill_you_re_a_scream` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, older_woman (Matilda): "Bill, you're a scream." |
+| `voice/town/my_feet_are_killing_me_these_shoes` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, older_woman (Matilda): "My feet are killing me, these shoes." |
+| `voice/town/don_t_look_now_rourke_s_man` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, woman (Sarah): "Don't look now - Rourke's man." |
+| `voice/town/somebody_said_there_s_cards_in_the_back_real_mon` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, woman (Sarah): "Somebody said there's cards in the back. Real money." |
+| `voice/town/let_s_get_a_soda_at_novak_s` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, man (Chris): "Let's get a soda at Novak's." |
+| `voice/town/you_look_swell_tonight_edie` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, man (Chris): "You look swell tonight, Edie." |
+| `voice/town/prohibition_they_call_it_hic` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, old_man (Bill): "Prohibition, they call it. Hic." |
+| `voice/town/evening_officer_oh_you_re_a_lamp_post` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, old_man (Bill): "Evening, officer! ...oh. You're a lamp post." |
+| `voice/town/where_d_they_put_my_house` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, old_man (Bill): "Where'd they put my house?" |
+| `voice/town/i_m_not_drunk_i_m_celebrating` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, old_man (Bill): "I'm not drunk. I'm *celebrating*." |
+| `voice/town/got_a_light_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, worker (Callum): "Got a light, mister?" |
+| `voice/town/slow_night` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, worker (Callum): "Slow night." |
+| `voice/town/you_ain_t_seen_me_i_ain_t_seen_you` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, worker (Callum): "You ain't seen me, I ain't seen you." |
+| `voice/town/extra_extra_council_fight_at_city_hall` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, young_man (Will): "Extra! Extra! Council fight at City Hall!" |
+| `voice/town/late_edition_read_all_about_it` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, young_man (Will): "Late edition! Read all about it!" |
+| `voice/town/cubs_drop_another_one_paper_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular, young_man (Will): "Cubs drop another one! Paper, mister?" |
+| `voice/town/careful_with_that_one_it_clinks` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside delivery, worker (Callum): "Careful with that one - it clinks." |
+| `voice/town/ginger_ale_forty_cases_of_it_sure` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside delivery, worker (Callum): "Ginger ale. Forty cases of it. Sure." |
+| `voice/town/closing_time_folks_home_you_go` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside police post, cop (Brian): "Closing time, folks. Home you go." |
+| `voice/town/union_says_we_hold_out_for_the_six_dollars` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Union says we hold out for the six dollars." |
+| `voice/town/dutch_s_coffee_would_strip_paint_off_a_boxcar` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Dutch's coffee would strip paint off a boxcar." |
+| `voice/town/the_company_ll_dock_you_for_breathing` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "The company'll dock you for breathing." |
+| `voice/town/two_o_clock_truck_again_always_the_two_o_clock` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Two o'clock truck again. Always the two o'clock." |
+| `voice/town/my_old_lady_thinks_i_m_on_the_night_shift_i_am` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "My old lady thinks I'm on the night shift. I am!" |
+| `voice/town/yard_s_closed_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Yard's closed, mister." |
+| `voice/town/nothing_to_see_here_but_boxcars` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Nothing to see here but boxcars." |
+| `voice/town/shift_s_changing_keep_clear_of_the_gate` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards police post, cop (Brian): "Shift's changing. Keep clear of the gate." |
+| `voice/town/is_it_the_one_with_the_gangsters_in_it` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Is it the one with the gangsters in it?" |
+| `voice/town/two_bits_a_ticket_robbery` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Two bits a ticket. Robbery." |
+| `voice/town/shake_a_leg_mabel` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Shake a leg, Mabel." |
+| `voice/town/i_ll_cry_i_always_cry` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, young_woman (Jessica): "I'll cry, I always cry." |
+| `voice/town/hold_my_hand_when_it_gets_scary` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, young_woman (Jessica): "Hold my hand when it gets scary." |
+| `voice/town/the_newsreel_s_the_best_part` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, older_woman (Matilda): "The newsreel's the best part." |
+| `voice/town/mr_feeney_s_in_a_state_again` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, older_woman (Matilda): "Mr. Feeney's in a state again." |
+| `voice/town/the_alderman_wants_every_vote_counted_twice_if_n` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "The alderman wants every vote counted. Twice, if need be." |
+| `voice/town/not_so_loud_walls_have_ears` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Not so loud. Walls have ears." |
+| `voice/town/the_mayor_s_lamp_is_still_lit_he_never_sleeps` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "The Mayor's lamp is still lit. He never sleeps." |
+| `voice/town/a_paving_contract_a_little_something_for_the_war` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "A paving contract, a little something for the ward." |
+| `voice/town/smell_that_lilacs` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Smell that? Lilacs." |
+| `voice/town/one_day_we_ll_have_a_place_on_this_square` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "One day we'll have a place on this square." |
+| `voice/town/father_o_malley_s_going_to_hear_about_this` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, old_man (Bill): "Father O'Malley's going to hear about this." |
+| `voice/town/which_way_s_tuesday` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, old_man (Bill): "Which way's Tuesday?" |
+| `voice/town/rye_pumpernickel_twelve_dozen_rolls` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran delivery, worker (Callum): "Rye, pumpernickel, twelve dozen rolls." |
+| `voice/town/mind_the_step` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran delivery, worker (Callum): "Mind the step." |
+| `voice/town/nobody_goes_up_those_steps_after_dark_mac` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran police post, cop (Brian): "Nobody goes up those steps after dark, Mac." |
+| `voice/town/hot_chestnuts_a_nickel_a_bag` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, young_man (Will): "Hot chestnuts! A nickel a bag!" |
+| `voice/town/chestnuts_roasted_warm_your_hands_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, young_man (Will): "Chestnuts, roasted! Warm your hands, mister!" |
+| `voice/town/pickles_two_for_a_penny` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, woman (Sarah): "Pickles! Two for a penny!" |
+| `voice/town/last_of_the_cabbages_cheap_cheap` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, woman (Sarah): "Last of the cabbages, cheap, cheap!" |
+| `voice/town/best_egg_foo_young_this_side_of_the_river` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, man (Chris): "Best egg foo young this side of the river." |
+| `voice/town/mr_chu_don_t_ask_questions_i_like_that` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, man (Chris): "Mr. Chu don't ask questions. I like that." |
+| `voice/town/the_el_shakes_my_teeth_loose_i_swear` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, worker (Callum): "The El shakes my teeth loose, I swear." |
+| `voice/town/chop_suey_at_two_in_the_morning_civilization` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, worker (Callum): "Chop suey at two in the morning. Civilization." |
+| `voice/town/father_wi_niewski_preached_a_long_one_tonight` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, older_woman (Matilda): "Father Wiśniewski preached a long one tonight." |
+| `voice/town/pray_for_my_stanley_he_s_at_the_yards_again` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, older_woman (Matilda): "Pray for my Stanley, he's at the yards again." |
+| `voice/town/the_fountain_froze_last_winter_imagine` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, woman (Sarah): "The fountain froze last winter. Imagine." |
+| `voice/town/did_you_hear_the_pawnbroker_s_got_a_gun_in_the_w` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, woman (Sarah): "Did you hear? The pawnbroker's got a gun in the window." |
+| `voice/town/the_canal_goes_all_the_way_to_the_mississippi_y` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, old_man (Bill): "The canal goes all the way to the Mississippi, y'know. Hic." |
+| `voice/town/sing_it_with_me_no` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, old_man (Bill): "Sing it with me! ...no?" |
+| `voice/town/let_s_catch_the_el_downtown_saturday` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, man (Chris): "Let's catch the El downtown Saturday." |
+| `voice/town/you_and_me_rosie_one_day` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, man (Chris): "You and me, Rosie. One day." |
+| `voice/town/coal_for_the_gas_works_every_night` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, worker (Callum): "Coal for the gas works. Every night." |
+| `voice/town/canal_s_quieter_than_the_river_nobody_asks` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market regular, worker (Callum): "Canal's quieter than the river. Nobody asks." |
+| `voice/town/herring_for_the_hall_two_barrels` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market delivery, worker (Callum): "Herring for the hall, two barrels." |
+| `voice/town/pushcarts_off_the_street_by_nine_city_ordinance` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | market police post, cop (Brian): "Pushcarts off the street by nine. City ordinance." |
+| `voice/town/good_evening_sir_taxi` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, man (Chris): "Good evening, sir. Taxi?" |
+| `voice/town/the_starlight_room_is_on_the_twelfth_floor_sir` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, man (Chris): "The Starlight Room is on the twelfth floor, sir." |
+| `voice/town/no_loitering_please` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, man (Chris): "No loitering, please." |
+| `voice/town/the_band_s_from_new_york_they_say` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, young_woman (Jessica): "The band's from New York, they say." |
+| `voice/town/did_you_see_her_dress_paris_darling_paris_indian` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, young_woman (Jessica): "Did you see her dress? Paris, darling. Paris, Indiana." |
+| `voice/town/one_more_foxtrot_and_i_m_done_for` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, man (Chris): "One more foxtrot and I'm done for." |
+| `voice/town/the_trains_rattle_the_chandeliers_adds_atmospher` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, man (Chris): "The trains rattle the chandeliers. Adds atmosphere." |
+| `voice/town/who_s_that_he_looks_like_trouble` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, older_woman (Matilda): "Who's that? He looks like trouble." |
+| `voice/town/lake_street_after_midnight_isn_t_it_thrilling` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, older_woman (Matilda): "Lake Street after midnight. Isn't it thrilling?" |
+| `voice/town/look_at_the_lights_on_the_water` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, man (Chris): "Look at the lights on the water." |
+| `voice/town/your_father_needn_t_know` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, man (Chris): "Your father needn't know." |
+| `voice/town/the_senator_likes_his_whisky_and_his_privacy` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, worker (Callum): "The senator likes his whisky and his privacy." |
+| `voice/town/i_just_drive_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace regular, worker (Callum): "I just drive, mister." |
+| `voice/town/easy_now_this_is_a_good_neighbourhood` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | terrace police post, cop (Brian): "Easy, now. This is a good neighbourhood." |
+| `voice/town/evening_keep_it_moving` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (keen), cop (Brian): "Evening. Keep it moving." |
+| `voice/town/quiet_night_let_s_keep_it_that_way` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (keen), cop (Brian): "Quiet night. Let's keep it that way." |
+| `voice/town/i_ve_got_my_eye_on_you_mercer` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (keen), cop (Brian): "I've got my eye on you, Mercer." |
+| `voice/town/long_night_mac` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (weary), cop (Brian): "Long night, Mac." |
+| `voice/town/twenty_years_on_this_beat_twenty_years` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (weary), cop (Brian): "Twenty years on this beat. Twenty years." |
+| `voice/town/go_home_fella_i_wish_i_could` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (weary), cop (Brian): "Go home, fella. I wish I could." |
+| `voice/town/cold_one_eh` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (chatty), cop (Brian): "Cold one, eh?" |
+| `voice/town/hear_the_cubs_dropped_another` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (chatty), cop (Brian): "Hear the Cubs dropped another?" |
+| `voice/town/my_wife_s_sister_s_coming_to_stay_pray_for_me` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (chatty), cop (Brian): "My wife's sister's coming to stay. Pray for me." |
+| `voice/town/what_are_you_looking_at` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (sour), cop (Brian): "What are you looking at?" |
+| `voice/town/move_along` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (sour), cop (Brian): "Move along." |
+| `voice/town/don_t_make_me_write_you_up` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop (sour), cop (Brian): "Don't make me write you up." |
+| `voice/town/that_s_better_keep_it_that_way` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop, a gun seen, cop (Brian): "That's better. Keep it that way." |
+| `voice/town/you_there_put_that_gun_away` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop, a gun seen, cop (Brian): "You there! Put that gun away!" |
+| `voice/town/you_there_put_that_tommy_gun_away` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | beat cop, a gun seen, cop (Brian): "You there! Put that Tommy gun away!" |
+| `voice/town/get_down` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (gunfire), worker (Callum): "Get down!" |
+| `voice/town/he_s_shooting` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (gunfire), man (Chris): "He's shooting!" |
+| `voice/town/run_for_it` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (gunfire), old_man (Bill): "Run for it!" |
+| `voice/town/somebody_help` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (gunfire), woman (Sarah): "Somebody help!" |
+| `voice/town/oh_my_god_run` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (gunfire), young_woman (Jessica): "Oh my God, run!" |
+| `voice/town/get_inside_quick` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (gunfire), older_woman (Matilda): "Get inside, quick!" |
+| `voice/town/hey_watch_where_you_re_going` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (near_miss), man (Chris): "Hey! Watch where you're going!" |
+| `voice/town/you_crazy_slow_down` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (near_miss), worker (Callum): "You crazy? Slow down!" |
+| `voice/town/watch_it_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (near_miss), woman (Sarah): "Watch it, mister!" |
+| `voice/town/you_ll_kill_somebody` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (near_miss), older_woman (Matilda): "You'll kill somebody!" |
+| `voice/augie/evening_keep_it_down_the_swells_are_dancing` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Evening. Keep it down, the swells are dancing." |
+| `voice/augie/dimes_last_time_you_leaned_on_me_in_my_own_club` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Dimes. Last time you leaned on me in my own club. I ain't forgot." |
+| `voice/augie/rourke_s_orders_dimes_not_one_more_bottle_from_y` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Rourke's orders, Dimes: not one more bottle from you till you're square with him." |
+| `voice/augie/thank_god_the_cellar_s_near_dry_and_the_swells_a` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Thank God. The cellar's near dry and the swells are thirsty." |
+| `voice/augie/you_again_i_paid_already_remember` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "You again. I paid already, remember?" |
+| `voice/augie/evening_what_ll_it_be` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Evening. What'll it be?" |
 
 ## Card players' taunts (hooks)
 

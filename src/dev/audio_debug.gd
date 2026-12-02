@@ -79,8 +79,9 @@ func preview(name: String, file := "") -> String:
 		from = "your file %s" % _short(String(chosen.path))
 	elif st.readable:
 		from = "your file %s" % _short(String(st.custom))
-	elif String(e.name) in AudioCatalogue.GENERATED:
-		from = "the recording generated with ElevenLabs that ships (%s)" % String(chosen.get("path", "")).trim_prefix("res://")
+	elif AudioCatalogue.generated(String(e.name)) and AssetResolver.audio_fallback_path(String(e.name)) != "":
+		from = "the recording generated with ElevenLabs that ships (%s)" % (String(chosen.get("path", "")) if not chosen.is_empty()
+			else AssetResolver.audio_fallback_path(String(e.name))).trim_prefix("res://")
 	else:
 		from = "the user's recording that ships" if e.kind == "recording" else "the template that ships"
 	if files.size() > 1:

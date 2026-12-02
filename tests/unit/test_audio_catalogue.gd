@@ -46,6 +46,7 @@ func test_every_sound_once_in_a_group() -> void:
 
 func test_what_ships() -> void:
 	var r := AssetResolver.new(OS.get_user_data_dir().path_join("no_custom_%d" % Time.get_ticks_usec()))
+	var shipped := 0
 	for e in AudioCatalogue.entries():
 		var s := AudioCatalogue.status(e, r)
 		match String(e.kind):
@@ -54,14 +55,17 @@ func test_what_ships() -> void:
 			"recording":
 				assert_eq(s.word, "recording", e.name)
 			"hook":
-				if String(e.name) in AudioCatalogue.GENERATED:
+				if AudioCatalogue.generated(String(e.name)) and AssetResolver.audio_fallback_path(String(e.name)) != "":
 					assert_eq(s.word, "generated", e.name + ": ships a recording generated with ElevenLabs")
+					shipped += 1
 				else:
 					assert_eq(s.word, "no file", e.name + ": a hook ships with no file")
+	for name in AudioCatalogue.GENERATED:
+		assert_ne(AssetResolver.audio_fallback_path(name), "", "generated and shipped: " + name)
 	var sum := AudioCatalogue.summary(r)
 	assert_eq(sum.sounds, AudioCatalogue.entries().size())
 	assert_eq(sum.recording, AudioCatalogue.RECORDINGS.size())
-	assert_eq(sum.generated, AudioCatalogue.GENERATED.size())
+	assert_eq(sum.generated, shipped)
 	assert_eq(sum["no file"] + sum.generated, sum.hooks)
 	assert_eq(sum.custom, 0)
 

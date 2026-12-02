@@ -94,7 +94,9 @@ func wire(o: PoliceOfficer) -> void:
 	o.fired.connect(game.gunfire.on_fired)
 	o.fired.connect(func(muzzle: Vector2, _dir: Vector2) -> void:
 		for s in _streets.call():
-			s.hear_gunshot(muzzle))
+			s.hear_gunshot(muzzle)
+		if game.town_voices != null:
+			game.town_voices.gunfire(muzzle))  # M017: the street holds its breath
 
 
 func wire_hud(o: PoliceOfficer) -> void:
@@ -232,6 +234,8 @@ func beat_life(delta: float) -> void:
 		var words: Array = MOODS[mood_of(id, game.rackets.night)]
 		var line: String = String(post.line) if bool(o.duty.get("post", false)) else String(words[_luck.randi() % words.size()])
 		game.street_lines.say(o.body, line)
+		if game.town_voices != null:
+			game.town_voices.speak(o.body, VoiceCast.town_name(line), TownVoices.TALK)  # M017: his voice, where recorded
 
 
 ## A new night: every man back on his beat.

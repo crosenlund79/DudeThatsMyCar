@@ -97,6 +97,10 @@ var _loops := {}
 var layers: AudioLayers
 var gate := OneShotGate.new()
 var river_cover := 0.0
+## M017: every district's water (world rects) - the river's bed and the tug's whistle by any of it;
+## and the distant sounds that give way to a recorded zone one-shot telling the same thing ({kind: true}).
+var waters: Array = []
+var distant_yield := {}
 ## City Has a Voice: how strong the supplied zone beds are where Danny is
 ## (0..1, set every frame): the street's general hum steps back up to
 ## STREET_COVER_DB under them, so each block's own recording is heard.
@@ -275,7 +279,7 @@ var thunder_heard: Array = []
 
 func update_listener(p: Vector2, room: InteriorPlan, driving: bool, activity: float, delta: float) -> void:
 	gate.tick(delta)
-	listening = SoundscapeMix.listen(layout, club_plan, p, room, driving, activity)
+	listening = SoundscapeMix.listen(layout, club_plan, p, room, driving, activity, waters)
 	listening["rain"] = rain
 	listening["downpour"] = downpour
 	var target := SoundscapeMix.targets(listening)
@@ -375,8 +379,8 @@ func _distant_sounds(p: Vector2, delta: float) -> void:
 			continue
 		_timers[kind] = SoundscapeMix.next_gap(kind, listening.activity, _rng.randf())
 		var player: AudioStreamPlayer2D = _distant[kind]
-		if player.stream == null or not SoundscapeMix.can_hear(kind, listening):
-			continue
+		if player.stream == null or bool(distant_yield.get(kind, false)) or not SoundscapeMix.can_hear(kind, listening):
+			continue  # (M017: or a recorded zone one-shot tells the same thing here)
 		player.global_position = _distant_spot(kind, p)
 		player.volume_db = DISTANT_DB[kind] + _rng.randf_range(-3.0, 1.0) + SoundscapeMix.DUCK_DB * duck + _g("distant")
 		player.pitch_scale = _rng.randf_range(0.9, 1.1)
@@ -390,9 +394,14 @@ func _distant_sounds(p: Vector2, delta: float) -> void:
 func _distant_spot(kind: String, p: Vector2) -> Vector2:
 	match kind:
 		"foghorn":
-			if not layout.water.is_empty():
-				var w: Rect2 = layout.water[0]
-				return Vector2(w.get_center().x, p.y + _rng.randf_range(-500.0, 500.0))
+			var all: Array = waters if not waters.is_empty() else layout.water
+			if not all.is_empty():
+				var w: Rect2 = all[0]
+				for r in all:  # (the nearest water)
+					if SoundscapeMix.rect_distance(r, p) < SoundscapeMix.rect_distance(w, p):
+						w = r
+				return Vector2(clampf(p.x, w.position.x, w.end.x), clampf(p.y, w.position.y, w.end.y)) \
+					+ Vector2(_rng.randf_range(-500.0, 500.0), _rng.randf_range(-500.0, 500.0)).limit_length(500.0)
 		"clatter":
 			return p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(160.0, 320.0)
 	return p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(550.0, 950.0)

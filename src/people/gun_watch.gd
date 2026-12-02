@@ -11,6 +11,8 @@ extends RefCounted
 
 var game: Game
 const LOOK_EVERY := 0.25
+## What the copper says (M017: voiced where recorded, VoiceCast): put away, a handgun, a Tommy gun.
+const COP_LINES := ["That's better. Keep it that way.", "You there! Put that gun away!", "You there! Put that Tommy gun away!"]
 var _look := 0.0
 ## Copper -> {seen: seconds he has seen it since he warned Danny, away: seconds out of his sight}.
 var _seen := {}
@@ -51,7 +53,7 @@ func _coppers(level: int, me: Vector2) -> void:
 			if not _seen.has(o):
 				continue
 			if level == GunSight.NONE:
-				game.overhead.say(o.body, "That's better. Keep it that way.")
+				_say(o.body, COP_LINES[0])
 				_seen.erase(o)
 				continue
 			var lost: Dictionary = _seen[o]
@@ -62,7 +64,7 @@ func _coppers(level: int, me: Vector2) -> void:
 		var w: Dictionary = _seen.get(o, {})
 		match GunSight.copper(float(w.seen) if not w.is_empty() else 0.0, level):
 			"warn":
-				game.overhead.say(o.body, "You there! Put that %s away!" % ("Tommy gun" if level == GunSight.THOMPSON else "gun"))
+				_say(o.body, COP_LINES[2] if level == GunSight.THOMPSON else COP_LINES[1])
 				o.body.aim_point = me
 				_seen[o] = {"seen": LOOK_EVERY, "away": 0.0}
 			"watch":
@@ -108,3 +110,10 @@ func _room(level: int, me: Vector2) -> void:
 			game.overhead.say(w, GunSight.line(String(who), level))
 			w.aim_point = me
 			return
+
+
+## A copper's words over his head, and his voice where recorded (M017).
+func _say(body: Node2D, line: String) -> void:
+	game.overhead.say(body, line)
+	if game.town_voices != null:
+		game.town_voices.speak(body, VoiceCast.town_name(line), TownVoices.URGENT)

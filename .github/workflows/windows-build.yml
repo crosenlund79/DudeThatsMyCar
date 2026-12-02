@@ -1,0 +1,67 @@
+# M017 (approved by the user): a ready-to-run Windows build of the working branch as a
+# downloadable GitHub Actions artifact - no installer, no release. The user's own
+# recordings in custom/ are copied unchanged next to the executable, where the game
+# reads them (the asset override contract); nothing in custom/ is modified.
+name: Windows build
+
+on:
+  push:
+    branches: [claude/m014-under-the-hood]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_RELEASE: 4.7.2-stable
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot and its Windows export template
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}"
+          curl -sSL -o godot.zip "${base}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_RELEASE}_linux.x86_64" godot
+          curl -sSL -o templates.tpz "${base}/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          dir="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dir"
+          unzip -q -j templates.tpz templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe templates/version.txt -d "$dir"
+          rm templates.tpz godot.zip
+          ls -la "$dir"
+
+      - name: Import the project
+        run: ./godot --headless --path . --import
+
+      - name: Export for Windows
+        run: |
+          mkdir -p build/windows
+          ./godot --headless --path . --export-release "Windows Desktop" build/windows/Chicago1932.exe
+          test -s build/windows/Chicago1932.exe
+
+      - name: The user's recordings beside the game, and a note
+        run: |
+          cp -r custom build/windows/custom
+          rm -f build/windows/custom/.gdignore
+          cat > build/windows/README.txt <<'TXT'
+          Chicago, 1932 - playtest build (Windows, x86-64)
+
+          Run Chicago1932.exe. Keep the "custom" folder next to it: it holds the user's own
+          recordings (the neighbourhoods' beds, the dog, the window, the radio), which the game
+          reads at start-up. Put your own replacement sounds or pictures there too
+          (custom/audio/..., custom/graphics/...; see the project's assets/README.md) and
+          restart the game to hear or see them.
+
+          Built from branch claude/m014-under-the-hood, commit ${GITHUB_SHA}.
+          TXT
+          sed -i "s/\${GITHUB_SHA}/${GITHUB_SHA}/" build/windows/README.txt
+          ls -la build/windows
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chicago1932-windows-${{ github.sha }}
+          path: build/windows/
+          retention-days: 30

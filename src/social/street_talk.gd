@@ -43,7 +43,6 @@ var _left := 12.0
 var _line_left := 0.0
 var _night := -1
 var _rng := RandomNumberGenerator.new()
-var _player: AudioStreamPlayer2D
 var _standing := {}
 var _standing_left := 0.0
 
@@ -78,7 +77,7 @@ func clock(minute: float, delta: float) -> void:
 	if _left > 0.0:
 		return
 	_left = _rng.randf_range(GAP.x, GAP.y)
-	if enabled and _can_listen():
+	if enabled and _can_listen() and (game.town_voices == null or game.town_voices.talk_allowed()):
 		try_exchange(minute)
 
 
@@ -150,7 +149,7 @@ func try_exchange(minute: float) -> bool:
 		var options := ExchangeBook.fitting(t.kind, t.group, mood, district, minute, rain, recent)
 		if options.is_empty():
 			continue
-		var e: Dictionary = options[_rng.randi() % options.size()]
+		var e: Dictionary = _fitting(options, t)
 		if (e.lines as Array).any(func(l: Array) -> bool: return l[0] == "b") and t.b == game.walker:
 			continue
 		play(e, t.a, t.b, minute)
@@ -166,12 +165,52 @@ func play(e: Dictionary, a: Node2D, b: Node2D, minute: float) -> void:
 	if b != game.walker:
 		spoke[b.get_instance_id()] = true
 	queue.clear()
+	if b != game.walker and b != a and VoiceCast.exchange_fit(e, gender_of(b), gender_of(a)) > VoiceCast.exchange_fit(e, gender_of(a), gender_of(b)):
+		var t := a  # M017: the two the other way round, so the voices fit them
+		a = b
+		b = t
 	for i in (e.lines as Array).size():
 		var l: Array = e.lines[i]
 		var who: Node2D = a if l[0] == "a" else (game.walker if l[0] == "danny" else b)
-		queue.append({"who": who, "text": l[1], "voice": ExchangeBook.voice_of(e.id, i)})
+		queue.append({"who": who, "text": l[1], "voice": ExchangeBook.voice_of(e.id, i),
+			"gender": VoiceCast.gender_of_role(VoiceCast.exchange_role(e, i))})
 	stats.exchanges += 1
 	_next_line()
+
+
+## M017: one of `options`, those whose recorded voices best fit the two people first.
+func _fitting(options: Array, t: Dictionary) -> Dictionary:
+	var ga := gender_of(t.a)
+	var gb := gender_of(t.b)
+	var best := []
+	var top := -1
+	for e in options:
+		var f := VoiceCast.exchange_fit(e, ga, gb)
+		if t.b != game.walker and t.b != t.a:
+			f = maxi(f, VoiceCast.exchange_fit(e, gb, ga))
+		if f > top:
+			top = f
+			best = []
+		if f == top:
+			best.append(e)
+	return best[_rng.randi() % best.size()]
+
+
+## M017: "m" or "f" - Danny and the coppers are men; a passer-by by their look.
+func gender_of(body: Node2D) -> String:
+	if body == null or body == game.walker:
+		return "m"
+	for s in game.districts.streets():
+		for p in s.everyone():
+			if p.body == body:
+				return VoiceCast.gender_of_look(p.look)
+	return "m"
+
+
+## M017: a shot nearby - the exchange under way stops where it is.
+func hush() -> void:
+	queue.clear()
+	_line_left = 0.0
 
 
 func _next_line() -> void:
@@ -186,22 +225,13 @@ func _next_line() -> void:
 	if game.street_lines != null:
 		game.street_lines.say(who, String(line.text))
 	stats.lines += 1
-	var stream: AudioStream = game.resolver.find_audio(String(line.voice)) if game.resolver != null else null
-	if stream != null:  # a recording somebody has made: played from where the speaker stands
-		if _player == null:
-			_player = AudioStreamPlayer2D.new()
-			_player.name = "StreetVoice"
-			_player.bus = "Voice"
-			_player.max_distance = 900.0
-			_player.process_mode = Node.PROCESS_MODE_PAUSABLE  # (waits under the menu like every other voice)
-			game.root.add_child(_player)
-		_player.global_position = who.global_position
-		_player.stream = stream
-		_player.set_meta("sound", String(line.voice))
-		_player.volume_db = VOICE_DB + AudioLayers.gain(game.audio_layers, "street_voices")
-		_player.play()
-		_line_left = maxf(LINE_GAP, stream.get_length() + AFTER_VOICE)
-		stats.voiced += 1
+	# M017: the line's recording (made, or the user's) from where the speaker stands, if the voice fits them
+	var g := String(line.get("gender", ""))
+	if game.town_voices != null and (g == "" or g == gender_of(who)):
+		var length := game.town_voices.speak(who, String(line.voice), TownVoices.TALK)
+		if length > 0.0:
+			_line_left = maxf(LINE_GAP, length + AFTER_VOICE)
+			stats.voiced += 1
 
 
 ## People near Danny by kind: {civilians, workers, acquaintances: [Walker], police: [Walker], gangsters: [Walker]}.
@@ -259,9 +289,8 @@ func _shuffle(a: Array) -> void:
 
 ## Soundscape Preparation: the voice's player with its layer, for the Audio Debug's readout.
 func layer_players() -> Array:
-	return [["street_voices", _player]] if _player != null and is_instance_valid(_player) else []
+	return game.town_voices.layer_players() if game.town_voices != null else []
 
 
 func release() -> void:
 	queue.clear()
-	_player = null

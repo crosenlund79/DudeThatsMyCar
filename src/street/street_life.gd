@@ -28,6 +28,9 @@ var service: Array[Car] = []
 var _service_hours: Array[Vector2] = []
 ## M015: (who: Node2D, text: String) -> void: says a few words over someone's head.
 var say: Callable
+## M017: somebody has just jumped out of a car's way (Pedestrian); a carrier has set a crate down at a door (where).
+var dodged: Callable
+var delivered: Callable
 var _chat := 6.0
 var _rng := RandomNumberGenerator.new()
 var traffic: Array[Car] = []
@@ -298,9 +301,9 @@ func _physics_process(dt: float) -> void:
 			movers.append({"pos": c.global_position, "vel": c.model.velocity if c.model != null else Vector2.ZERO})
 	var danny: Dictionary = gun_shown.call() if gun_shown.is_valid() else {}
 	for p in pedestrians:
-		p.tick(dt, movers, danny)
+		_tick(p, dt, movers, danny)
 	for p in locals:
-		p.tick(dt, movers, danny)
+		_tick(p, dt, movers, danny)
 	_chatter(dt)
 	var obstacles := _obstacles()
 	for i in traffic.size():
@@ -334,6 +337,17 @@ func _obstacles() -> Array:
 		if p.active:
 			out.append({"pos": p.body.global_position, "radius": 12.0, "owner": p.body})
 	return out
+
+
+## A person's tick, and (M017) the moments heard: a jump out of a car's way, a crate set down.
+func _tick(p: Pedestrian, dt: float, movers: Array, danny: Dictionary) -> void:
+	var was_dodging := p.brain.state == PedestrianBrain.State.DODGE
+	var carried := p.brain.carrying
+	p.tick(dt, movers, danny)
+	if not was_dodging and p.brain.state == PedestrianBrain.State.DODGE and dodged.is_valid():
+		dodged.call(p)
+	if carried and not p.brain.carrying and p.active and delivered.is_valid() and p.brain.state != PedestrianBrain.State.FLEE:
+		delivered.call(p.body.global_position)
 
 
 ## M015: every few seconds one of the regulars near the camera says something

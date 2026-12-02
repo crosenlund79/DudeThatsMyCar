@@ -30,8 +30,11 @@ const GROUPS := [
 	["zone_oneshots", "Zone one-shots (hooks)"],
 	["cues", "Event cues (hooks)"],
 	["street_voices", "Street voices (hooks)"],
+	["town_voices", "Townsfolk and Augie (M017 voices)"],
 	["poker_taunts", "Card players' taunts (hooks)"],
 ]
+## M017: sounds of things happening that are not in the asset catalogue (generated where none existed).
+const EVENTS := {"places/crate_down": "M017: a delivery man sets a crate down at a door (heard where it happens)."}
 
 ## The sounds heard from a place in the world (a positional player): the
 ## game places them itself, so a one-shot among them is best delivered mono.
@@ -108,6 +111,13 @@ static func _make() -> Array:
 	for l in ExchangeBook.all_lines():
 		by_group.street_voices.append(_entry(l.voice, "street_voices", "hook", "%s (%s): \"%s\" - %s" % [l.id, l.speaker, l.text, l.note],
 			"Voice", false))
+	for name in EVENTS:
+		by_group.events.append(_entry(name, "events", "hook", EVENTS[name], "Ambience", false))
+	for l in VoiceCast.script(VoiceCast.layouts()):
+		if String(l.file).begins_with("voice/street/"):
+			continue  # (listed with the street's exchanges)
+		by_group.town_voices.append(_entry(l.file, "town_voices", "hook", "%s, %s (%s): \"%s\"" % [l.source, l.role,
+			VoiceCast.voice_name(l.role), l.text], "Voice", false))
 	for player in PokerTaunts.LINES:
 		for situation in PokerTaunts.LINES[player]:
 			for line in PokerTaunts.LINES[player][situation]:
@@ -121,7 +131,8 @@ static func _make() -> Array:
 
 static func _entry(name: String, group: String, kind: String, use: String, bus: String, loop: bool) -> Dictionary:
 	return {"name": name, "group": group, "kind": kind, "use": use, "bus": bus, "loop": loop,
-		"positional": name in POSITIONAL or group in ["zone_oneshots", "street_voices"], "overlap": String(OVERLAPS.get(name, ""))}
+		"positional": name in POSITIONAL or group in ["zone_oneshots", "street_voices"] or name.begins_with("voice/town/")
+			or name in EVENTS, "overlap": String(OVERLAPS.get(name, ""))}
 
 
 static func _group_of(name: String) -> String:
@@ -185,11 +196,17 @@ static func status(e: Dictionary, resolver: AssetResolver) -> Dictionary:
 	elif s.custom != "":
 		word = "unreadable"
 	elif s.packaged != "":
-		word = "recording" if e.kind == "recording" else ("generated" if String(e.name) in GENERATED else "template")
+		word = "recording" if e.kind == "recording" else ("generated" if generated(String(e.name)) else "template")
 	else:
 		word = "no file"
 	s["word"] = word
 	return s
+
+
+## Whether a shipped sound was made with ElevenLabs (the City Has a Voice's effects, M017's lines and crate).
+static func generated(name: String) -> bool:
+	return name in GENERATED or name in EVENTS or name.begins_with("voice/town/") or name.begins_with("voice/augie/") \
+		or name.begins_with("voice/street/")
 
 
 ## Counts of the words over every entry.

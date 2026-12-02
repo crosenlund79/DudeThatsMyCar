@@ -52,7 +52,10 @@ func test_every_sound_on_the_developer_tools_pages() -> void:
 					waiting += 1
 	assert_eq(rows, AudioCatalogue.entries().size(), "every sound once")
 	assert_eq(waiting, AudioCatalogue.summary(main.resolver)["no file"], "the hooks shown waiting for a file")
-	assert_eq(AudioCatalogue.summary(main.resolver).generated, AudioCatalogue.GENERATED.size(), "the generated ones ship")
+	var generated := AudioCatalogue.entries().filter(func(e: Dictionary) -> bool:
+		return AudioCatalogue.generated(String(e.name)) and AssetResolver.audio_fallback_path(String(e.name)) != "").size()
+	assert_eq(AudioCatalogue.summary(main.resolver).generated, generated, "the generated ones ship")
+	assert_gt(generated, AudioCatalogue.GENERATED.size(), "M017: the townsfolk's voices too")
 	assert_string_contains(main.game.dev.run("audio_count").text, "hooks with no file yet")
 
 
@@ -69,7 +72,8 @@ func test_listening_with_the_menu_open() -> void:
 	assert_false(AD().player.playing, "a hook with no file: silence")
 	main.game.dev.run("audio_hear_voice/augie_greeting")
 	assert_eq(AD().player.bus, "Voice")
-	assert_string_contains(String(main.game.dev.run("audio_hear_voice/street/about_curious_1_1").text), "custom/audio/voice/street/about_curious_1_1.ogg")
+	assert_string_contains(String(main.game.dev.run("audio_hear_voice/street/about_curious_1_1").text), "generated with ElevenLabs")
+	assert_string_contains(String(main.game.dev.run("audio_hear_voice/poker/irv_fold_1").text), "custom/audio/voice/poker/irv_fold_1.ogg")
 	main.game.dev.run("audio_hear_music/copper_owl_jazz")
 	assert_string_contains(String(main.game.dev.run("audio_stop").text), "Stopped music/copper_owl_jazz")
 	assert_false(AD().player.playing)

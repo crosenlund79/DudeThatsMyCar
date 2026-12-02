@@ -96,6 +96,7 @@ func clock(minute: float, delta: float) -> void:
 		if game.plates != null:
 			game.plates.refresh_buildings(directory, minute)
 		_map_doors(minute)
+		_shutters(minute)
 	if _left > 0.0:
 		return
 	_left = EVERY
@@ -296,3 +297,26 @@ func load_saved(d: Dictionary) -> void:
 func release() -> void:
 	rooms.clear()
 	_plans.clear()
+
+
+## M017: a shop near Danny closing for the night is heard pulling its shutter down (its door, the
+## moment its hours end; not across a jump of the clock - a cab ride, sleep, a sit on a bench).
+const SHUTTER_SHOPS := ["corner_shop", "diner", "pool_hall"]
+const SHUTTER_REACH := 900.0
+var _shutter_minute := -1.0
+var shutters := 0
+
+
+func _shutters(minute: float) -> void:
+	var was := _shutter_minute
+	_shutter_minute = minute
+	if was < 0.0 or minute <= was or minute - was > 10.0 or game.zone_audio == null or game.player == null or game.world == null:
+		return
+	var me := game.player.body().global_position
+	for d in game.world.ready_ids():
+		for r in directory.by_district.get(d, []):
+			if String(r.template) not in SHUTTER_SHOPS or (r.entrance as Vector2).distance_to(me) > SHUTTER_REACH:
+				continue
+			if BuildingCatalog.opens(r, was) and not BuildingCatalog.opens(r, minute):
+				if game.zone_audio.play_event("zone/commercial_shutter", r.entrance):
+					shutters += 1

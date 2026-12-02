@@ -13,6 +13,12 @@ developer tools on (Esc > Developer tools): the *Hear:* pages play any sound as 
 layer* / *hear one layer alone* and the on-screen readout (each layer, what it plays, its level and how
 loud it comes out) isolate what is being worked on, and *Back to the normal mix* undoes it all.
 
+**M017 voices** (generated with ElevenLabs, in the voices listed in `docs/ELEVENLABS_VOICES.md`): the townsfolk's
+lines in `voice/town/<words>.ogg`, the street's exchanges in `voice/street/<exchange>_<n>.ogg`, Augie's hellos in
+`voice/augie/<words>.ogg`, and `places/crate_down.ogg`; every request in `voice/generation_log.json`. They are made
+from the game's own text by `tools/voices/generate_lines.py` (only the ones missing), and each is replaced by a
+file of the same name in `custom/audio/`.
+
 ## The user's recordings
 
 The originals in `_inbox/` are never modified, and `_inbox/` is ignored by Godot (`.gdignore`), so the

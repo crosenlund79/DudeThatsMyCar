@@ -98,6 +98,9 @@ func show(p: Dictionary) -> void:
 	game.hud.show_dialogue(p)
 	if p.has("voice") and not game.voice.say(p.voice).is_empty():
 		game.save()  # a first meeting is remembered even if the game is quit at once
+	elif talking == "augie" and VoiceCast.AUGIE_HELLOS.has(String(p.get("text", ""))) \
+			and (game.town_voices == null or not game.town_voices.augie_just_spoke()):
+		game.voice.say_file(VoiceCast.augie_name(String(p.text)))  # M017: Augie's hello, in his own voice
 
 
 ## While talking, the player's keys answer (1-4) or walk away (E).

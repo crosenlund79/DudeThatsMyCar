@@ -26,8 +26,25 @@ func _init(p_game: Game) -> void:
 ## The ward's street life (made at start-up).
 func add_ward_street(s: StreetLife) -> void:
 	_street[game.layout.id] = s
-	if game.street_lines != null:
-		s.say = game.street_lines.say  # M015: the regulars' chatter
+	_hear(s)
+
+
+## M015 the regulars' chatter over their heads; M017 heard too (TownVoices: now
+## and then their voice, hushed after a shot), shouts at a car, crates set down.
+func _hear(s: StreetLife) -> void:
+	if game.street_lines == null:
+		return
+	s.say = func(body: Node2D, text: String) -> void:
+		if game.town_voices != null:
+			game.town_voices.chatter(body, text)
+		else:
+			game.street_lines.say(body, text)
+	s.dodged = func(p: Pedestrian) -> void:
+		if game.town_voices != null:
+			game.town_voices.dodged(p)
+	s.delivered = func(at: Vector2) -> void:
+		if game.town_voices != null:
+			game.town_voices.delivered(at)
 
 
 ## The street life of the loaded districts (M008): the ward's first, then the
@@ -55,8 +72,7 @@ func _district_street(l: DistrictLayout, node: Node2D) -> void:
 		others.append(o.body)
 	s.setup(l, game.resolver, game.clock, Fleet.CAR_SCENE, Fleet.VEHICLES, game.fleet.cars, others)
 	s.gun_shown = game.armoury.shown  # M015
-	if game.street_lines != null:
-		s.say = game.street_lines.say  # M015: the regulars' chatter
+	_hear(s)
 	s.name = "StreetLife"
 	if quiet_streets:
 		s.clear()
