@@ -10,6 +10,8 @@ extends Node2D
 
 const RAIN_LAYER := 2  # under the night's vignette (3) and the HUD (10)
 const FOG_COLOR := Color(0.66, 0.7, 0.78)
+## M018: fog by day - a pale grey, not the night's blue.
+const DAY_FOG_COLOR := Color(0.88, 0.89, 0.9)
 ## M013: the rain's three depths (as in rain.gdshader): how near each is (its
 ## scale on screen), how much it moves when the camera pans (1: like the street;
 ## the nearer drops, between the camera and the street, a little more), and the
@@ -84,11 +86,13 @@ func refresh(view: Rect2, eye: Vector2, zoom: float, cities: Array, delta: float
 	_rain_mat.set_shader_parameter("flash", flash * (0.35 if indoors.has_area() else 1.0))
 	_rain_mat.set_shader_parameter("hole", rain_hole(view))
 	var hole := Vector4(indoors.position.x, indoors.position.y, indoors.size.x, indoors.size.y)
+	var fog_color := FOG_COLOR.lerp(DAY_FOG_COLOR, DayLight.daylight)  # M018
+	fog_material.set_shader_parameter("fog_color", fog_color)
 	fog_material.set_shader_parameter("density", f)
 	fog_material.set_shader_parameter("hole", hole)
 	feet_material.set_shader_parameter("hole", hole)
 	for c in cities:
-		(c as City).set_weather(model.rain, f, FOG_COLOR, fog_material, feet_material)
+		(c as City).set_weather(model.rain, f, fog_color, fog_material, feet_material)
 	VehicleLights.wet = model.rain
 
 

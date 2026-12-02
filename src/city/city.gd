@@ -179,6 +179,7 @@ func _ground_details() -> void:
 	var ao := DrawLayer.new(_draw_building_shadows, Layers.Z_SHADOW, false, 0)
 	ao.name = "BuildingShadows"
 	_ground.add_child(ao)
+	DayLight.register_shadows(ao)  # M018
 	# M010: the street's rubbish, all of it one layer drawn once from one sheet (no collision;
 	# scattered at start-up with the district's other data)
 	var grime := DrawLayer.new(_draw_grime, Layers.Z_DECAL + 1)
@@ -588,6 +589,7 @@ func _sprite(logical: String, pos: Vector2, rot: float, z: int, parent: Node, li
 	s.light_mask = Layers.LIGHT_STREET
 	if light:
 		s.material = DrawLayer.glow_material()
+		DayLight.register_glow(s)  # M018: the night's glows fade with the daylight
 	parent.add_child(s)
 	return s
 
@@ -687,6 +689,7 @@ func _point_light(pos: Vector2, color: Color, energy: float, radius: float) -> P
 	l.position = pos
 	l.range_item_cull_mask = Layers.LIGHT_STREET
 	_lights.add_child(l)
+	DayLight.register_light(l, energy)  # M018: out by day
 	return l
 
 

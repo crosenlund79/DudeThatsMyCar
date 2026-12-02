@@ -48,11 +48,14 @@ func setup(p_rect: Rect2, p_storeys: int, p_faces: Array, p_roof: Texture2D, p_p
 	if has_lit:
 		_wall_light = DrawLayer.new(_draw_wall_light, Layers.Z_WALL_GLOW, true)
 		_layers.append(_wall_light)
+		DayLight.register_windows(_wall_light, _window_moment())  # M018: lit at its own moment of dusk
 	var roof := DrawLayer.new(_draw_roof, Layers.Z_ROOF + storeys, false, Layers.LIGHT_ROOF)
 	roof.self_modulate = Color(0.95, 0.95, 1.0)
 	_layers.append(roof)
 	if has_lit:
-		_layers.append(DrawLayer.new(_draw_roof_light, Layers.Z_ROOF + storeys, true))
+		var roof_light := DrawLayer.new(_draw_roof_light, Layers.Z_ROOF + storeys, true)
+		_layers.append(roof_light)
+		DayLight.register_windows(roof_light, _window_moment())
 	for l in _layers:
 		add_child(l)
 
@@ -64,6 +67,7 @@ func add_doorway(a: Vector2, b: Vector2, n: Vector2, lit: bool = true) -> void:
 	doorways.append({"a": a, "b": b, "n": n, "lit": lit})
 	if _wall_light == null:
 		_wall_light = DrawLayer.new(_draw_wall_light, Layers.Z_WALL_GLOW, true)
+		DayLight.register_windows(_wall_light, _window_moment())
 		_layers.append(_wall_light)
 		add_child(_wall_light)
 
@@ -241,3 +245,8 @@ func _draw_item(ci: CanvasItem, item: Dictionary, tex: Texture2D) -> void:
 	var size: Vector2 = item.size
 	ci.draw_texture_rect(tex, Rect2(-size * 0.5, size), false)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## M018: when this building's windows light at dusk (0..1, the same every time).
+func _window_moment() -> float:
+	return fposmod(sin(rect.position.x * 0.0131 + rect.position.y * 0.0173) * 43758.5453, 1.0)

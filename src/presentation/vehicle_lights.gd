@@ -109,6 +109,10 @@ func _lit_lamps() -> int:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
+	# M018: by day the lamps show but throw no beam
+	var night := DayLight.lamp_factor()
+	modulate.a = 0.35 + 0.65 * night
+	beam.energy = 1.6 * float(_lit_lamps()) / float(maxi(_lamps.size(), 1)) * night
 	for g in _glare:
 		g.modulate.a = 0.32 * wet
 	var braking := car.brake and car.model.forward_speed() > 5.0 or car.handbrake

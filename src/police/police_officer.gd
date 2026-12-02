@@ -74,6 +74,7 @@ func setup(resolver: AssetResolver, p_rules: PoliceRules, beat: PackedVector2Arr
 	torch.color = Color(1.0, 0.93, 0.74)
 	torch.energy = 1.3
 	torch.range_item_cull_mask = Layers.LIGHT_STREET
+	DayLight.register_light(torch, torch.energy)  # M018: no torch by day
 	body.add_child(torch)
 	for kind in ["alert", "search"]:
 		_icons[kind] = resolver.get_texture("ui/" + kind)

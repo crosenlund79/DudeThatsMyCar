@@ -685,8 +685,25 @@ func _zone_listen(at: Vector2, delta: float) -> void:
 	soundscape.street_cover = za.street_cover()  # City Has a Voice: the street's hum gives way a little to the zones' beds
 
 
+## M018: the hour's light pushed to everything that shines at night, when it has moved.
+var _light_pushed := Vector3(-1, -1, -1)
+
+
+func _update_daylight() -> void:
+	var now := Vector3(clock.daylight(), clock.warmth(), clampf(maxf(weather.rain * 0.85, weather.fog * 0.7), 0.0, 1.0))
+	if now.distance_to(_light_pushed) < 0.004:
+		return
+	_light_pushed = now
+	DayLight.daylight = now.x
+	DayLight.warmth = now.y
+	DayLight.cloud = now.z
+	DayLight.apply(get_tree())
+	city.atmosphere.set_daylight()
+
+
 func _update_view(delta: float) -> void:
 	camera.update_camera(delta)
+	_update_daylight()
 	# M010: drowsy before dawn - kept out of the way of talk, cards and scenes
 	camera.offset = shake.offset(drowsy.update(clock.drowsiness(), modals.drowsy_held(), not player.on_foot(), delta), delta)
 	if films.kind == "cafe" or films.kind == "bird":

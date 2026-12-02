@@ -10,6 +10,8 @@ const SMOKING_CHIMNEYS := 14
 
 var city: City
 var tint: CanvasModulate
+## M018: the moon on the roofs (gone by day).
+var moon: DirectionalLight2D
 var vignette: TextureRect
 var _mist: Array[Sprite2D] = []
 var _mist_offsets: Array[Vector2] = []
@@ -30,7 +32,7 @@ func setup(p_city: City, primary: bool = true) -> void:
 		tint.color = NIGHT_TINT
 		add_child(tint)
 		# cool moonlight on the roofs (the street lamps only reach the street)
-		var moon := DirectionalLight2D.new()
+		moon = DirectionalLight2D.new()
 		moon.color = Color(0.62, 0.72, 1.0)
 		moon.energy = 0.3
 		moon.range_item_cull_mask = Layers.LIGHT_ROOF
@@ -84,6 +86,20 @@ func setup(p_city: City, primary: bool = true) -> void:
 	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(vignette)
+
+
+## M018: the hour's light (DayLight): the tint from the night's blue through
+## dusk and dawn to the day, the moon off the roofs by day, the haze and the
+## vignette lifting with the light.
+func set_daylight() -> void:
+	if tint == null:
+		return
+	var d := DayLight.daylight
+	tint.color = DayLight.tint(NIGHT_TINT)
+	moon.energy = 0.3 * (1.0 - d)
+	for m in _mist:
+		m.modulate.a = 0.16 * (1.0 - 0.85 * d)
+	vignette.modulate.a = 1.0 - 0.8 * d
 
 
 func _ramp(alpha: float) -> Gradient:

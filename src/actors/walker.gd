@@ -104,6 +104,7 @@ static func create(resolver: AssetResolver, logical: String = "characters/gangst
 		glow.energy = 0.55
 		glow.range_item_cull_mask = Layers.LIGHT_STREET
 		w.add_child(glow)
+		DayLight.register_light(glow, glow.energy)  # M018: not by day
 	return w
 
 
