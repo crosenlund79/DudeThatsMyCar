@@ -68,6 +68,7 @@ func setup(p_camera: Camera2D, parent: Node) -> void:
 	back.add_child(black)
 	_mask_camera = Camera2D.new()
 	_mask_camera.ignore_rotation = true
+	_mask_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # (M020: follows the main camera itself)
 	mask.add_child(_mask_camera)
 	_mask_camera.make_current()
 	_mirror_root = Node2D.new()

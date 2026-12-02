@@ -193,7 +193,7 @@ func test_the_menu_over_a_waiting_world() -> void:
 	main.modals.menu_action(menu.choose(2))
 	assert_eq(asked[0], 1, "Load asks for the last save")
 	# the pages
-	for id in ["notebook", "controls", "sound", "cheats"]:
+	for id in ["notebook", "cheats"]:
 		while menu.current() != id:
 			main._unhandled_input(_key("ui_down"))
 		main._unhandled_input(_key("ui_accept"))

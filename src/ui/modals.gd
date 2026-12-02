@@ -16,6 +16,11 @@ var map_open := false
 var status_open := false
 ## The sound level chosen on the menu's Sound page (index into AudioSettings.BUSES).
 var sound_row := 0
+## M020: a panel over the game menu (the save slots, the Options, a question) - it has every key
+## and click until it closes; on its own layer over the HUD, at the interface scale.
+var overlay: Control = null
+var _layer: CanvasLayer = null
+var _ui: Control = null
 
 
 func _init(p_game: Game) -> void:
@@ -44,6 +49,8 @@ func top() -> String:
 
 ## A key, a click or a wheel turn not taken by a control on screen.
 func route(event: InputEvent) -> void:
+	if overlay_open():
+		return  # M020: the panel over the menu has the keys
 	var hud := game.hud
 	var dialogue := game.dialogue
 	if game.fights.fighting:
@@ -115,7 +122,9 @@ func open_menu(on: bool) -> void:
 		hud.game_menu.guidance = game.route_guide.mode()
 		hud.game_menu.standing = game.street_talk.standing_rows() + game.rackets.underworld.journal_rows(game.rackets.night)  # M016; M019: arrangements, secrets
 		hud.game_menu.on_standing = false
-		hud.game_menu.can_load = save_path != "" and FileAccess.file_exists(save_path)
+		hud.game_menu.can_load = _can_load()
+		hud.game_menu.slotted = _slots() != null
+		hud.game_menu.can_menu = game.root.get("front_end") != null
 		hud.game_menu.dev_on = bool(game.prefs.get_pref("dev_tools"))  # M015
 		hud.game_menu.dev_categories = game.dev.menu_list() if hud.game_menu.dev_on else []
 	hud.set_paused(on)
@@ -130,9 +139,14 @@ func menu_action(what: String) -> void:
 	var root := game.root
 	var save_path := String(root.get("save_path"))
 	var hud := game.hud
+	if _slots() != null and what in ["save", "load", "options", "main_menu", "quit"]:
+		_slotted_action(what)
+		return
 	match what:
 		"resume":
 			open_menu(false)
+		"options":
+			open_options()
 		"save":
 			game.save()
 			var here_l := game.world.layout_at(game.player.body().global_position)
@@ -186,6 +200,123 @@ func menu_action(what: String) -> void:
 				else:
 					hud.game_menu.dev_categories = game.dev.menu_list()
 					hud.game_menu.say(String(out.text))
+
+
+# ---------------------------------------------------------------- M020: slots, options, the main menu
+
+func _slots() -> SaveSlots:
+	return game.root.get("slots") as SaveSlots
+
+
+func _can_load() -> bool:
+	var sl := _slots()
+	if sl != null:
+		return range(1, SaveSlots.COUNT + 1).any(func(k: int) -> bool: return sl.latest_path(k) != "")
+	var save_path := String(game.root.get("save_path"))
+	return save_path != "" and FileAccess.file_exists(save_path)
+
+
+func overlay_open() -> bool:
+	return overlay != null and is_instance_valid(overlay) and overlay.is_inside_tree()
+
+
+## The layer the panels go on (made the first time), sized to the screen at the interface scale.
+func overlay_root() -> Control:
+	if _layer == null or not is_instance_valid(_layer):
+		_layer = CanvasLayer.new()
+		_layer.name = "MenuOverlays"
+		_layer.layer = 100
+		_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+		game.root.add_child(_layer)
+		_ui = Control.new()
+		_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_layer.add_child(_ui)
+	var s := ui_scale()
+	_layer.scale = Vector2(s, s)
+	_ui.size = game.root.get_viewport().get_visible_rect().size / s
+	return _ui
+
+
+func ui_scale() -> float:
+	return float(game.display.get_value("ui_scale")) if game.display != null else 1.0
+
+
+func _show(c: Control) -> Control:
+	overlay = c
+	c.tree_exited.connect(func() -> void:
+		if overlay == c:
+			overlay = null)
+	return c
+
+
+## The Options panel over the game menu.
+func open_options() -> void:
+	var v := OptionsView.open(overlay_root(), game.settings, game.prefs, game.display)
+	_show(v)
+	v.applied.connect(func() -> void:
+		var fe: Object = game.root.get("front_end")
+		if fe != null:
+			fe.call("apply_settings")  # (its brightness; it calls apply_settings here in turn)
+		else:
+			apply_settings())
+
+
+## The machine's settings pushed to the running game: the interface scale, the screen shake, the noir.
+func apply_settings() -> void:
+	var s := ui_scale()
+	if game.hud != null:
+		game.hud.set_ui_scale(s)
+	if _layer != null and is_instance_valid(_layer):
+		overlay_root()
+	if game.shake != null and game.display != null:
+		game.shake.intensity = float(game.display.get_value("shake"))
+	if game.noir != null and game.prefs != null:
+		game.noir.enabled = bool(game.prefs.get_pref("noir"))
+		game.noir.intensity = float(game.prefs.get_pref("noir_intensity"))
+
+
+func _slotted_action(what: String) -> void:
+	var hud := game.hud
+	var root := game.root
+	var sl := _slots()
+	var fe: Object = root.get("front_end")
+	match what:
+		"options":
+			open_options()
+		"save":
+			var v := SaveSlotView.open(overlay_root(), sl, "save", String(root.get("playthrough")), int(root.get("slot")))
+			_show(v)
+			v.picked.connect(func(k: int, _p: String) -> void:
+				var ok: bool = root.call("save_to_slot", k)
+				var text := ("Saved in Slot %d - Night %d, %s, %s." % [k, game.rackets.night, game.clock.text(), game.place_name()]) if ok \
+					else "The game could not be saved in Slot %d (is the disk full?). Nothing was changed." % k
+				v.say(text)
+				v.refresh()
+				hud.game_menu.say(text)
+				hud.game_menu.can_load = _can_load())
+		"load":
+			if not _can_load():
+				return
+			var v := SaveSlotView.open(overlay_root(), sl, "load")
+			_show(v)
+			v.picked.connect(func(k: int, p: String) -> void:
+				var box := ConfirmBox.ask(v, "Leave this game and load that one? Where you are now is kept in this game's autosave.",
+					"Load", "Stay")
+				box.answered.connect(func(yes: bool) -> void:
+					if yes and fe != null:
+						fe.call("load_from_game", p, k)))
+		"main_menu":
+			if fe == null:
+				return
+			var box := ConfirmBox.ask(overlay_root(), "Return to the main menu? Where you are now is kept in this game's autosave.",
+				"Main menu", "Stay")
+			_show(box)
+			box.answered.connect(func(yes: bool) -> void:
+				if yes:
+					fe.call("return_to_menu"))
+		"quit":
+			game.save()
+			root.get_tree().quit()
 
 
 ## M006: the map of the whole city, on (M) or off (M or Esc). The world waits

@@ -24,6 +24,8 @@ var fight_rules: FightRules
 var settings: AudioSettings
 ## M015: the player's preferences (the wheel's pace), kept beside the sound levels.
 var prefs: Preferences
+## M020: the machine's display preferences (the interface scale and screen shake are used in the game).
+var display: DisplaySettings
 var resolver: AssetResolver
 var rackets: Rackets
 var clock: NightClock
@@ -109,6 +111,17 @@ var saves: Saves
 ## The game is saved (after a deal, a hand, a film...).
 func save() -> void:
 	root.call("save_game")
+
+
+## M020: where Danny is, as the save lists and the menu name it: the room, else the district.
+func place_name() -> String:
+	if interiors != null and interiors.current != null:
+		return interiors.current.name
+	if world != null and player != null:
+		var here := world.layout_at(player.body().global_position)
+		if here != null:
+			return here.name
+	return layout.name if layout != null else ""
 
 
 ## The purse in the corner, with what Danny carries besides (M010: the parcel).

@@ -110,6 +110,7 @@ func _save_now() -> Dictionary:
 	main.save_path = keep
 	var d := SaveGame.read(SAVE)
 	d.erase("version")
+	d.erase("meta")  # M020: the slot list's description (real time, playthrough id), not the game
 	return d
 
 

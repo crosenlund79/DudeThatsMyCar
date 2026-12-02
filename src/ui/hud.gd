@@ -208,7 +208,7 @@ func hide_dialogue() -> void:
 
 
 func _place_dialogue() -> void:
-	var screen := get_viewport().get_visible_rect().size
+	var screen := _screen()
 	dialogue_panel.reset_size()
 	dialogue_panel.position = Vector2((screen.x - dialogue_panel.size.x) * 0.5, screen.y - dialogue_panel.size.y - 24)
 
@@ -247,7 +247,7 @@ func add_minimap(layout: DistrictLayout) -> void:
 func show_status(on: bool, condition: BodyCondition = null) -> void:
 	status_screen.visible = on
 	if on:
-		status_screen.layout_for(get_viewport().get_visible_rect().size)
+		status_screen.layout_for(_screen())
 		status_screen.show_condition(condition)
 
 
@@ -255,7 +255,7 @@ func show_status(on: bool, condition: BodyCondition = null) -> void:
 func show_map(on: bool, danny: Vector2 = Vector2.ZERO, district: Rect2 = Rect2()) -> void:
 	city_map.visible = on
 	if on:
-		city_map.layout_for(get_viewport().get_visible_rect().size)
+		city_map.layout_for(_screen())
 		city_map.open_on(danny, district if district.has_area() else city_map.city_rect)
 
 
@@ -265,7 +265,7 @@ func show_map(on: bool, danny: Vector2 = Vector2.ZERO, district: Rect2 = Rect2()
 func set_clock(day_text: String, time_text: String, late: bool) -> void:
 	clock_label.text = "%s   \u00b7   %s" % [day_text, time_text]
 	home_label.visible = late
-	var screen := get_viewport().get_visible_rect().size
+	var screen := _screen()
 	clock_panel.reset_size()
 	clock_panel.position = Vector2((screen.x - clock_panel.size.x) * 0.5, 12)
 
@@ -356,7 +356,7 @@ func show_gun(gun: Gun) -> void:
 		gun_label.text = "%s   %d / %d" % [gun.rules.display_name, gun.ammo, gun.rules.magazine]
 		if gun.spare >= 0:
 			gun_label.text += "   +%d" % gun.spare if gun.spare > 0 else "   no spare rounds"
-	var screen := get_viewport().get_visible_rect().size
+	var screen := _screen()
 	gun_panel.reset_size()
 	gun_panel.position = Vector2(screen.x - gun_panel.size.x - 18, screen.y - gun_panel.size.y - 18)
 
@@ -380,14 +380,25 @@ func set_police_status(state: int, armed: bool = false) -> void:
 		_:
 			police_label.visible = false
 	police_panel.visible = police_label.visible
-	var screen := get_viewport().get_visible_rect().size
+	var screen := _screen()
 	police_panel.reset_size()
 	police_panel.position = Vector2((screen.x - police_panel.size.x) * 0.5, 84)
 
 
+## M020: the interface's size on screen (the Options' interface scale: the layer is drawn
+## `scale` times larger, so it lays out on the screen divided by it).
+func _screen() -> Vector2:
+	return get_viewport().get_visible_rect().size / maxf(scale.x, 0.01)
+
+
+## M020: the interface scale (75 - 150 %): the HUD, its panels, the menu and the maps.
+func set_ui_scale(s: float) -> void:
+	scale = Vector2(s, s)
+
+
 func set_paused(on: bool) -> void:
 	if on:
-		game_menu.layout_for(get_viewport().get_visible_rect().size)
+		game_menu.layout_for(_screen())
 		game_menu.open()
 	else:
 		game_menu.close()
@@ -408,7 +419,7 @@ func show_sound(settings: AudioSettings, selected: int) -> void:
 
 ## Refreshes everything from the current state.
 func refresh(delta: float, place: String, prompt_text: String, driving: Car, mouse: Vector2, show_crosshair: bool) -> void:
-	var screen := get_viewport().get_visible_rect().size
+	var screen := _screen()
 	place_label.text = place if place != "" else " "
 	prompt.visible = prompt_text != "" and not dialogue_panel.visible
 	prompt_label.text = prompt_text
@@ -461,4 +472,4 @@ func refresh(delta: float, place: String, prompt_text: String, driving: Car, mou
 	crosshair.visible = show_crosshair and not dialogue_panel.visible and not wake_screen.visible
 	if dialogue_panel.visible:
 		_place_dialogue()
-	crosshair.position = mouse - crosshair.size * 0.5
+	crosshair.position = mouse / scale.x - crosshair.size * 0.5  # (M020: in the scaled interface)

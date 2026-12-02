@@ -19,8 +19,22 @@ signal reload_requested
 var command_source: Callable
 ## Override folder for replaceable art (tests); "" = the normal custom/ folder.
 var override_root := ""
-## Where progress is saved ("" = never; tests and screenshots).
+## Where progress is saved ("" = never; tests and screenshots). M020: under the front end, the
+## slot's autosave (SaveSlots.auto_path); the game's own saves at its safe points go here.
 var save_path := SaveGame.DEFAULT_PATH
+## M020: the save the game starts from when it is not `save_path` (a slot's manual save, loaded).
+var load_path := ""
+## M020: the front end's save slots and the slot this playthrough lives in (null / 0 when the
+## scene runs on its own: tests, tools - the M019 single save then, as before).
+var slots: SaveSlots = null
+var slot := 0
+## M020: the front end that started this game (Return to Main Menu, Load Game, Options), or null.
+var front_end: Node = null
+## M020: this playthrough's identity, kept in every save it writes (new for a new game).
+var playthrough := ""
+## M020: seconds of play since the last autosave (an autosave every AUTOSAVE_SECONDS besides the safe points).
+const AUTOSAVE_SECONDS := 300.0
+var _since_autosave := 0.0
 ## Whether a new game (no saved game) begins with Danny's monologue over the
 ## ward (tests switch it off).
 var opening_enabled := true
@@ -237,6 +251,8 @@ func _ready() -> void:
 	settings.apply()
 	game.prefs = Preferences.new(settings_path)  # M015: the player's own preferences (not the save)
 	game.prefs.load_prefs()
+	game.display = DisplaySettings.new(settings_path)  # M020: the interface scale, the screen shake (the window: FrontEnd)
+	game.display.load_settings()
 	resolver = AssetResolver.new(override_root)
 	rackets = Rackets.new(economy_rules)
 	clock = NightClock.new(night_rules)
@@ -488,6 +504,7 @@ func _ready() -> void:
 	player.exited_car.connect(fleet.exited)
 	player.notice.connect(hud.show_notice)
 	police.wire_hud(officer)
+	modals.apply_settings()  # M020: the interface scale, the screen shake and the noir from the Options
 	# Esc must still work while the world is paused: the root always runs,
 	# the world itself stops.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -499,6 +516,8 @@ func _ready() -> void:
 	_update_view(0.0)
 	if opening_enabled and saves.is_new_game():
 		films.start_opening(game.ward_plan("copper_owl"))
+	if slots != null and saves.is_new_game():
+		save_game.call_deferred()  # M020: a new playthrough has its autosave at once (Continue finds it)
 
 
 ## M012: the people of the city, a little more alive: who is where at this
@@ -608,15 +627,39 @@ func _update_clock(delta: float) -> void:
 	night.update(delta, not modals.paused and films.of("opening") == null)
 
 
-## The game written to the save file, section by section (src/save/saves.gd).
-func save_game() -> void:
-	saves.write(save_path)
+## The game written to the save file, section by section (src/save/saves.gd). M020: under the
+## front end, the slot's autosave. True when it was written.
+func save_game() -> bool:
+	_since_autosave = 0.0
+	return saves.write(save_path)
+
+
+## M020: the game saved by hand into slot `k` (its manual save): this playthrough lives in that
+## slot from now on (its autosaves go there; Continue comes back to it). False when nothing was
+## written - then nothing else changes either.
+func save_to_slot(k: int) -> bool:
+	if slots == null:
+		return save_game()
+	if not saves.write(slots.manual_path(k), "manual"):
+		return false
+	if k != slot:
+		slot = k
+		save_path = slots.auto_path(k)
+	slots.delete_auto(k)  # (an older autosave in that slot belongs to what was there before)
+	slots.set_last_played(k)
+	_since_autosave = 0.0
+	return true
 
 
 ## The save read (migrated and checked), and the books and the voices put back
 ## first (SaveSchema.RESTORE_ORDER): everything after is built around them.
 func _load_game() -> void:
-	saves.read(save_path)
+	saves.read(load_path if load_path != "" else save_path)
+	var meta: Variant = saves.section("meta", {})
+	if playthrough == "":
+		playthrough = String((meta as Dictionary).get("playthrough", "")) if meta is Dictionary else ""
+	if playthrough == "":  # M020: a new game (or a save from before M020)
+		playthrough = "%d-%06d" % [int(Time.get_unix_time_from_system()), randi() % 1000000]
 	if saves.has("rackets"):
 		rackets.from_dict(saves.section("rackets"))
 	if saves.has("voices"):
@@ -655,6 +698,10 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	var paused := modals.paused
+	if slots != null and not get_tree().paused and save_path != "":  # M020: now and then, besides the safe points
+		_since_autosave += delta
+		if _since_autosave >= AUTOSAVE_SECONDS and modals.top() == "" and films.kind == "":
+			save_game()
 	back_rooms.update(delta, paused)  # the card players in their chairs; Leo's wheel and the regulars (not under the menu)
 	if not paused:
 		club.update(delta)  # the band counts her back in

@@ -73,9 +73,26 @@ func collect() -> Dictionary:
 		data["journal"] = g.casework.to_save()  # M016: the job he follows
 	if g.travel != null:
 		data["travel"] = g.travel.to_save()  # M016: the places he has found
+	data["meta"] = meta()  # M020: what the save lists show (read by SaveSlots; not restored)
 	return data
 
 
-## Writes the game to `path` ("" writes nothing).
-func write(path: String) -> bool:
-	return SaveGame.write(path, collect())
+## M020: the save's label - the night, the hour, the weekday, where he is, when it was written
+## and which playthrough it belongs to.
+func meta() -> Dictionary:
+	var g := game
+	var out := {"saved_at": Time.get_unix_time_from_system(), "playthrough": String(g.root.get("playthrough")) if g.root != null else ""}
+	if g.rackets != null:
+		out["night"] = g.rackets.night
+	if g.clock != null:
+		out["minute"] = g.clock.minute
+		out["weekday"] = g.clock.weekday(g.rackets.night) if g.rackets != null else ""
+	out["place"] = g.place_name()
+	return out
+
+
+## Writes the game to `path` ("" writes nothing). M020: `kind` ("auto" or "manual") goes into its meta.
+func write(path: String, kind: String = "auto") -> bool:
+	var data := collect()
+	data.meta["kind"] = kind
+	return SaveGame.write(path, data)

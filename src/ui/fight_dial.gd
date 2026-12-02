@@ -65,7 +65,7 @@ func press() -> void:
 func _process(delta: float) -> void:
 	if not visible or fight == null:
 		return
-	var screen := get_viewport().get_visible_rect().size
+	var screen := get_viewport().get_visible_rect().size / maxf(get_canvas_transform().get_scale().x, 0.01)  # (M020: interface scale)
 	size = screen
 	centre = Vector2(screen.x * 0.5, screen.y * 0.5 - 178.0)  # above the two men, below the clock
 	_flash = maxf(0.0, _flash - delta)

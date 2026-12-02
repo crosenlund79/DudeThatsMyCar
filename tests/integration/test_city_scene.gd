@@ -6,7 +6,9 @@ extends "res://tests/support/city_test.gd"
 
 
 func test_the_project_launches_into_the_city() -> void:
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://src/main/main.tscn")
+	# M020: the project opens on the main menu; the city scene still runs on its own (tests, tools)
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://src/frontend/front_end.tscn")
+	assert_true(ResourceLoader.exists("res://src/main/main.tscn"))
 	assert_eq(ProjectSettings.get_setting("application/config/name"), "Chicago, 1932")
 
 

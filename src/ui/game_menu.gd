@@ -2,7 +2,7 @@ class_name GameMenu
 extends Control
 ## M012: the game menu on Esc - a worn leather case with brass corners, the
 ## entries down its left side in gilt, and a page of old paper on the right:
-## Resume, Save the game, Load the last save, the Journal (M016; the M015
+## Resume, Save Game, Load Game (M020: by slot), the Journal (M016; the M015
 ## Notebook - what is on Danny's plate, in three sections), Controls (every key), Sound (the six levels), Developer
 ## tools (M015: for testing - switched on here first; the game's DevTools
 ## lists them) and Save and quit. The world waits underneath (the game
@@ -16,9 +16,11 @@ extends Control
 ## The game is asked to resume, save, load or quit ("" = nothing to do).
 signal action(what: String)
 
+## M020: Save Game and Load Game choose a slot; Options (display, sound, controls, gameplay) is
+## the same panel as the main menu's; Return to Main Menu. (The Controls and Sound pages are in Options.)
 const ENTRIES := [
-	["resume", "Resume"], ["save", "Save the game"], ["load", "Load the last save"], ["notebook", "Journal"],
-	["controls", "Controls"], ["sound", "Sound"], ["cheats", "Developer tools"], ["quit", "Save and quit"],
+	["resume", "Resume"], ["save", "Save Game"], ["load", "Load Game"], ["notebook", "Journal"],
+	["options", "Options"], ["cheats", "Developer tools"], ["main_menu", "Return to Main Menu"], ["quit", "Quit Game"],
 ]
 ## Every key, as the Controls page lists it.
 const CONTROLS := [
@@ -70,6 +72,10 @@ var on_standing := false
 var status := ""
 ## Whether there is a save to go back to (Load is greyed out otherwise).
 var can_load := true
+## M020: whether there is a main menu to go back to (the game started from the front end).
+var can_menu := false
+## M020: whether saves go into the slots (the front end) or the one file (the scene on its own).
+var slotted := false
 ## M015: the developer tools - switched on (the player's preference), their
 ## categories as the game lists them ([{name, tools: [{id, name, ask}]}]), and
 ## where the cursor is on that page.
@@ -234,12 +240,15 @@ func choose(i: int) -> String:
 	selected = i
 	var id: String = ENTRIES[i][0]
 	match id:
-		"resume", "save", "quit":
+		"resume", "save", "quit", "options":
 			_refresh()
 			return id
 		"load":
 			_refresh()
 			return "load" if can_load else ""
+		"main_menu":
+			_refresh()
+			return "main_menu" if can_menu else ""
 	show_page(id)
 	return ""
 
@@ -402,7 +411,7 @@ func _on_entry_input(event: InputEvent, i: int) -> void:
 func _refresh() -> void:
 	for i in _entries.size():
 		var on := i == selected
-		var greyed: bool = ENTRIES[i][0] == "load" and not can_load
+		var greyed: bool = (ENTRIES[i][0] == "load" and not can_load) or (ENTRIES[i][0] == "main_menu" and not can_menu)
 		_entries[i].text = ("›  " if on else "    ") + String(ENTRIES[i][1])
 		_entries[i].add_theme_color_override("font_color", CREAM if on and not greyed else (GILT_DIM if not greyed else Color(GILT, 0.3)))
 	_status_label.text = status
@@ -418,13 +427,25 @@ func _refresh() -> void:
 			_text("Esc or Enter to go back to the street. Nothing moves while this case is open: not the clock, not the "
 				+ "cards, not the coppers.")
 		"save":
-			_heading("Save the game")
-			_text("Writes down where Danny is and what he has - in the street or in a room, any part of town - and the "
-				+ "minute of the night. The game saves itself after every deal as well.")
+			_heading("Save Game")
+			_text(("Choose one of five slots. " if slotted else "") + "Writes down where Danny is and what he has - in the street "
+				+ "or in a room, any part of town - and the minute of the night. The game also keeps an autosave of its own "
+				+ "after deals, hands and films, on sleeping and every few minutes; it never touches your slots.")
 		"load":
-			_heading("Load the last save")
-			_text("Back to how things stood when the game was last saved. Whatever happened since is undone." if can_load
-				else "There is no saved game to go back to yet.")
+			_heading("Load Game")
+			if not can_load:
+				_text("There is no saved game to go back to yet.")
+			else:
+				_text(("Choose a slot, or its autosave. This game is kept in its autosave first." if slotted
+					else "Back to how things stood when the game was last saved. Whatever happened since is undone."))
+		"options":
+			_heading("Options")
+			_text("Display and graphics, sound, the controls and the game's own choices - the same as on the main menu. "
+				+ "They belong to this computer, not to a save.")
+		"main_menu":
+			_heading("Return to Main Menu")
+			_text("Leaves the street for the main menu. This game is kept in its autosave on the way." if can_menu
+				else "There is no main menu in this run of the game.")
 		"notebook":
 			_heading("Journal")
 			if not standing.is_empty():
@@ -502,8 +523,8 @@ func _refresh() -> void:
 					_page_box.add_child(_label("    (%d more: Up / Down)" % (tools.size() - DEV_ROWS), _serif, 12, INK_DIM))
 				_page_box.add_child(_label("Left / Right: another kind     Up / Down: choose     Enter or a click: use", _serif, 12, INK_DIM))
 		"quit":
-			_heading("Save and quit")
-			_text("Saves the game where it stands and closes it. Next time it goes on from here.")
+			_heading("Quit Game")
+			_text("Closes the game. Where things stand is kept in the autosave: Continue goes on from here.")
 
 
 ## M015: one case sheet: its name and where it stands, then the things,

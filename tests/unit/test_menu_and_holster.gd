@@ -93,17 +93,16 @@ func test_the_menu_goes_round_its_entries_and_asks_for_actions() -> void:
 	assert_eq(m.current(), "quit", "round to the bottom")
 	assert_eq(m.handle_key(_key("ui_accept")), "quit")
 	# pages
-	for id in ["notebook", "controls", "sound", "cheats"]:
+	for id in ["notebook", "cheats"]:
 		var i := GameMenu.ENTRIES.map(func(e: Array) -> String: return e[0]).find(id)
 		assert_eq(m.choose(i), "", "%s opens a page, nothing for the game to do" % id)
 		assert_eq(m.page, id)
 		assert_eq(m.handle_key(_key(CityInput.MENU)), "", "Esc: back to the list")
 		assert_eq(m.page, "")
 	assert_eq(m.handle_key(_key(CityInput.MENU)), "resume", "Esc on the list: resume")
-	# the Sound page hands the arrows to the game
-	m.show_page("sound")
-	assert_eq(m.handle_key(_key("ui_left")), "sound")
-	assert_eq(m.sound_rows.size(), AudioSettings.BUSES.size())
+	# M020: the sound levels and the controls moved to Options
+	var opt_i := GameMenu.ENTRIES.map(func(e: Array) -> String: return e[0]).find("options")
+	assert_eq(m.choose(opt_i), "options")
 	# Load only when there is a save
 	m.show_page("")
 	m.can_load = false
