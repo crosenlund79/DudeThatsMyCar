@@ -373,6 +373,8 @@ var bird_scene_night := -1
 var lefty_car := LeftysCar.new()
 ## M015.12: Danny's dealings in Canal Market and Lincoln Terrace.
 var quarters := Quarters.new()
+## M019: the corruption Danny is part of (src/underworld/corruption.gd).
+var underworld := Corruption.new()
 
 
 ## M010: Danny takes Rourke's café job on: Eddie will sell him the parcel.
@@ -645,7 +647,7 @@ func to_dict() -> Dictionary:
 		"opportunities": opportunities.to_dict(), "loan": loan.to_dict(), "parcels": parcels,
 		"parcel_wanted": parcel_wanted, "cafe": cafe.to_dict(), "callouts": callouts.to_dict(),
 		"freight": freight.to_dict(), "bird_scene": bird_scene, "bird_scene_night": bird_scene_night,
-		"lefty_car": lefty_car.to_dict(), "quarters": quarters.to_dict()}
+		"lefty_car": lefty_car.to_dict(), "quarters": quarters.to_dict(), "underworld": underworld.to_dict()}
 
 
 ## Restores a saved game; a save from before M005 (no businesses yet) starts
@@ -676,6 +678,9 @@ func from_dict(d: Dictionary) -> void:
 	quarters.begin_night(maxi(1, int(d.get("night", night))))
 	if d.get("quarters") is Dictionary:
 		quarters.from_dict(d.quarters)
+	underworld = Corruption.new()  # M019 (an older save: nobody bought yet)
+	if d.get("underworld") is Dictionary:
+		underworld.from_dict(d.underworld)
 	bottles = clampi(int(d.get("bottles", bottles)), 0, rules.carry_limit)
 	night = maxi(1, int(d.get("night", night)))
 	callouts.night = night

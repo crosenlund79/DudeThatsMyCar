@@ -268,6 +268,7 @@ func _ready() -> void:
 	leftys_car = missions.add(game.make(&"leftys_car", LeftysCarDirector))  # M015
 	run_overs = missions.add(game.make(&"run_overs", RunOvers))  # M015
 	quarter_life = missions.add(game.make(&"quarter_life", QuarterLife))  # M015.12
+	missions.add(game.make(&"underworld_life", UnderworldLife))  # M019: corruption, the Bohemia, the beat
 	buildings = missions.add(game.make(&"buildings", Buildings))  # M016
 	travel = missions.add(game.make(&"travel", Travel))  # M016: the cab stands
 	street_talk = missions.add(game.make(&"street_talk", StreetTalk))  # M016: the street's exchanges
@@ -382,6 +383,9 @@ func _ready() -> void:
 	police.add_ward_officer(officer)
 	bullets.struck.connect(police.bullet_struck)
 	Blood.new().setup(self)  # M019: blood where people are hit, red in any light
+	bullets.struck.connect(func(collider: Object, _at: Vector2, _d: Vector2, who: Node) -> void:
+		if collider is Walker and who == walker and game.underworld_life != null:
+			game.underworld_life.heat(1.5))  # M019: the precinct hears of a shooting
 	bullets.struck.connect(func(collider: Object, at: Vector2, direction: Vector2, _who: Node) -> void:
 		if collider is Walker and Blood.instance != null:
 			Blood.instance.shot(at, direction))

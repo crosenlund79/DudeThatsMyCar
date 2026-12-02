@@ -44,6 +44,8 @@ const CASIMIR := "St. Casimir's Church"
 const LANTERN := "Golden Lantern"
 const PAWN := "A. Feld, Loans"
 const BATHS := "Canal Street Baths"
+## M019: the hotel over the market that is Madame Lavigne's house.
+const BOHEMIA := "Hotel Bohemia"
 
 
 static func create() -> DistrictLayout:

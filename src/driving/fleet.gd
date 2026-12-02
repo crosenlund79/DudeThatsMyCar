@@ -200,7 +200,8 @@ func entered(c: Car) -> void:
 	var i := cars.find(c)
 	if thefts.get_in(i):
 		theft_incidents += 1
-		var seen := game.police.officers().any(func(o: PoliceOfficer) -> bool: return o.witness_theft(c.global_position))
+		var seen := game.police.officers().any(func(o: PoliceOfficer) -> bool:
+			return o.witness_theft(c.global_position) and not game.police.looks_away(o))  # M019: a squared copper saw nothing
 		if not seen:
 			seen = _citizens_saw(c)  # M018: by day the street is full of eyes
 		if seen:
@@ -240,7 +241,7 @@ func _citizens_saw(c: Car) -> bool:
 	if game.town_voices != null:
 		game.town_voices.speak(who.body, VoiceCast.town_name(r[0]), TownVoices.URGENT)
 	for o in game.police.officers():
-		if not o.is_down() and o.body.global_position.distance_to(at) < SHOUT_HEARD:
+		if not o.is_down() and o.body.global_position.distance_to(at) < SHOUT_HEARD and not game.police.looks_away(o):
 			o.brain.witness_theft(at)
 	return true
 

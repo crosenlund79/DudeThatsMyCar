@@ -91,6 +91,8 @@ var dev: DevTools  ## M015: the developer tools (src/dev/), for testing
 var gun_watch: GunWatch  ## M015: who sees the gun in Danny's hand (src/people/)
 var run_overs: RunOvers  ## M015: somebody knocked down by Danny's car (src/crime/)
 var buildings: Buildings  ## M016: the city's ordinary buildings - identities, rooms made near their doors (src/buildings/)
+## M019: the underworld in the game - corruption, the Bohemia, the beat (src/underworld/).
+var underworld_life: UnderworldLife
 var quarter_life: QuarterLife  ## M015.12: the new quarters' rooms - the band, the dancers, a dance, a coffee (src/quarters/)
 var casework: Casework  ## M015: the case sheets and where the work points (src/jobs/)
 var route_guide: RouteGuide  ## M016: the dotted way to the job Danny follows (src/navigation/)

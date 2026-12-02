@@ -84,7 +84,7 @@ func _read(who: String) -> Dictionary:
 
 ## M012: whether E at this spot reads something rather than talking to someone.
 static func is_readable(id: String) -> bool:
-	return id == "union_board" or READS.has(id) or QuarterTalk.READS.has(id) or id.begins_with("read/")
+	return id == "union_board" or READS.has(id) or QuarterTalk.READS.has(id) or UnderworldTalk.READS.has(id) or id.begins_with("read/")
 
 var rackets: Rackets
 
@@ -96,6 +96,8 @@ func _init(p_rackets: Rackets) -> void:
 func speaker(who: String) -> String:
 	if BuildingTalk.handles(who) and buildings != null:
 		return building_talk().speaker(who)
+	if UnderworldTalk.handles(who):
+		return UnderworldTalk.speaker(who)  # M019
 	return NAMES.get(who, QuarterTalk.NAMES.get(who, who.capitalize()))
 
 
@@ -118,6 +120,16 @@ func quarter() -> QuarterTalk:
 	if _quarter == null:
 		_quarter = QuarterTalk.new(self)
 	return _quarter
+
+
+## M019: the underworld's people (the Bohemia, Nell, the beat coppers) are UnderworldTalk's.
+var _underworld: UnderworldTalk = null
+
+
+func underworld() -> UnderworldTalk:
+	if _underworld == null:
+		_underworld = UnderworldTalk.new(self)
+	return _underworld
 
 
 ## Who greets Danny with a recording the first time they meet, and his reply.
@@ -176,6 +188,8 @@ func _say(who: String, step: String, context: Dictionary) -> Dictionary:
 		fx["holster"] = true
 		hello["effects"] = fx
 		return hello
+	if UnderworldTalk.handles(who):
+		return underworld().say(who, step, context)  # M019
 	if QuarterTalk.handles(who):
 		return quarter().say(who, step, context)
 	if BuildingTalk.handles(who):

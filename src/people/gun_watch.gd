@@ -73,6 +73,8 @@ func _coppers(level: int, me: Vector2) -> void:
 				o.body.aim_point = me
 			"come":
 				_seen.erase(o)
+				if game.police.looks_away(o):
+					continue  # M019: paid to see nothing
 				o.brain.suspect(me)
 				game.hud.show_notice("You didn't put it away. The copper's coming for you.")
 

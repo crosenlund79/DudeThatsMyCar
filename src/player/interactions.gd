@@ -58,6 +58,11 @@ func spot() -> Dictionary:
 	var leon := game.people.leon_spot(at)
 	if not leon.is_empty():
 		return leon
+	# M019: a word with the beat copper
+	if game.underworld_life != null:
+		var cop := game.underworld_life.beat_spot(at)
+		if not cop.is_empty():
+			return cop
 	# M009: Dutch, Mr. Feeney and their errands
 	var op := game.errands.spot(at)
 	if not op.is_empty():

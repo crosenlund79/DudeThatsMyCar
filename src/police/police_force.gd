@@ -183,6 +183,9 @@ func update_report(delta: float) -> void:
 	if game.interiors.current != _report_from or _report_left <= 0.0:
 		var door := _report_from.outside_door(0, 30.0)
 		_report_from = null
+		if looks_away(officer):
+			game.hud.show_notice("%s runs out shouting for the copper. The copper takes his time." % _report_who)
+			return  # M019: a squared copper doesn't hurry
 		officer.hear_gunshot(door, REPORT_RADIUS)
 		game.hud.show_notice("%s runs into the street, shouting for the copper!" % _report_who)
 
@@ -218,7 +221,7 @@ func beat_life(delta: float) -> void:
 		var l: DistrictLayout = game.world.layouts.get(id) if game.world != null else null
 		var post := {}
 		if l != null:
-			for pp in l.police_posts + DayStreet.police_posts(l):  # M018: point duty at the busy hours
+			for pp in l.police_posts + DayStreet.police_posts(l) + UnderworldLife.posts(l):  # M018: point duty; M019: an envelope
 				if minute >= float(pp.from) and minute < float(pp.until):
 					post = pp
 		if not post.is_empty() and o.duty.is_empty() and not o.brain.is_hunting():
@@ -242,3 +245,9 @@ func beat_life(delta: float) -> void:
 func new_night() -> void:
 	for o in officers():
 		o.reset()
+
+
+
+## M019: copper `o` looks away from a minor offence of Danny's (he has been paid).
+func looks_away(o: PoliceOfficer) -> bool:
+	return o != null and game.underworld_life != null and game.underworld_life.looks_away(o)

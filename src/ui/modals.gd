@@ -113,7 +113,7 @@ func open_menu(on: bool) -> void:
 		hud.game_menu.markers_on = game.casework.shown()
 		hud.game_menu.tracked = game.casework.tracked  # M016
 		hud.game_menu.guidance = game.route_guide.mode()
-		hud.game_menu.standing = game.street_talk.standing_rows()  # M016: the word on him
+		hud.game_menu.standing = game.street_talk.standing_rows() + game.rackets.underworld.journal_rows(game.rackets.night)  # M016; M019: arrangements, secrets
 		hud.game_menu.on_standing = false
 		hud.game_menu.can_load = save_path != "" and FileAccess.file_exists(save_path)
 		hud.game_menu.dev_on = bool(game.prefs.get_pref("dev_tools"))  # M015

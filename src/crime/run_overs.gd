@@ -60,7 +60,7 @@ func struck(car: Car, person: Walker, impact: float) -> void:
 			if not person.down:
 				o.witness_run_down(at, car.global_position, true, true)
 			seen = true
-		elif o.witness_run_down(at, car.global_position, serious):
+		elif (serious or not game.police.looks_away(o)) and o.witness_run_down(at, car.global_position, serious):
 			seen = true
 	for s in game.districts.streets():
 		s.scare(at, SCATTER)

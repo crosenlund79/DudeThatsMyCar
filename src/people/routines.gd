@@ -30,6 +30,14 @@ const DAY := {
 	"bandleader": [[1770.0, 2580.0, "The band comes in at seven."]],
 	"nightclerk": [[1860.0, 2520.0, "The night clerk's off till six. The day man has stepped out."]],
 	"leon": [[1800.0, 2460.0, "Leon's off shift. The night dispatcher is back at five."]],
+	# M019: Madame Lavigne's house keeps the night; Madame does her books in the afternoon
+	"odette": [[1770.0, 2340.0, "Madame Lavigne sees nobody before three in the afternoon, Gus says."]],
+	"gus": [[1770.0, 2400.0, ""]],
+	"lottie": [[1740.0, 2580.0, ""]],
+	"mae": [[1740.0, 2580.0, ""]],
+	"clara": [[1680.0, 2460.0, ""]],
+	"malloy": [[1170.0, 1320.0, ""], [1530.0, 2610.0, ""]],
+	"nell": [[1170.0, 1260.0, ""], [1620.0, 2610.0, ""]],
 }
 
 
@@ -55,7 +63,9 @@ static func in_room(who: String, minute: float) -> bool:
 
 ## M018: the people with hours, and their rooms (plan ids).
 const ROOMS := {"quilty": "quilty_office", "leon": "dispatch_office", "augie": "copper_owl", "rourke": "copper_owl",
-	"bird": "copper_owl", "bandleader": "paradise", "nightclerk": "city_hall"}
+	"bird": "copper_owl", "bandleader": "paradise", "nightclerk": "city_hall",
+	"odette": "bohemia", "gus": "bohemia", "lottie": "bohemia", "mae": "bohemia", "clara": "bohemia", "malloy": "bohemia",
+	"nell": "golden_lantern"}
 
 
 ## M018: when `who` is next in their room after `minute` (-1: they are in now).
