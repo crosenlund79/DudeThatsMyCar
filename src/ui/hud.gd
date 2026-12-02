@@ -16,7 +16,7 @@ const COPPER := Color("d8a060")
 const DIM := Color("f1e4c6", 0.65)
 ## px per second -> miles per hour (one world px is about 7.5 cm of street).
 const MPH_PER_PX := 0.168
-const HELP_TEXT := "ON FOOT\nW A S D   walk      Shift   run\nMouse   aim\nLeft click   shoot\nH   draw / put away      Tab   the other gun\nE   talk / go in, out / get in a car\n1 - 4   answer\n\nDRIVING\nW   accelerate\nS   brake / reverse\nA  D   steer\nSpace   handbrake\nE   get out\n\nM   map      C   how you are\nF1   this card      Esc   the menu"
+const HELP_TEXT := "ON FOOT\nW A S D   walk      Shift   run\nMouse   aim\n1   draw the .45      2   the Thompson (on loan)\n0 or the same number   put it away\nLeft click   shoot (gun drawn)\nE   talk / go in, out / get in a car\n1 - 4   answer (in a talk)\n\nDRIVING\nW   accelerate\nS   brake / reverse\nA  D   steer\nSpace   handbrake\nE   get out\n\nM   map      C   how you are\nF1   this card      Esc   the menu"
 
 var resolver: AssetResolver
 var place_label: Label

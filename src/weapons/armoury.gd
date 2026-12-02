@@ -91,7 +91,7 @@ func _thompson_effect(what: String) -> void:
 	match what:
 		"lent":
 			arm_thompson(true)
-			game.hud.show_notice("Eddie's Thompson is under your coat. Tab takes it in hand.")
+			game.hud.show_notice("Eddie's Thompson is under your coat. Press 2 to take it in hand.")
 		"returned":
 			arm_thompson(false)
 

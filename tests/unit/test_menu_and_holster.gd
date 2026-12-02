@@ -119,7 +119,7 @@ func test_the_controls_page_lists_every_key() -> void:
 		for k in group[1]:
 			keys.append(String(k[0]) + " " + String(k[1]))
 	var all := " | ".join(keys)
-	for want in ["W A S D", "Left Shift", "Left click", "Tab", "H", "E", "1 - 4", "Space", "M", "C", "F1", "Esc",
+	for want in ["W A S D", "Left Shift", "Left click", "1", "2", "0", "E", "1 - 4", "Space", "M", "C", "F1", "Esc",
 			"Backspace", "accelerate", "handbrake", "get out", "spin", "pull", "punch"]:
 		assert_string_contains(all, want)
 	# M015: the Cheats placeholder became the developer tools

@@ -20,7 +20,11 @@ var switch_gun := false
 ## Answer key pressed this tick (1-4; 0 = none), while talking to someone.
 var choice := 0
 ## M012: H pressed this tick: draw the gun and keep it out, or put it away.
+## (M020: no longer on a key - the number keys draw and holster; kept for scripted commands.)
 var holster := false
+## M020: a weapon number pressed this tick on foot (-1 none; 0 holster; 1-9 the gun in that slot,
+## the same number again holsters it). The same keys answer in a talk - the talk takes them first.
+var weapon_slot := -1
 
 
 static func make(p_move: Vector2 = Vector2.ZERO, p_interact: bool = false, p_handbrake: bool = false,

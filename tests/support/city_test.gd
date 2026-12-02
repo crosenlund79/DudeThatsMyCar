@@ -30,6 +30,8 @@ func _source(_c: PlayerController) -> PlayerCommand:
 	cmd.switch_gun = false  # one press
 	out.holster = cmd.holster  # M012
 	cmd.holster = false  # one press
+	out.weapon_slot = cmd.weapon_slot  # M020: a number key
+	cmd.weapon_slot = -1  # one press
 	if _choice_pending > 0:
 		out.choice = _choice_pending
 		_choice_pending = 0
@@ -281,8 +283,20 @@ func walk_in_to(plan: InteriorPlan, spot_id: String, door: int = 0) -> bool:
 	return walker().global_position.distance_to(spot.pos) <= float(spot.radius)
 
 
+## M020: the gun in hand drawn first with its number key (a click no longer draws it) -
+## on foot, when it is under the coat.
+func draw_gun() -> void:
+	var p := player()
+	if p == null or not p.on_foot() or walker().gun == null or walker().gun.is_drawn():
+		return
+	cmd.weapon_slot = maxi(1, p.weapon_slot())
+	await wait_physics_frames(1)
+
+
 ## One left click with the mouse over `aim` (the aim stays there afterwards).
+## M020: like a player, the gun is drawn first (its number) when it is not out.
 func click(aim: Vector2, move: Vector2 = Vector2.ZERO) -> void:
+	await draw_gun()
 	cmd = PlayerCommand.make(move, false, false, aim)
 	_fire_pending = true
 	for i in 10:

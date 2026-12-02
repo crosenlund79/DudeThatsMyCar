@@ -23,9 +23,9 @@ const ENTRIES := [
 ## Every key, as the Controls page lists it.
 const CONTROLS := [
 	["ON FOOT", [["W A S D", "walk"], ["Left Shift (hold)", "run"], ["Mouse", "aim"],
-		["Left click", "shoot (hold it down: the Thompson)"], ["Tab", "the other gun, if you carry two"],
-		["H", "draw the gun and keep it out / put it away"], ["E", "talk, look, go in or out, sit, get in a car"],
-		["1 - 4 or a click", "answer"]]],
+		["1", "draw the .45 (again: put it away)"], ["2", "Eddie's Thompson, while on loan"],
+		["0", "put the gun away"], ["Left click", "shoot, gun drawn (hold: the Thompson)"], ["E", "talk, look, go in or out, sit, get in a car"],
+		["1 - 4 or a click", "answer in a talk"]]],
 	["DRIVING", [["W", "accelerate"], ["S", "brake, then reverse"], ["A  D", "steer"], ["Space", "handbrake"],
 		["E", "get out"]]],
 	["THE CITY", [["M", "the city map - drag it, wheel to zoom, R: back to you"], ["C", "how Danny is"],

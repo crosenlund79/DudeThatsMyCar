@@ -46,21 +46,21 @@ func test_borrow_switch_and_fire_a_burst() -> void:
 	assert_eq(main.rackets.money, 1500, "five dollars down")
 	assert_not_null(main.armoury.thompson, "on loan")
 	assert_eq(walker().gun, main.armoury.pistol, "the .45 still in hand")
-	assert_string_contains(main.hud.notice_label.text, "Tab")
-	# out into the street, Tab, and a burst
+	assert_string_contains(main.hud.notice_label.text, "Press 2")
+	# out into the street, 2 (M020: the number draws it), and a burst
 	walker().place(STREETCAR_STOP, 0.0)
 	main.camera.snap_to(walker())
 	await wait_physics_frames(3)
-	cmd.switch_gun = true
+	cmd.weapon_slot = 2
 	await wait_physics_frames(2)
-	assert_eq(walker().gun, main.armoury.thompson, "Tab: the Thompson in his hands")
+	assert_eq(walker().gun, main.armoury.thompson, "2: the Thompson in his hands")
 	var shots := [0]
 	main.player.fired.connect(func(_m: Vector2, _d: Vector2) -> void: shots[0] += 1)
 	cmd = PlayerCommand.make(Vector2.ZERO, false, false, STREETCAR_STOP + Vector2(0, 200))
 	cmd.fire = true
 	_fire_pending = true
 	var f0 := Engine.get_physics_frames()
-	while Engine.get_physics_frames() - f0 < 21 + 60:  # drawn (0.35 s), then a second held
+	while Engine.get_physics_frames() - f0 < 21 + 60:  # drawing (0.35 s, begun by 2), then a second held
 		await wait_physics_frames(1)
 	cmd.fire = false
 	await wait_physics_frames(10)
@@ -68,9 +68,13 @@ func test_borrow_switch_and_fire_a_burst() -> void:
 	assert_eq(main.armoury.thompson.ammo + main.armoury.thompson.spare, 60 - shots[0], "its own rounds")
 	assert_eq(main.armoury.pistol.ammo, 7, "the .45 untouched")
 	assert_string_contains(main.hud.gun_label.text, "Thompson")
-	cmd.switch_gun = true
+	cmd.weapon_slot = 1
 	await wait_physics_frames(2)
-	assert_eq(walker().gun, main.armoury.pistol, "Tab again: back to the .45")
+	assert_eq(walker().gun, main.armoury.pistol, "1: back to the .45")
+	assert_true(walker().gun.is_drawn(), "drawn")
+	cmd.weapon_slot = 1
+	await wait_physics_frames(2)
+	assert_false(walker().gun.is_drawn(), "1 again: put away")
 
 
 func test_heard_further_off_than_the_pistol() -> void:

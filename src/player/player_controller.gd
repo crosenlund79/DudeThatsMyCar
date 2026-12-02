@@ -139,16 +139,54 @@ func _walk(cmd: PlayerCommand) -> void:
 		fire_lock = cmd.fire
 		cmd.fire = false
 		cmd.fire_pressed = false
-	if cmd.holster:  # M012: H - the gun in hand, kept out; or away under the coat
+	if cmd.holster:  # M012: the gun in hand, kept out; or away under the coat (M020: scripted only)
 		gun_event.emit("drawing" if walker.gun.toggle_kept() else "holstered", walker.global_position)
-	walker.gun.held = cmd.fire  # M010: an automatic keeps firing while the button is down
-	if cmd.fire_pressed:
+	if cmd.weapon_slot >= 0:  # M020: 1-9 draw the gun in that slot (again: holster), 0 holsters
+		select_weapon(cmd.weapon_slot)
+	# M020: the left button only fires a gun already in hand - it never draws one
+	var drawn := walker.gun.is_drawn()
+	walker.gun.held = cmd.fire and drawn  # M010: an automatic keeps firing while the button is down
+	if cmd.fire_pressed and drawn:
 		walker.gun.trigger()
 	for e in walker.gun.step(Car.FIXED_STEP):
 		if e == "fired":
 			_shoot(cmd.aim)
 		else:
 			gun_event.emit(e, walker.global_position)
+
+
+## M020: weapon slot `n` - 0 puts the gun in hand away; 1-9 take the gun in that slot (the order he
+## carries them: his .45 first, Eddie's Thompson second while it is on loan) and draw it, kept out;
+## the number of the gun already drawn puts it away. A slot he has no gun for does nothing.
+func select_weapon(n: int) -> void:
+	if walker.gun == null:
+		return
+	if n == 0:
+		if walker.gun.is_drawn():
+			walker.gun.holster()
+			gun_event.emit("holstered", walker.global_position)
+		return
+	if n > arsenal.size():
+		return
+	var entry: Dictionary = arsenal[n - 1]
+	if entry.gun == walker.gun and walker.gun.is_drawn():
+		walker.gun.holster()
+		gun_event.emit("holstered", walker.global_position)
+		return
+	if entry.gun != walker.gun:
+		walker.equip(entry.gun, entry.look)
+		gun_event.emit("switched", walker.global_position)
+	walker.gun.draw()
+	walker.gun.kept = true
+	gun_event.emit("drawing", walker.global_position)
+
+
+## The slot (1-9) of the gun in his hand, 0 when he has none.
+func weapon_slot() -> int:
+	for i in arsenal.size():
+		if arsenal[i].gun == walker.gun:
+			return i + 1
+	return 0
 
 
 ## M010: the next gun he carries in hand (the last one back under the coat).
