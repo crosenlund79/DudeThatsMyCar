@@ -88,7 +88,20 @@ M014 moved the game-side behaviour out of `main.gd` into directors (one part of 
 
 ## Current approved development objective
 
-**Status: Delivered for user review: M020 - A Proper Game** (on top of M019, below).
+**Status: Delivered for user review: M020R - Playtest Refinement** (on top of M020, below).
+
+- **Approval:** User, 2026-12-02, "CHICAGO, 1932 M020R — PLAYTEST REFINEMENT": drivers reacting to gunfire; Never Sleepy in the developer tools; ultrawide and super-ultrawide support; universal vehicle theft and carjacking; the Doc's head-wound bug; the Hotel Bohemia's stairs and upper floor; no new ElevenLabs generation or casting; focused tests only; a Windows build; no merge to `main`.
+  - **Branch:** `claude/chicago-m020r-playtest-refinement` from `claude/chicago-m020-proper-game` (`39951b5`).
+  - **Design (Claude, for review):**
+    - **Drivers:** `Motorist` (pure: timid 60 %, hothead 28 %, hood 12 %; armed: a tenth of the hotheads, seven in ten hoods; a round wounds only if its line passes within 6 px of the seat) and `Motorists` (the game side, event-driven: `BulletWorld.struck`, the player's shots). Reactions: flee (a swerve, then the foot down), freeze, abandon (stop, out where `ExitFinder` finds room, run), lose control (hit), confront (fists; with a gun out he keeps 90 px off and gives up after 5 s), threaten / return fire (an armed stranger on Lefty's rules, `Rival` with another look). Words over heads; the M017 recorded cries where they fit; nothing saved but the cars.
+    - **Theft:** a car its driver left, or a delivery van, joins the `Fleet` (`adopt`: lasting name `<district>/t<n>` or `/s<n>`, saved with its type and paint, its slot never made again by the street); E at the driver's side of a stopped street car pulls the driver out (comply / drive off / fight / draw). A carjack is violence a copper can witness; the victim's shout reaches coppers within 700 px; a squad car is missed by any copper within 1300 px and warms the precinct more. The emergency vehicles and the yards' chained trucks say why they can't be had.
+    - **Never Sleepy:** `NightClock.never_sleepy` (a static, never saved).
+    - **Wide screens:** stretch aspect `expand`; the HUD in a centred frame of at most 21:9 (`Hud.frame`); 3840×1080 and 5120×1440 among the window sizes; the menus and the main menu's picture composed for 32:9.
+    - **The Doc:** treatment did heal; the "head wound" left was the hurried dressing after Danny went down, which the words described as treatment. Now `BodyCondition.dressed` says so: the wake-up card, the C screen and the Doc ("That was a field dressing") tell it straight; paying heals everything; drowsiness untouched.
+    - **The Bohemia:** the stairs off the lobby (`bohemia_up`); `bohemia_upstairs` a stacked plan on level 1 (`Interiors.set_floor`: one floor's walls and people at a time); a landing, a corridor, six doors (room 4 and the linen room open; rooms 1-3 locked, or taken by the hour; Madame Lavigne's rooms locked); the rooms' M019 sounds heard by where Danny stands (`VoiceSpace` `FLOOR_DB`); `place.floor` in the save.
+  - **Tests:** unit `test_motorist`; integration `test_m020r_vehicles`, `test_m020r_never_sleepy`, `test_m020r_ultrawide`, `test_m020r_medical`, `test_m020r_bohemia`; the layout fingerprint re-recorded (the Bohemia, `tests/golden/m015/CHANGES.md`); screenshots `docs/screenshots/m020r/`; manual `tests/manual/m020r_checklist.md`.
+
+**Previous: Delivered for user review: M020 - A Proper Game** (on top of M019, below).
 
 - **Approval:** User, 2026-12-02, "CHICAGO, 1932 M020 — A PROPER GAME": see "A proper game (user, M020)" above; no merge to `main`.
   - **Branch:** `claude/chicago-m020-proper-game` from `claude/chicago-m019-price-of-everything` (`7fd2b6a`).

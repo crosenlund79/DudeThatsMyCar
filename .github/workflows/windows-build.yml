@@ -6,7 +6,7 @@ name: Windows build
 
 on:
   push:
-    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything, claude/chicago-m020-proper-game]
+    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything, claude/chicago-m020-proper-game, claude/chicago-m020r-playtest-refinement]
   workflow_dispatch:
 
 env:
@@ -54,6 +54,14 @@ jobs:
           reads at start-up. Put your own replacement sounds or pictures there too
           (custom/audio/..., custom/graphics/...; see the project's assets/README.md) and
           restart the game to hear or see them.
+
+          M020R "Playtest Refinement": shoot at a car and its driver reacts (bolts, freezes,
+          gets out and runs, comes at you with his fists, or - now and then - draws); E at the
+          driver's door of a stopped car pulls him out (he may refuse, drive off or fight); any
+          street car, delivery van or the squad car can be stolen (never yours). Developer tools
+          -> Danny -> "Never Sleepy" (this session only). Wide screens (21:9, 32:9) show more
+          city to each side. Doc Pettibone's treatment heals every wound. The Hotel Bohemia's
+          stairs open off the lobby: E goes up to a landing, a corridor and rooms.
 
           M020 "A Proper Game": the game opens on a main menu (Continue, New Game, Load Game,
           Options, Credits, Quit). Five save slots, each with its own autosave; an earlier
