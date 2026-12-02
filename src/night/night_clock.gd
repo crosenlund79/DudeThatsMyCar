@@ -65,13 +65,24 @@ func hour() -> float:
 	return fposmod(minute, 1440.0) / 60.0
 
 
+## M020R: the developer tools' "Never Sleepy" - no drowsiness and no tiredness
+## while on; the hours awake still count (switched off, he is as tired as he
+## really is). One switch for the whole run of the program: kept from one game
+## to the next, never in a save, off again when the program starts.
+static var never_sleepy := false
+
+
 ## M018: tired - time to head home to bed (he has been up a long time).
 func is_late() -> bool:
+	if never_sleepy:
+		return false
 	return awake - maxf(held_off, 0.0) >= rules.awake_drowsy
 
 
 ## M010: how drowsy Danny is (0 until he has been up awake_drowsy, growing to 1 at awake_spent).
 func drowsiness() -> float:
+	if never_sleepy:
+		return 0.0
 	var span := float(rules.awake_spent - rules.awake_drowsy)
 	var a := awake - maxf(held_off, 0.0)
 	if span <= 0.0 or a <= rules.awake_drowsy:

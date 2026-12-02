@@ -280,6 +280,10 @@ func _danny() -> Array:
 		_tool("danny_heal", "Patch him up", func() -> Dictionary:
 			game.walker.condition.heal_all()
 			return _said("Not a scratch on him.")),
+		_tool("danny_never_sleepy", "Never Sleepy: %s (switch)" % ("ON" if NightClock.never_sleepy else "OFF"), func() -> Dictionary:
+			NightClock.never_sleepy = not NightClock.never_sleepy  # M020R: this run of the program only
+			return _said("Never Sleepy is on: no drowsiness, the clock goes on. (Not saved; off when the game is started again.)"
+				if NightClock.never_sleepy else "Never Sleepy is off: he is as tired as his hours awake make him.")),
 		_tool("danny_ammo", "Fill his guns", func() -> Dictionary:
 			var a := game.armoury
 			for g in [a.pistol, a.thompson]:
