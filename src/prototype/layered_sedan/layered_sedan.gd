@@ -1,14 +1,20 @@
 extends Node2D
-## PROTOTYPE - layered 2D car (one 1932 sedan). Presentation only: it never
-## touches driving, collisions or the damage rules.
+## PROTOTYPE - layered 2D car (one 1932 sedan) with directional damage.
+## Presentation only: it never touches driving, collisions or the game's
+## damage rules (the sandbox decides what a crash means for the car).
 ##
 ## The car is a stack of separately painted parts (assets/graphics/prototype/
 ## layered_sedan/, manifest layers.json, painted by tools/template_art/
-## paint_layered_sedan.py). Every part has an image per look - intact,
-## damaged, wrecked - and some parts come off on the way to "wrecked": they
-## are handed to the world as loose debris and fly, bounce and settle.
+## paint_layered_sedan.py). Damage is kept per zone - front, rear, left,
+## right - and accumulates; each part follows its zone's level (0..3), corner
+## parts (wings, wheels) feel both of theirs. The car's stage - intact,
+## damaged, wrecked, totalled - follows the worst zone or the total.
+## Parts that come off are handed to the world as debris, thrown from where
+## they sat, carrying the car's own momentum.
 ## Each image goes through AssetResolver, so a user's PNG in
 ## custom/graphics/prototype/layered_sedan/<name>.png replaces it.
+
+signal totalled
 
 const DIR := "prototype/layered_sedan/"
 const MANIFEST := "res://assets/graphics/prototype/layered_sedan/layers.json"
@@ -17,6 +23,11 @@ const Debris := preload("res://src/prototype/layered_sedan/sedan_debris.gd")
 const INTACT := 0
 const DAMAGED := 1
 const WRECKED := 2
+const TOTALLED := 3
+const ZONES: Array[String] = ["front", "rear", "left", "right"]
+const STAGE_NAMES: Array[String] = ["INTACT", "DAMAGED", "WRECKED", "TOTALLED"]
+## Total damage over all zones that totals the car even with no zone crushed.
+const TOTAL_LIMIT := 2.4
 
 ## Car length on screen (world px). The current game sedan is 80 x 36.
 @export var display_length := 86.0
@@ -26,8 +37,13 @@ var debris_parent: Node2D
 var wheel_angle := 0.0
 ## Headlamps lit (night).
 var lamps_on := false
+## The car's velocity (world px/s): thrown pieces keep some of it.
+var car_velocity := Vector2.ZERO
 
-var state := INTACT
+var stage := INTACT
+var damage := {"front": 0.0, "rear": 0.0, "left": 0.0, "right": 0.0}
+var levels := {"front": 0, "rear": 0, "left": 0, "right": 0}
+
 var _resolver: AssetResolver
 var _manifest: Dictionary
 var _canvas := Vector2(216, 86)
@@ -35,14 +51,14 @@ var _centre := Vector2(108, 43)
 var _layers: Array = []          # [{def, sprite}]
 var _debris: Array = []
 var _thrown := {}                # part name -> its debris
-var _smoke: Array[CPUParticles2D] = []
+var _fx := {}                    # zone -> {smoke, fire, glow}
 var _steam: CPUParticles2D
-var _fire: CPUParticles2D
-var _fire_glow: Sprite2D
 var _lamp_glows: Array[Sprite2D] = []
 var _shadow: Sprite2D
 var _flash := 0.0
 var _time := 0.0
+var _glow_tex: Texture2D
+var _add: CanvasItemMaterial
 
 
 func _ready() -> void:
@@ -53,7 +69,7 @@ func _ready() -> void:
 	for def in _manifest.layers:
 		var s := Sprite2D.new()
 		s.name = def.name
-		if def.get("wheel", false):
+		if def.has("at"):
 			s.position = Vector2(def.at[0], def.at[1]) - _centre
 		if def.get("shadow", false):
 			_shadow = s
@@ -62,7 +78,7 @@ func _ready() -> void:
 		_layers.append({"def": def, "sprite": s})
 	_build_fx()
 	set_length(display_length)
-	set_state(INTACT, false)
+	_refresh(false)
 
 
 ## Car length on screen; everything (parts, fx) scales with it.
@@ -79,28 +95,54 @@ func _tex(image: String) -> Texture2D:
 	return _resolver.get_texture(DIR + image)
 
 
-## Shows the car's look for a state. Going up with animate = true throws the
-## parts that come off; going down (repair) clears the debris.
-func set_state(new_state: int, animate := true) -> void:
-	new_state = clampi(new_state, INTACT, WRECKED)
-	var old := state
-	if new_state < old:
-		clear_debris()
-	for entry in _layers:
-		var def: Dictionary = entry.def
-		var s: Sprite2D = entry.sprite
-		var image = def.states[new_state]
-		s.visible = image != null
-		if image != null:
-			s.texture = _tex(image)
-		var detach = def.get("detach")
-		if detach != null and new_state >= int(detach.at) and not _thrown.has(def.name):
-			_throw(def, animate)
-	state = new_state
-	_update_fx()
-	if animate and new_state > old:
-		_flash = 1.0
-		_burst(new_state)
+# ------------------------------------------------------------------ damage
+## Which zone a direction points at, in the car's own frame (+x ahead, -y left).
+static func zone_of(local_dir: Vector2) -> String:
+	if absf(local_dir.x) >= absf(local_dir.y):
+		return "front" if local_dir.x > 0.0 else "rear"
+	return "left" if local_dir.y < 0.0 else "right"
+
+
+## The zone a world-space direction from the car's centre points at.
+func zone_towards(world_dir: Vector2) -> String:
+	return zone_of(world_dir.rotated(-global_rotation))
+
+
+## A blow to one zone; amount is zone damage (0.3 is about one level).
+func hit(zone: String, amount: float, animate := true) -> void:
+	if amount <= 0.0 or not damage.has(zone):
+		return
+	var before := stage
+	damage[zone] = minf(float(damage[zone]) + amount, 1.2)
+	_refresh(animate)
+	if animate:
+		_burst(zone, before < TOTALLED and stage == TOTALLED)
+
+
+## One of the stage presets (0 intact .. 3 totalled), all zones at once.
+func set_stage(s: int, animate := true) -> void:
+	var preset: Dictionary = _manifest.presets[clampi(s, 0, 3)]
+	var lower := false
+	for z in ZONES:
+		lower = lower or float(damage[z]) > float(preset[z])
+	if lower:
+		# going back down: start from new, then lay the preset on without the show
+		repair()
+		animate = false
+	var before := stage
+	for z in ZONES:
+		damage[z] = float(preset[z])
+	_refresh(animate)
+	if animate and stage > before:
+		_burst("front", before < TOTALLED and stage == TOTALLED)
+
+
+## Back to new: every panel restored, the loose pieces swept away.
+func repair() -> void:
+	for z in ZONES:
+		damage[z] = 0.0
+	clear_debris()
+	_refresh(false)
 
 
 func clear_debris() -> void:
@@ -109,6 +151,72 @@ func clear_debris() -> void:
 			d.queue_free()
 	_debris.clear()
 	_thrown.clear()
+
+
+func _level_of(amount: float) -> int:
+	var n := 0
+	for t in _manifest.level_at:
+		if amount >= float(t):
+			n += 1
+	return n
+
+
+func _compute() -> void:
+	var worst := 0
+	var total := 0.0
+	for z in ZONES:
+		levels[z] = _level_of(float(damage[z]))
+		worst = maxi(worst, int(levels[z]))
+		total += float(damage[z])
+	stage = TOTALLED if worst >= 3 or total >= TOTAL_LIMIT else mini(worst, WRECKED)
+
+
+## The image a part shows now, or null when it is gone (mirrors part_image in
+## paint_layered_sedan.py).
+func part_image(def: Dictionary) -> Variant:
+	if def.has("wheel"):
+		var a := int(levels[def.wheel[0]])
+		var b := int(levels[def.wheel[1]])
+		return null if maxi(a, b) == 3 and mini(a, b) >= 2 else "wheel"
+	var zone: String = def.zone
+	var level := 0
+	match zone:
+		"none":
+			level = 0
+		"overall":
+			level = stage
+		"cabin":
+			var worst := 0
+			for z in ZONES:
+				worst = maxi(worst, int(levels[z]))
+			level = 2 if stage == TOTALLED else (1 if worst >= 2 else 0)
+		_:
+			level = int(levels[zone])
+			if def.has("side"):
+				level = maxi(level, int(levels[def.side]) - 1)
+			if def.get("glass", false) and maxi(int(levels.left), int(levels.right)) >= 2:
+				level = maxi(level, 1)
+	var images: Array = def.images
+	return images[mini(level, images.size() - 1)]
+
+
+func _refresh(animate: bool) -> void:
+	var before := stage
+	_compute()
+	for entry in _layers:
+		var def: Dictionary = entry.def
+		var s: Sprite2D = entry.sprite
+		var image = part_image(def)
+		s.visible = image != null
+		if image != null:
+			s.texture = _tex(image)
+		elif def.has("detach") and not _thrown.has(def.name):
+			_throw(def, animate)
+	_update_fx()
+	if animate and stage > before:
+		_flash = 1.0
+		if stage == TOTALLED:
+			totalled.emit()
 
 
 func _throw(def: Dictionary, animate: bool) -> void:
@@ -132,7 +240,8 @@ func _throw(def: Dictionary, animate: bool) -> void:
 	if animate:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
-		d.launch(throw * rng.randf_range(80.0, 130.0) * k, rng.randf_range(-6.0, 6.0), rng.randf_range(80.0, 130.0) * k)
+		var force := rng.randf_range(80.0, 130.0) * (1.35 if stage == TOTALLED else 1.0)
+		d.launch(throw * force * k + car_velocity * 0.7, rng.randf_range(-6.0, 6.0), rng.randf_range(80.0, 130.0) * k)
 	else:
 		# placed where it would have come to rest
 		d.global_position += throw * 30.0 * k
@@ -142,6 +251,7 @@ func _throw(def: Dictionary, animate: bool) -> void:
 	_thrown[def.name] = d
 
 
+# ------------------------------------------------------------------ frame
 func _process(delta: float) -> void:
 	_time += delta
 	for entry in _layers:
@@ -151,44 +261,57 @@ func _process(delta: float) -> void:
 		# the shadow falls the same way whichever way the car points (a high street lamp / moon)
 		_shadow.global_position = global_position + Vector2(2.5, 3.5) * (display_length / 86.0)
 	if _flash > 0.0:
-		_flash = maxf(0.0, _flash - delta * 5.0)
+		_flash = maxf(0.0, _flash - delta * 4.0)
 	var f := 1.0 + _flash * 1.4
 	for entry in _layers:
 		if not entry.def.get("shadow", false):
 			entry.sprite.self_modulate = Color(f, f, f)
-	if _fire_glow != null and _fire_glow.visible:
-		var flick := 0.75 + 0.25 * sin(_time * 23.0) * sin(_time * 7.3 + 1.0)
-		_fire_glow.modulate = Color(1.0, 0.55, 0.2, 0.4 * flick)
-		_fire_glow.scale = Vector2.ONE * (1.2 + 0.15 * flick)
+	for z in ZONES:
+		var g: Sprite2D = _fx[z].glow
+		if g.visible:
+			var flick := 0.75 + 0.25 * sin(_time * 23.0 + z.length()) * sin(_time * 7.3 + 1.0 + z.length())
+			var big := float(g.get_meta("big", 1.0))
+			g.modulate = Color(1.0, 0.55, 0.2, 0.3 * flick)
+			g.scale = Vector2.ONE * (1.0 + 0.15 * flick) * big
 	for i in _lamp_glows.size():
-		var lamp_layer := "headlamp_l" if i == 0 else "headlamp_r"
-		_lamp_glows[i].visible = lamps_on and _lamp_working(lamp_layer)
+		_lamp_glows[i].visible = lamps_on and _lamp_working("headlamp_l" if i == 0 else "headlamp_r")
 
 
 func _lamp_working(layer_name: String) -> bool:
 	for entry in _layers:
 		if entry.def.name == layer_name:
-			var img = entry.def.states[state]
+			var img = part_image(entry.def)
 			return img != null and not String(img).ends_with("_2")
 	return false
 
 
+# ------------------------------------------------------------------ smoke, fire, steam
 func _build_fx() -> void:
 	var steam_tex := _resolver.get_texture("fx/steam")
-	var glow := _resolver.get_texture("fx/glow")
-	var fx: Dictionary = _manifest.fx
-	for at in fx.smoke:
-		var p := _particles(steam_tex, 7, 1.6)
-		p.position = Vector2(at[0], at[1]) - _centre
-		p.color_ramp = _ramp(Color(0.36, 0.34, 0.33, 0.6), Color(0.5, 0.49, 0.49, 0.0))
-		p.initial_velocity_min = 30.0
-		p.initial_velocity_max = 80.0
-		p.direction = Vector2(-1, -0.5)
-		p.spread = 30.0
-		p.scale_amount_min = 0.5
-		p.scale_amount_max = 1.3
-		p.scale_amount_curve = _grow()
-		_smoke.append(p)
+	_glow_tex = _resolver.get_texture("fx/glow")
+	_add = CanvasItemMaterial.new()
+	_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for z in ZONES:
+		var spot: Dictionary = _manifest.zones[z]
+		var smoke := _particles(steam_tex, 7, 1.6)
+		smoke.position = _pt(spot.smoke)
+		smoke.direction = Vector2(-1, -0.5)
+		smoke.spread = 30.0
+		smoke.scale_amount_curve = _grow()
+		var fire := _particles(_glow_tex, 24, 0.55)
+		fire.position = _pt(spot.fire)
+		fire.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		fire.color_ramp = _ramp(Color(1.0, 0.85, 0.4, 0.95), Color(0.9, 0.2, 0.05, 0.0))
+		fire.direction = Vector2(-1, -0.2)
+		fire.spread = 25.0
+		fire.material = _add
+		var glow := Sprite2D.new()
+		glow.texture = _glow_tex
+		glow.material = _add
+		glow.position = fire.position
+		glow.visible = false
+		add_child(glow)
+		_fx[z] = {"smoke": smoke, "fire": fire, "glow": glow}
 	_steam = _particles(steam_tex, 6, 0.9)
 	_steam.position = Vector2(196, 43) - _centre
 	_steam.color_ramp = _ramp(Color(0.9, 0.91, 0.93, 0.5), Color(0.95, 0.95, 0.97, 0.0))
@@ -199,35 +322,20 @@ func _build_fx() -> void:
 	_steam.scale_amount_min = 0.35
 	_steam.scale_amount_max = 0.8
 	_steam.scale_amount_curve = _grow()
-	_fire = _particles(glow, 26, 0.55)
-	_fire.position = Vector2(fx.fire[0], fx.fire[1]) - _centre
-	_fire.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_fire.emission_rect_extents = Vector2(14, 6)
-	_fire.color_ramp = _ramp(Color(1.0, 0.85, 0.4, 0.95), Color(0.9, 0.2, 0.05, 0.0))
-	_fire.direction = Vector2(-1, -0.2)
-	_fire.spread = 25.0
-	_fire.initial_velocity_min = 20.0
-	_fire.initial_velocity_max = 55.0
-	_fire.scale_amount_min = 0.06
-	_fire.scale_amount_max = 0.16
-	var add := CanvasItemMaterial.new()
-	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_fire.material = add
-	_fire_glow = Sprite2D.new()
-	_fire_glow.texture = glow
-	_fire_glow.material = add
-	_fire_glow.position = _fire.position
-	add_child(_fire_glow)
 	for side in [-1.0, 1.0]:
 		var g := Sprite2D.new()
-		g.texture = glow
-		g.material = add
+		g.texture = _glow_tex
+		g.material = _add
 		g.position = Vector2(262, 43 + side * 24.0) - _centre
 		g.scale = Vector2(2.6, 1.1)
 		g.modulate = Color(1.0, 0.93, 0.72, 0.45)
 		g.visible = false
 		add_child(g)
 		_lamp_glows.append(g)
+
+
+func _pt(p: Array) -> Vector2:
+	return Vector2(p[0], p[1]) - _centre
 
 
 func _particles(texture: Texture2D, amount: int, lifetime: float) -> CPUParticles2D:
@@ -257,38 +365,85 @@ func _grow() -> Curve:
 	return c
 
 
+## Smoke where a zone is wrecked; a small engine fire once the front is
+## wrecked; a totalled car burns hard wherever it is wrecked, the engine
+## always, under heavier, darker smoke. The fire stays a core of flame with
+## the smoke blown off behind it, so the wreck itself stays readable.
 func _update_fx() -> void:
-	for p in _smoke:
-		p.emitting = state == WRECKED
-	_steam.emitting = state == DAMAGED
-	_fire.emitting = state == WRECKED
-	_fire_glow.visible = state == WRECKED
+	var dead := stage == TOTALLED
+	for z in ZONES:
+		var fx: Dictionary = _fx[z]
+		var smoke: CPUParticles2D = fx.smoke
+		var fire: CPUParticles2D = fx.fire
+		var glow: Sprite2D = fx.glow
+		var wrecked := int(levels[z]) >= 2
+		smoke.emitting = wrecked or (dead and z == "front")
+		# lighter than the wet asphalt, or it vanishes against it
+		smoke.amount = 14 if dead else 8
+		smoke.lifetime = 2.4 if dead else 1.6
+		smoke.color_ramp = _ramp(Color(0.42, 0.4, 0.39, 0.8), Color(0.55, 0.54, 0.54, 0.0)) if dead \
+			else _ramp(Color(0.55, 0.54, 0.53, 0.55), Color(0.62, 0.62, 0.62, 0.0))
+		smoke.initial_velocity_min = 30.0
+		smoke.initial_velocity_max = 90.0 if dead else 80.0
+		smoke.scale_amount_min = 0.7 if dead else 0.5
+		smoke.scale_amount_max = 1.9 if dead else 1.3
+		# a totalled car burns at the engine and wherever it is crushed (level 3);
+		# a wrecked front has the small engine fire
+		var crushed := int(levels[z]) >= 3
+		var big_fire := dead and (crushed or z == "front")
+		var burning := big_fire or (z == "front" and wrecked)
+		fire.emitting = burning
+		glow.visible = burning
+		var big := 1.45 if big_fire else 1.0
+		glow.set_meta("big", big)
+		fire.amount = 34 if big_fire else 24
+		fire.lifetime = 0.7 if big_fire else 0.55
+		fire.emission_rect_extents = Vector2(14, 6) * (1.4 if big_fire else 1.0)
+		fire.initial_velocity_min = 20.0
+		fire.initial_velocity_max = 70.0 if big_fire else 55.0
+		fire.scale_amount_min = 0.06
+		fire.scale_amount_max = 0.19 if big_fire else 0.16
+	_steam.emitting = stage == DAMAGED and int(levels.front) >= 1
 
 
-## A one-off burst of glass and chrome bits when the car takes a big hit.
-func _burst(new_state: int) -> void:
+## A burst of glass and chrome from where the blow landed.
+func _burst(zone: String, heavy: bool) -> void:
 	var p := CPUParticles2D.new()
 	p.texture = _tex("shard")
-	p.amount = 10 if new_state == DAMAGED else 22
-	p.lifetime = 0.7
+	p.amount = 30 if heavy else 14
+	p.lifetime = 0.8 if heavy else 0.7
 	p.one_shot = true
 	p.explosiveness = 0.95
 	p.local_coords = false
 	p.gravity = Vector2.ZERO
 	p.spread = 180.0
 	p.initial_velocity_min = 140.0
-	p.initial_velocity_max = 420.0
+	p.initial_velocity_max = 480.0 if heavy else 420.0
 	p.damping_min = 300.0
 	p.damping_max = 500.0
 	p.angular_velocity_min = -720.0
 	p.angular_velocity_max = 720.0
 	p.scale_amount_min = 0.5
-	p.scale_amount_max = 1.2
+	p.scale_amount_max = 1.3 if heavy else 1.2
 	p.color_ramp = _ramp(Color(0.85, 0.93, 1.0, 1), Color(0.8, 0.85, 0.9, 0))
 	p.hue_variation_min = -0.05
 	p.hue_variation_max = 0.05
-	p.position = Vector2(_manifest.fx.sparks_at[0], _manifest.fx.sparks_at[1]) - _centre
+	p.position = _pt(_manifest.zones[zone].hit)
 	p.z_index = 2
 	add_child(p)
 	p.emitting = true
 	p.finished.connect(p.queue_free)
+	if heavy:
+		# the moment it goes: a flash of flame from the engine
+		var f := Sprite2D.new()
+		f.texture = _glow_tex
+		f.material = _add
+		f.position = _pt(_manifest.zones.front.fire)
+		f.modulate = Color(1.0, 0.7, 0.3, 0.9)
+		f.z_index = 2
+		add_child(f)
+		f.scale = Vector2.ONE * 1.0
+		var tw := f.create_tween()
+		tw.tween_property(f, "scale", Vector2.ONE * 4.0, 0.35).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(f, "modulate:a", 0.0, 0.5)
+		tw.tween_callback(f.queue_free)

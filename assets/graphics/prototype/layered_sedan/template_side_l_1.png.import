@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1h4h47h1t51l"
-path="res://.godot/imported/template_body_0.png-1a524f82f6aa23812403e595f6db9380.ctex"
+uid="uid://blk44ulfqnm0d"
+path="res://.godot/imported/template_side_l_1.png-86915e1421f6e9168b0a97dc435b6e3a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/graphics/prototype/layered_sedan/template_body_0.png"
-dest_files=["res://.godot/imported/template_body_0.png-1a524f82f6aa23812403e595f6db9380.ctex"]
+source_file="res://assets/graphics/prototype/layered_sedan/template_side_l_1.png"
+dest_files=["res://.godot/imported/template_side_l_1.png-86915e1421f6e9168b0a97dc435b6e3a.ctex"]
 
 [params]
 

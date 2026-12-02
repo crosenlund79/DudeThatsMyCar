@@ -1,6 +1,6 @@
-# PROTOTYPE: layered 2D sedan (Chicago, 1932)
+# PROTOTYPE: layered 2D sedan with directional destruction (Chicago, 1932)
 
-This is an isolated visual experiment, not a game feature. Nothing in the game uses it, and it changes no driving, collision or damage rules.
+This is an isolated visual experiment, not a game feature. Nothing in the game uses it, and it changes no production car, driving, collision or damage code.
 
 ## Inspect it
 
@@ -17,47 +17,61 @@ This is an isolated visual experiment, not a game feature. Nothing in the game u
   godot --path . res://src/prototype/layered_sedan/sedan_sandbox.tscn -- --shots=<folder>
   ```
 
-| Mode | Keys |
+| Keys | Showroom (two layered cars) | Drive |
+|---|---|---|
+| **1 / 2 / 3 / 4** | intact / damaged / wrecked / totalled | same |
+| **I / K / J / L** | hit front / rear / left / right (about one level) | same |
+| **H** | hit a random side | — |
+| **R** | repair everything | repair, and the engine runs again |
+| arrows / WASD, Space | — | drive, handbrake |
+| **T / Z / N** | turntable / zoom / night | **N** night |
+| **G** | — | gameplay or larger scale |
+| **Tab** | drive | back to the showroom |
+
+The HUD shows the stage, each zone's damage level and the side of the last blow. In drive mode it also shows the engine state and the coasting speed.
+
+## Directional damage
+
+Damage is kept per zone (front, rear, left, right) as a number that only grows. Each zone reaches a level 1 / 2 / 3 at 0.2 / 0.5 / 0.85. Every part follows one zone:
+
+| Zone | Parts |
 |---|---|
-| Showroom | **1** intact, **2** damaged, **3** wrecked, **H** hit (next stage, animated), **R** repair, **T** turntable, **Z** zoom, **N** night, **Tab** drive |
-| Drive | arrows or WASD, **Space** handbrake, **G** switches gameplay / larger scale, **H**, **R**, **N**, **Tab** returns to the showroom |
+| Front | hood halves, grille, headlamps, front bumper, windscreen |
+| Rear | trunk, rear bumper, spare wheel, rear window, tail lamps on the rear wings |
+| Left / right | door, running board, side panel overlay |
 
-**Z** cycles through these zooms:
+- **Corner parts feel both their zones.** A wing takes its end's level, or its side's level minus one, whichever is higher. A wheel comes off when its corner is crushed: one of its zones at 3, the other at 2 or more.
+- **Hard side hits crack the glass too.**
+- **The stage follows the worst zone:** damaged, then wrecked. A car is totalled when any zone reaches 3, or when its damage adds up to 2.4 over all zones.
+- **In drive mode the zone comes from the real collision.** The `Car.wall_hit` normal, turned into the car's own frame, gives the side that struck. The closing speed sets the blow: below 45 px/s is a bump, and a full-speed head-on is about two levels.
+- **Detached parts fly from where they sat.** Each keeps 70 % of the car's momentum.
 
-- 1.0;
-- 0.9, the game camera at full speed;
-- 1.12, the game camera at low speed;
-- 2.2, close inspection.
+| Level | Front | Rear | Side |
+|---|---|---|---|
+| 2 | bumper, left hood panel and left headlamp go | lid sprung | door goes |
+| 3 | right headlamp goes | rear bumper blade and spare wheel go | running board goes |
 
-The showroom shows three cars on a Chicago street under the game's own `CityCamera`:
+## Totalled
 
-- the current game sedan (80 x 36);
-- the layered sedan at the gameplay scale (86 x 34);
-- the layered sedan at a larger scale (108 x 43, x1.25).
+- **Looks:**
+  - the struck end is crushed hardest (hood folded back, grille driven into the radiator, wings crumpled, or the tail stove in with its lid peaked);
+  - the roof is caved;
+  - the paint is blistered and sooted.
+- **Effects:**
+  - bigger fires in every wrecked zone, the engine always;
+  - darker, heavier smoke blown away behind the car, so the wreck stays visible;
+  - a flash of flame at the moment the car goes.
+- **Vehicle failure in drive mode:**
+  1. The engine dies at once: no throttle and no reverse.
+  2. The car keeps its momentum on the same `CarModel`. Rolling resistance (`coast_deceleration`), grip and walls all still apply.
+  3. A prototype drag builds while it rolls: 0.15/s, growing 0.55/s each second, up to 2.5/s.
+  4. Steering is scaled down with speed, on top of the model's own low-speed steering loss.
+  5. Under 3 px/s the car has stopped and stays parked (`driven = false`).
+  6. **R** repairs it and brings the engine back.
 
-Drive mode puts the layered sedan on the game's real `Car` / `CarModel` with the stock `sedan.tres` handling and collision capsule (76 x 30), followed by the real camera. Crashing into the crates, barrels and kerbs lowers a prototype-only condition value: under 60 % shows *damaged*, under 25 % shows *wrecked*.
+## Layering
 
-## How the layering works
-
-The art comes from `tools/template_art/paint_layered_sedan.py`, which uses the same `paintkit` as every other Chicago template. It is not part of `make_all.py`. The painted parts live in `assets/graphics/prototype/layered_sedan/`.
-
-- **Every car part is a full-canvas 216 x 86 transparent PNG,** with the nose pointing right. All layers line up at the car's centre, with no offsets to maintain, and are scaled to the car's display length.
-- **The manifest `layers.json` drives the stack.** For each part, from the bottom up, it lists the image for intact, damaged and wrecked (`null` means the part is gone). The order is:
-  1. shadow and chassis (frame, engine, seats, running boards, axle stubs);
-  2. four wheels;
-  3. body shell;
-  4. glass;
-  5. doors and door opening;
-  6. two hood halves;
-  7. four wings;
-  8. grille;
-  9. headlamps;
-  10. bumpers;
-  11. wear.
-- **Parts that come off have a `detach` entry,** giving the debris image, the throw direction and a start point. The left door, left hood panel, front bumper, left headlamp and front-left wheel detach.
-- **Holes reveal what's underneath.** Glass openings are cut through the body, so the cabin shows when the glass breaks. A missing hood panel shows the engine, and a missing door shows the seat. Nothing is faked with darkening.
-- **Debris is visual only** (`sedan_debris.gd`): thrown up and out, it falls, bounces, spins and slides to rest with its own shadow. The wheel rolls away upright, then topples flat. There is no physics body, so a piece can never affect a car.
-- **Effects:** steam when damaged; smoke, an engine fire and its glow when wrecked; a glass and chrome burst on each hit; headlamp glow at night, but only from lamps that still work.
-- **Overrides:** every image loads through `AssetResolver`, so `custom/graphics/prototype/layered_sedan/<name>.png` (for example `fender_front_l_2.png`) replaces one part's look, also next to an exported game.
-
-The damage is deliberately painted for one story: an impact on the front left plus a tommy-gun burst. A real conversion would choose the side from the hit, by mirroring the damage layers or painting per side.
+- **Each part is a full-canvas 216 x 86 transparent PNG,** with the nose pointing right, all lined up at the car's centre. The art comes from `tools/template_art/paint_layered_sedan.py` (standalone, using `paintkit`).
+- **The manifest `layers.json`** lists each part's zone, its image per level (`null` means gone) and its `detach` (debris image, start point, throw direction). It also holds the zones' spark, smoke and fire points and the stage presets.
+- **`part_image` reads the manifest the same way in the painter's preview and in the game.**
+- **Overrides:** every image loads through `AssetResolver`, so `custom/graphics/prototype/layered_sedan/<name>.png` replaces one part, also next to the exported game.
