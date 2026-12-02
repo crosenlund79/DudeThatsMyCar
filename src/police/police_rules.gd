@@ -38,3 +38,8 @@ extends Resource
 @export var first_shot := 1.2
 ## Running while armed (he does not shoot on the run: he stops to fire).
 @export var armed_move_speed := 96.0
+
+
+## M018: how much further a copper sees by day than at night (x1 .. x1.35).
+static func daylight_reach() -> float:
+	return 1.0 + 0.35 * DayLight.daylight

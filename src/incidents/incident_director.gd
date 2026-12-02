@@ -39,6 +39,8 @@ func advance() -> void:
 	for e in incidents.advance(game.clock.minute, danny, game.police.can_stop):
 		if e.event == "over":
 			game.rackets.street_incident_over(e.incident)
+			if game.city_day != null and String(e.incident.get("mercer", "")) == "":  # M018: the city's own, for the log
+				game.city_day.note(game.clock.minute, String(e.incident.spot.district), DayPlan.incident_words(e.incident))
 		incident_event.emit(e.event, e.incident)
 
 

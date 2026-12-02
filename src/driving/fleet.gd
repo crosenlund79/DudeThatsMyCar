@@ -201,6 +201,8 @@ func entered(c: Car) -> void:
 	if thefts.get_in(i):
 		theft_incidents += 1
 		var seen := game.police.officers().any(func(o: PoliceOfficer) -> bool: return o.witness_theft(c.global_position))
+		if not seen:
+			seen = _citizens_saw(c)  # M018: by day the street is full of eyes
 		if seen:
 			thefts_witnessed += 1
 			game.hud.show_notice("The beat cop saw you take it!")
@@ -210,6 +212,34 @@ func entered(c: Car) -> void:
 	game.camera.target = c
 	(c.get_node("Lights") as VehicleLights).set_on(true)
 	game.vehicle_audio.attach(c)
+
+
+## M018: a theft in daylight with somebody on the pavement close by: they
+## shout, and the nearest copper within earshot comes after the car.
+const SHOUT_NEAR := 280.0
+const SHOUT_HEARD := 1300.0
+
+
+func _citizens_saw(c: Car) -> bool:
+	if DayLight.daylight < 0.4 or game.districts == null:
+		return false
+	var at := c.global_position
+	var who: Pedestrian = null
+	for s in game.districts.streets():
+		for p in s.everyone():
+			if p.active and p.visible and not p.body.down and p.body.global_position.distance_to(at) < SHOUT_NEAR:
+				who = p
+				break
+		if who != null:
+			break
+	if who == null:
+		return false
+	if game.street_lines != null:
+		game.street_lines.say(who.body, ["Hey! That's not your car!", "Thief! Somebody get a cop!", "Stop him! He's stealing that car!"][randi() % 3])
+	for o in game.police.officers():
+		if not o.is_down() and o.body.global_position.distance_to(at) < SHOUT_HEARD:
+			o.brain.witness_theft(at)
+	return true
 
 
 func exited(c: Car) -> void:

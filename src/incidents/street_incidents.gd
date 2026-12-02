@@ -39,6 +39,13 @@ const KEEP_CLEAR := 650.0
 const APART := 240.0
 const POSTPONE := 20.0
 const MAX_POSTPONES := 3
+## M018: the day's troubles - arguments and police stops (no deals by daylight),
+## from eight in the morning to six in the evening, less often than at night.
+const DAY_FROM := 1920.0
+const DAY_TO := 2520.0
+const DAY_GAP_MIN := 55.0
+const DAY_GAP_MAX := 95.0
+const DAY_KINDS := ["argument", "stop"]
 ## The notable endings (they become talk).
 const NOTABLE := ["blows", "broken_up", "scattered", "robbed", "spoiled", "hushed", "taken_in", "vouched", "bribed", "shooting"]
 
@@ -90,6 +97,22 @@ func begin_night(p_night: int, start_minute: float, dawn_minute: float, done: Ar
 			last_kind = kind
 			k += 1
 		t += rng.randf_range(GAP_MIN, GAP_MAX)
+	# M018: and the day after it
+	t = DAY_FROM + rng.randf_range(0.0, 30.0)
+	k = 0
+	last_kind = ""
+	while t < DAY_TO:
+		var dkinds := DAY_KINDS.filter(func(x: String) -> bool: return x != last_kind)
+		var dkind: String = dkinds[rng.randi_range(0, dkinds.size() - 1)]
+		var dfits := spots.filter(func(s: Dictionary) -> bool: return (s.kinds as Array).has(dkind))
+		if not dfits.is_empty():
+			var dspot: Dictionary = dfits[rng.randi_range(0, dfits.size() - 1)]
+			var did := "d%d_%d" % [p_night, k]
+			if not history.any(func(h: Dictionary) -> bool: return h.id == did):
+				plan.append({"id": did, "kind": dkind, "spot": dspot.id, "at": t, "tries": 0, "until": DAY_TO})
+			last_kind = dkind
+			k += 1
+		t += rng.randf_range(DAY_GAP_MIN, DAY_GAP_MAX)
 
 
 ## Every district's spots, each marked with its district.
@@ -179,7 +202,7 @@ func advance(p_minute: float, danny: Vector2 = Vector2.INF, can_stop: Callable =
 		if blocked:
 			p.tries = int(p.tries) + 1
 			p.at = float(p.at) + POSTPONE
-			if p.tries > MAX_POSTPONES or float(p.at) > _dawn - LAST_BEFORE_DAWN:
+			if p.tries > MAX_POSTPONES or float(p.at) > float(p.get("until", _dawn - LAST_BEFORE_DAWN)):
 				plan.erase(p)
 			continue
 		plan.erase(p)

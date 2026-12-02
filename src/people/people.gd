@@ -146,12 +146,11 @@ func _callout_follow(delta: float) -> void:
 func apply_routines() -> void:
 	var interiors := game.interiors
 	var minute := game.clock.minute
-	var qv := interiors.view_of("quilty_office")
-	if qv != null:
-		qv.set_away("quilty", not Routines.in_room("quilty", minute))
-	var lv := interiors.view_of("dispatch_office")
-	if lv != null:
-		lv.set_away("leon", not Routines.in_room("leon", minute))
+	for who in Routines.ROOMS:  # M018: everyone with hours, by the clock
+		var v := interiors.view_of(Routines.ROOMS[who])
+		if v != null:
+			v.set_away(who, not Routines.in_room(who, minute))
+	_tell_who_is_out(minute)
 	var world := game.world
 	var at_dutch: bool = Routines.where("leon", minute) == "dutch" and world.is_ready("yards") \
 		and not is_out.call("leon")
@@ -164,6 +163,26 @@ func apply_routines() -> void:
 		leon_at_dutch.aim_point = at + Vector2(0, 50)
 	if leon_at_dutch != null and is_instance_valid(leon_at_dutch):
 		leon_at_dutch.visible = at_dutch
+
+
+## M018: walking into a room whose person is out, a word on when they are back
+## (once each time they are out).
+var _told := {}
+
+
+func _tell_who_is_out(minute: float) -> void:
+	var here := game.interiors.current
+	if here == null:
+		return
+	for who in Routines.ROOMS:
+		if Routines.ROOMS[who] != here.id:
+			continue
+		var words := Routines.away_words(who, minute)
+		if words == "":
+			_told.erase(who)
+		elif not _told.has(who):
+			_told[who] = true
+			game.hud.show_notice(words)
 
 
 ## Leon at Dutch's counter, if he is there to be talked to near `p`: the spot.

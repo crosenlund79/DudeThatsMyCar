@@ -265,7 +265,7 @@ func door_spot(p: Vector2) -> Dictionary:
 	if BuildingCatalog.opens(r, game.clock.minute):
 		make(r)  # (not made yet: it is now, and its door opens on the next look)
 		return {}
-	return {"id": "locked", "prompt": "Try the door", "text": String(r.closed_text), "talk": "", "pos": r.entrance}
+	return {"id": "locked", "prompt": "Try the door", "text": BuildingCatalog.closed_words(r, game.clock.minute), "talk": "", "pos": r.entrance}
 
 
 func handles_spot(spot_id: String) -> bool:
@@ -317,6 +317,7 @@ func _shutters(minute: float) -> void:
 		for r in directory.by_district.get(d, []):
 			if String(r.template) not in SHUTTER_SHOPS or (r.entrance as Vector2).distance_to(me) > SHUTTER_REACH:
 				continue
-			if BuildingCatalog.opens(r, was) and not BuildingCatalog.opens(r, minute):
+			var open_was := BuildingCatalog.opens(r, was)
+			if open_was != BuildingCatalog.opens(r, minute):  # M018: up in the morning as well as down at night
 				if game.zone_audio.play_event("zone/commercial_shutter", r.entrance):
 					shutters += 1

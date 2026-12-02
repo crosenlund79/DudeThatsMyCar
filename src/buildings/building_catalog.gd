@@ -76,6 +76,25 @@ const NAMED := {
 	"Lakeside Florist": ["florist", "", "locked", [], "A florist's shop.", "Closed. Lilies in the dark window."],
 	"The Old Water Tower": ["water tower", "", "locked", [], "The old water tower.", "The tower's iron door is chained shut."],
 }
+## M018: the day's hours (on the night's clock: 6 am is 1800, noon 2160, the next
+## 7:30 pm 2610), beside the night's: name -> [open, close] or [open, close,
+## template, access] for a place that only opens by day (the hardware store).
+const DAY_NAMED := {
+	"Kowalski Bakery": [1800.0, 2280.0],
+	"Dvorak's Bakery": [1800.0, 2280.0],
+	"Rubin's Delicatessen": [1980.0, 2610.0],
+	"Novotny Hardware": [1860.0, 2490.0, "corner_shop", "open"],
+	"Lakeside Florist": [1980.0, 2460.0, "corner_shop", "open"],
+	"Sokol Hall": [2400.0, 2610.0],
+	"Chez Antoine": [2160.0, 2310.0],
+}
+## M018: the small shops' day, by kind ([] keeps its night hours alone).
+const DAY_SHOPS := {
+	"cigar store": [1860.0, 2610.0], "tailor": [1980.0, 2460.0], "laundry": [1860.0, 2520.0],
+	"shoe repair": [1920.0, 2460.0], "candy store": [2040.0, 2610.0], "dry goods": [1980.0, 2460.0],
+	"delicatessen": [1980.0, 2580.0], "billiard parlor": [2160.0, 2610.0],
+}
+
 ## Never doors of their own: scenery, towers, gated houses.
 const SKIP := ["Railroad embankment", "Marlowe Avenue Bridge", "Bridge tender", "Tannery stack", "St. Brendan's tower",
 	"St. Casimir's tower", "Mayor Dunleavy's Residence", "Ashford House", "Whitcombe House", "Van Doren House"]
@@ -178,6 +197,16 @@ static func _record(d: DistrictLayout, i: int, doors: Array[Vector2]) -> Diction
 		hours = r[3]
 		purpose = r[4]
 		closed = r[5]
+	var day: Array = []  # M018: the day's hours beside the night's
+	var day_access := ""
+	if DAY_NAMED.has(name):
+		var dn: Array = DAY_NAMED[name]
+		day = [float(dn[0]), float(dn[1])]
+		if dn.size() > 2:
+			template = String(dn[2])
+			day_access = String(dn[3])
+	elif name == "" and DAY_SHOPS.has(kind):
+		day = DAY_SHOPS[kind]
 	var side: Vector2 = b.front
 	var size: Array = TEMPLATE_SIZE.get(template, [140.0, 260.0, 110.0, 100.0])
 	var along_len := rect.size.x if side.y != 0.0 else rect.size.y
@@ -201,6 +230,10 @@ static func _record(d: DistrictLayout, i: int, doors: Array[Vector2]) -> Diction
 		"entrance": door.centre + side * (WALL * 0.5 + ENTRANCE), "rect": rect, "room": room, "seed": seed,
 		"occupants": occupants, "associations": _associations(name),
 	}
+	if not day.is_empty():
+		rec["day"] = day
+		if day_access != "":
+			rec["day_access"] = day_access
 	return rec
 
 
@@ -367,14 +400,55 @@ static func person_name(seed: int, female: bool) -> String:
 	return "%s %s" % [first, LAST[(seed / 5) % LAST.size()]]
 
 
-## Whether the door opens at `minute` (an open or restricted place within its hours).
+## Whether the door opens at `minute` (an open or restricted place within its
+## hours; M018: or its day's hours, with the day's access where it has one).
 static func opens(rec: Dictionary, minute: float) -> bool:
-	if rec.access == "locked" or rec.template == "":
+	if rec.template == "":
+		return false
+	if in_day(rec, minute):
+		return String(rec.get("day_access", rec.access)) != "locked"
+	if rec.access == "locked":
 		return false
 	var h: Array = rec.hours
 	if h.is_empty():
 		return true
 	return minute >= float(h[0]) and minute < float(h[1])
+
+
+## M018: within its day's hours.
+static func in_day(rec: Dictionary, minute: float) -> bool:
+	var d: Array = rec.get("day", [])
+	return not d.is_empty() and minute >= float(d[0]) and minute < float(d[1])
+
+
+## M018: keeps hours at all (a business that opens and shuts).
+static func keeps_hours(rec: Dictionary) -> bool:
+	return not (rec.hours as Array).is_empty() or rec.has("day")
+
+
+## M018: the next minute (on this night's clock, possibly the next night's)
+## its door opens after `minute`, or -1 if it never does.
+static func next_opening(rec: Dictionary, minute: float) -> float:
+	var best := -1.0
+	for w in [rec.get("day", []), rec.hours]:
+		if (w as Array).is_empty():
+			continue
+		for k in [0.0, 1440.0]:
+			var t: float = float(w[0]) + k
+			if t > minute and (best < 0.0 or t < best) and opens(rec, t + 0.5 - k):
+				best = t
+	return best
+
+
+## M018: the words on a shut door: by day, when it opens again (the night's
+## own words at night, as they were written).
+static func closed_words(rec: Dictionary, minute: float) -> String:
+	var hour := fposmod(minute, 1440.0) / 60.0
+	var next := next_opening(rec, minute)
+	if hour >= 6.0 and hour < 19.0 and keeps_hours(rec) and next > 0.0:
+		var label := String(rec.name) if String(rec.name) != "" else "The %s" % String(rec.kind)
+		return "%s is closed. Back at %s, the card on the door says." % [label, NightClock.text_of(next)]
+	return String(rec.closed_text)
 
 
 ## A stable number from a string (the same in every run and on every machine).

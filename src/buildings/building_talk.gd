@@ -179,7 +179,7 @@ func say(who: String, step: String, context: Dictionary) -> Dictionary:
 		"holster":
 			return say(who, "hello", context.merged({"gun_out": 0}, true))
 		"place":
-			return _page(who, "\"%s\" %s" % [_place_line(r), _hours_line(r)], [{"id": "talk", "text": "What's the talk around here?"}])
+			return _page(who, "\"%s\" %s" % [_place_line(r), _hours_line(r, float(context.get("minute", 0.0)))], [{"id": "talk", "text": "What's the talk around here?"}])
 		"talk":
 			var pool: Array = LOCAL_TALK.get(r.district, LOCAL_TALK.riverside)
 			var heard: Array = (Standing.read(rackets, r.district).reasons as Array).filter(
@@ -211,10 +211,12 @@ func _place_line(r: Dictionary) -> String:
 	return String(r.purpose)
 
 
-func _hours_line(r: Dictionary) -> String:
+func _hours_line(r: Dictionary, minute: float) -> String:
 	var h: Array = r.hours
+	if BuildingCatalog.in_day(r, minute):  # M018
+		return "We close at %s." % _clock(float(r.day[1]))
 	if h.is_empty():
-		return "We're open all night."
+		return "We're open all night." if fposmod(minute, 1440.0) < 360.0 or fposmod(minute, 1440.0) >= 1140.0 else "We're open all hours."
 	return "We close at %s." % _clock(float(h[1]))
 
 

@@ -47,6 +47,8 @@ var gun_shown: Callable
 var enabled := true
 var _traffic_start: Array[Transform2D] = []
 var _traffic_on: Array[bool] = []
+## M018: a vehicle's hours ((-1, -1): any hour).
+var _traffic_hours: Array[Vector2] = []
 var _recount := 0.0
 
 
@@ -68,7 +70,7 @@ func setup(p_layout: DistrictLayout, resolver: AssetResolver, p_clock: NightCloc
 	_make_locals(resolver, vehicles, car_scene)
 	var glow := resolver.get_texture("fx/glow")
 	var wheel := resolver.get_texture(CarWheels.LOGICAL)
-	for spec in layout.traffic:
+	for spec in layout.traffic + DayStreet.traffic(layout):  # M018: and the day's own vehicles
 		var loop: PackedVector2Array = layout.drive_loops[spec.loop]
 		var seg: int = spec.segment
 		var a := loop[seg]
@@ -91,13 +93,14 @@ func setup(p_layout: DistrictLayout, resolver: AssetResolver, p_clock: NightCloc
 		drivers.append(TrafficDriver.new(loop, seg))
 		_traffic_start.append(at)
 		_traffic_on.append(true)
+		_traffic_hours.append(Vector2(float(spec.hours[0]), float(spec.hours[1])) if spec.has("hours") else Vector2(-1, -1))
 
 
 ## M015: the street's regulars and the delivery vans with their carriers.
 func _make_locals(resolver: AssetResolver, vehicles: Dictionary, car_scene: PackedScene) -> void:
 	_rng.seed = hash(layout.id) + 1932
 	var k := 0
-	for spec in layout.locals:
+	for spec in layout.locals + DayStreet.locals(layout):  # M018: the day's regulars after the night's
 		var p := Pedestrian.new()
 		add_child(p)
 		var route: PackedVector2Array
@@ -117,7 +120,7 @@ func _make_locals(resolver: AssetResolver, vehicles: Dictionary, car_scene: Pack
 		var spec2: Dictionary = layout.locals[k2]
 		if spec2.has("with"):
 			locals[k2].companion = locals[int(spec2.with)]
-	for dv in layout.deliveries:
+	for dv in layout.deliveries + DayStreet.deliveries(layout):  # M018: and each door's morning van
 		var vehicle: VehicleType = vehicles[dv.vehicle]
 		var c: Car = car_scene.instantiate()
 		c.name = "Delivery%d" % service.size()
@@ -172,7 +175,17 @@ func wanted_pedestrians() -> int:
 
 
 func wanted_traffic() -> int:
-	return clampi(roundi(traffic.size() * clock.activity()), mini(1, traffic.size()), traffic.size())
+	var n := 0
+	for i in traffic.size():
+		if _runs_now(i):
+			n += 1
+	return clampi(roundi(n * clock.activity()), mini(1, n), n)
+
+
+## M018: a vehicle is on the road at this hour (the day's own only in theirs).
+func _runs_now(i: int) -> bool:
+	var h := _traffic_hours[i] if i < _traffic_hours.size() else Vector2(-1, -1)
+	return h.x < 0.0 or (clock.minute >= h.x and clock.minute < h.y)
 
 
 func active_pedestrians() -> int:
@@ -281,10 +294,10 @@ func recount() -> void:
 	var have_t := active_traffic()
 	for i in traffic.size():
 		var pos2 := traffic[i].global_position
-		if have_t > want_t and _traffic_on[i] and _out_of_sight(pos2):
+		if (have_t > want_t or not _runs_now(i)) and _traffic_on[i] and _out_of_sight(pos2):
 			_set_traffic(i, false)
 			have_t -= 1
-		elif have_t < want_t and not _traffic_on[i] and _out_of_sight(pos2):
+		elif have_t < want_t and not _traffic_on[i] and _runs_now(i) and _out_of_sight(pos2):
 			_set_traffic(i, true)
 			have_t += 1
 	recount_locals()

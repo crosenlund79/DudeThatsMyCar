@@ -204,7 +204,7 @@ func is_down() -> bool:
 ## He sees `p` when it is within sight range and no building stands between.
 func can_see(p: Vector2) -> bool:
 	var me := body.global_position
-	if me.distance_to(p) > rules.sight_range:
+	if me.distance_to(p) > rules.sight_range * PoliceRules.daylight_reach():  # M018: further in daylight
 		return false
 	var q := PhysicsRayQueryParameters2D.create(me, p, Layers.WORLD)
 	return body.get_world_2d().direct_space_state.intersect_ray(q).is_empty()

@@ -36,6 +36,10 @@ func talk_ended(who: String) -> void:
 
 ## Every frame the world runs: the band counts her back in when it is time.
 func update(delta: float) -> void:
+	# M018: the Bird goes home with the dawn; her act starts again at the evening's new night
+	if not game.stage.done and game.clock != null and not Routines.in_room("bird", game.clock.minute):
+		game.stage.finish()
+		game.soundscape.stop_music()
 	if game.stage.update(delta):
 		game.soundscape.resume_music()  # the band counts her back in
 		if game.bird_show != null:
@@ -45,3 +49,6 @@ func update(delta: float) -> void:
 ## A new night: she is singing when the club opens.
 func new_night() -> void:
 	game.stage.reset()
+	# M018: the band strikes up again when the club opens (the day stopped the music at dawn)
+	if game.soundscape != null and game.soundscape.music_stopped and not game.stage.out:
+		game.soundscape.resume_music()

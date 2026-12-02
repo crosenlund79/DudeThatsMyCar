@@ -144,7 +144,7 @@ func bullet_struck(collider: Object, at: Vector2, direction: Vector2, shooter: N
 func saw_danny_at(at: Vector2) -> bool:
 	var witnessed := false
 	for o in officers():
-		if not o.is_down() and o.body.global_position.distance_to(at) <= game.police_rules.sight_range \
+		if not o.is_down() and o.body.global_position.distance_to(at) <= game.police_rules.sight_range * PoliceRules.daylight_reach() \
 				and o.can_see(game.walker.global_position):
 			witnessed = true
 	return witnessed
@@ -218,7 +218,7 @@ func beat_life(delta: float) -> void:
 		var l: DistrictLayout = game.world.layouts.get(id) if game.world != null else null
 		var post := {}
 		if l != null:
-			for pp in l.police_posts:
+			for pp in l.police_posts + DayStreet.police_posts(l):  # M018: point duty at the busy hours
 				if minute >= float(pp.from) and minute < float(pp.until):
 					post = pp
 		if not post.is_empty() and o.duty.is_empty() and not o.brain.is_hunting():
