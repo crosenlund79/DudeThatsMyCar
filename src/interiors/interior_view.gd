@@ -62,6 +62,12 @@ func setup(p_plan: InteriorPlan, p_host: BuildingView, resolver: AssetResolver) 
 			var at: float = p.door_at
 			var centre := Vector2(at, a.y) if horizontal else Vector2(a.x, at)
 			_add_door(door_tex, centre, Vector2.DOWN if horizontal else Vector2.RIGHT, p.get("door_width", 28.0))
+		if not is_nan(float(p.get("shut_at", NAN))):  # M020R: a door in the wall that stays shut (a locked room)
+			var a2: Vector2 = p.a
+			var b2: Vector2 = p.b
+			var hz := absf(a2.y - b2.y) < 0.01
+			var c2 := Vector2(float(p.shut_at), a2.y) if hz else Vector2(a2.x, float(p.shut_at))
+			_add_door(door_tex, c2, Vector2.DOWN if hz else Vector2.RIGHT, p.get("door_width", 26.0), false)
 	for l in plan.lamps:
 		var light := PointLight2D.new()
 		light.texture = LightTextures.radial()
@@ -197,7 +203,7 @@ func set_inside(on: bool, instant: bool = false) -> void:
 
 
 func _process(delta: float) -> void:
-	var target := 1.0 if inside else 0.0
+	var target := 1.0 if inside and not off_floor else 0.0
 	if alpha != target:
 		alpha = move_toward(alpha, target, delta / FADE_TIME)
 		_apply()
@@ -205,7 +211,27 @@ func _process(delta: float) -> void:
 		_swing_doors(delta)
 
 
+## M020R: a storey Danny is not on (the Bohemia's ground floor while he is
+## upstairs, and the other way round): not drawn, its people not in the way.
+var off_floor := false
+
+
+func set_off_floor(on: bool) -> void:
+	if off_floor == on:
+		return
+	off_floor = on
+	for w in people.values():
+		for c in (w as Node).get_children():
+			if c is CollisionShape2D:
+				(c as CollisionShape2D).set_deferred("disabled", on)
+	if on:
+		alpha = 0.0
+	_apply()
+
+
 func _apply() -> void:
+	if off_floor:
+		alpha = 0.0
 	visible = alpha > 0.0
 	for w in people.values():
 		(w as Walker).active = visible  # nobody to see them move while you are outside
@@ -222,7 +248,7 @@ func _apply() -> void:
 		lights[i].enabled = alpha > 0.0
 
 
-func _add_door(tex: Texture2D, centre: Vector2, side: Vector2, width: float) -> void:
+func _add_door(tex: Texture2D, centre: Vector2, side: Vector2, width: float, swings := true) -> void:
 	# the leaf hangs on the hinge at one end of the gap and swings inwards
 	var along := side.orthogonal()
 	var hinge := centre - along * width * 0.5
@@ -237,6 +263,8 @@ func _add_door(tex: Texture2D, centre: Vector2, side: Vector2, width: float) -> 
 	s.z_index = Layers.Z_PROP + 5
 	s.light_mask = Layers.LIGHT_STREET
 	add_child(s)
+	if not swings:
+		return
 	# open, the leaf stands into the room
 	var open := (-side).angle()
 	_doors.append({"node": s, "closed": along.angle(), "open": open, "at": centre, "t": 0.0})

@@ -588,6 +588,8 @@ func _resume_place() -> void:
 		return
 	clock.set_time(float(place.get("minute", clock.minute)))
 	clock.awake = float(place.get("awake", clock.minute - night_rules.start_minute))  # M018 (older saves: up since dusk)
+	if seat == null and int(place.get("floor", 0)) != 0:
+		interiors.set_floor(int(place.get("floor", 0)))  # M020R: saved upstairs at the Bohemia
 	if id != layout.id:
 		world.load_now(id)
 	walker.place(at, float(place.get("facing", 0.0)))
@@ -776,6 +778,9 @@ func _update_view(delta: float) -> void:
 	city.update_view(camera.eye(), camera.eye_height(), camera.view_rect())
 	world.update_view(camera.eye(), camera.eye_height(), camera.view_rect())
 	interiors.update_player(walker.global_position if player.on_foot() else Vector2.INF)
+	if interiors.floor_level != 0 and interiors.current == null:  # M020R: taken off the upper floor some other way (sleep, a cab, the Doc's)
+		interiors.set_floor(0)
+		interiors.update_player(walker.global_position if player.on_foot() else Vector2.INF)
 	for s in districts.streets():
 		s.view = camera.view_rect()
 	# M010: the weather over the built districts

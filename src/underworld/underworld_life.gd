@@ -18,6 +18,9 @@ var game: Game
 ## The house's sounds: {phonograph, rooms: [players], phone, door}
 var _house := {}
 var _plan: InteriorPlan = null
+## M020R: the upper floor's plan (bohemia_upstairs), and Gus's eye on the stairs tonight.
+var _up: InteriorPlan = null
+var _gus_saw_night := -1
 var _sound_left := 8.0
 var _rng := RandomNumberGenerator.new()
 ## The envelope at the door seen tonight.
@@ -193,21 +196,24 @@ func district_ready(district: String, layout: DistrictLayout, node: Node2D) -> v
 	for p in layout.interiors:
 		if (p as InteriorPlan).id == "bohemia":
 			_plan = p
+		elif (p as InteriorPlan).id == "bohemia_upstairs":
+			_up = p
 	if _plan == null:
 		return
 	var r := _plan.room
-	var up := _plan.building_rect  # upstairs: behind the back wall, over the rooms we never see
-	var back_y := r.end.y + (up.end.y - r.end.y) * 0.5 if up.end.y > r.end.y + 20.0 else r.end.y + 30.0
 	_house = {"rooms": []}
 	var phono := _player(node, "music/copper_owl_jazz", Vector2(r.end.x - 108.0, r.get_center().y), true, 520.0)
 	if phono != null:
 		phono.volume_db = -19.0
 		phono.pitch_scale = 0.92  # an old record, a little slow
 		_house.phonograph = phono
-	for k in 3:
-		var room := _player(node, "house/room_%d" % (k + 1), Vector2(r.position.x + r.size.x * (0.22 + 0.3 * k), back_y), true, 420.0)
+	for k in 3:  # M020R: in the street rooms upstairs, each on its own (muffled) line
+		var at := MarketInteriors.bohemia_room_centre(_up, k + 1) if _up != null else r.get_center()
+		var room := _player(node, "house/room_%d" % (k + 1), at, true, 100000.0)
 		if room != null:
 			room.volume_db = -60.0
+			room.attenuation = 0.0  # its level is worked out here (where Danny stands, the floor, the door)
+			room.bus = _room_bus(k)
 			_house.rooms.append(room)
 	_house.murmur = _player(node, "house/murmur", r.get_center() + Vector2(60, 0), true, 360.0)
 	_house.one = _player(node, "", r.get_center(), false, 600.0)
@@ -217,6 +223,9 @@ func district_unloading(district: String) -> void:
 	if district == "market":
 		_house = {}
 		_plan = null
+		_up = null
+		if game.interiors != null and game.interiors.floor_level != 0:
+			game.interiors.set_floor(0)
 
 
 func _player(node: Node2D, logical: String, at: Vector2, loop: bool, reach: float) -> AudioStreamPlayer2D:
@@ -269,18 +278,28 @@ func _sounds(minute: float, delta: float) -> void:
 		murmur.volume_db = -20.0 if open else -80.0
 		if open and not murmur.playing:
 			murmur.play()
+	var upstairs := game.interiors.current != null and game.interiors.current.id == "bohemia_upstairs"
+	var me := game.walker.global_position
 	for k in (_house.rooms as Array).size():
 		var pl: AudioStreamPlayer2D = _house.rooms[k]
-		var want := room_taken(k, minute) and inside
-		var target := -13.0 if want else -60.0
+		var heard := room_heard(k + 1, me) if room_taken(k, minute) and (inside or upstairs) else {"db": -80.0, "hz": 400.0}
+		var want := float(heard.db) > -60.0
+		var target := float(heard.db) if want else -60.0
 		pl.volume_db = move_toward(pl.volume_db, target, delta * 25.0)
+		_set_cutoff(_room_bus(k), float(heard.hz), delta)
 		if want and not pl.playing:
 			pl.play()
 		elif pl.volume_db <= -59.0 and pl.playing:
 			pl.stop()
+	# M020R: from upstairs, the lounge's phonograph and talk come up through the floor
+	var floor_db := VoiceSpace.FLOOR_DB if upstairs else 0.0
+	if phono != null and open:
+		phono.volume_db = -19.0 + floor_db
+	if murmur != null and open:
+		murmur.volume_db = -20.0 + floor_db
 	# now and then: the office telephone, a door, someone on the stairs
 	_sound_left -= delta
-	if _sound_left <= 0.0 and inside and open:
+	if _sound_left <= 0.0 and (inside or upstairs) and open:
 		_sound_left = _rng.randf_range(18.0, 40.0)
 		var one: AudioStreamPlayer2D = _house.get("one")
 		var picks := ["house/telephone", "house/door_upstairs", "house/footsteps"]
@@ -290,8 +309,119 @@ func _sounds(minute: float, delta: float) -> void:
 		var s := game.resolver.find_audio(pick)
 		if one != null and s != null:
 			one.stream = s
-			one.volume_db = -10.0
+			one.volume_db = -10.0 + floor_db  # (from upstairs: through the floor)
 			one.set_meta("sound", pick)
 			var r := _plan.room
 			one.position = Vector2(r.end.x - 50.0, r.end.y - 30.0) if pick == "house/telephone" or pick.begins_with("house/madam_") else Vector2(r.position.x + 30.0, r.end.y - 20.0)
 			one.play()
+
+
+# ------------------------------------------------------------------ M020R: upstairs
+
+## How room `n` (1-3, the street rooms) is heard from where Danny stands:
+## {db, hz}. Downstairs, faint and dull through the floor (a little clearer at
+## the foot of the stairs); upstairs, by how far he is from its door (clearest
+## just outside it, still through the door); from inside another room, through
+## the wall; out in the street, not at all.
+func room_heard(n: int, me: Vector2) -> Dictionary:
+	if _up == null or _plan == null:
+		return {"db": -80.0, "hz": 400.0}
+	var cur := game.interiors.current
+	var door := MarketInteriors.bohemia_room_door(_up, n)
+	if cur == _plan:
+		var stairs := Vector2(_plan.room.position.x + 50.0, _plan.room.position.y + MarketInteriors.STAIRS_Y)
+		var near := 1.0 - clampf((me.distance_to(stairs) - 30.0) / 90.0, 0.0, 1.0)
+		var m := VoiceSpace.muffle("bohemia_up", "bohemia", false, false, 1)
+		return {"db": -13.0 + float(m.db) + 6.0 * near, "hz": lerpf(float(m.hz), 850.0, near)}
+	if cur != _up:
+		return {"db": -80.0, "hz": 400.0}
+	var in_room := room_at(me)
+	if in_room != 0 and in_room != n:  # in room 4 or the linen room: through the wall
+		var w := VoiceSpace.muffle("room_%d" % n, "room_%d" % in_room, false)
+		return {"db": -13.0 + float(w.db) - 4.0, "hz": float(w.hz) * 0.6}
+	var d := me.distance_to(door)
+	var t := clampf((d - 30.0) / 260.0, 0.0, 1.0)  # at the door .. down the corridor
+	return {"db": lerpf(-13.0 + VoiceSpace.DOOR_DB - 2.0, -28.0, t), "hz": lerpf(1900.0, 650.0, t)}
+
+
+## Which room upstairs Danny stands in (1-6), 0 for the corridor or the landing.
+func room_at(p: Vector2) -> int:
+	if _up == null:
+		return 0
+	for n in range(1, 7):
+		var c := MarketInteriors.bohemia_room_centre(_up, n)
+		var half := Vector2(MarketInteriors.UP_ROOM_W * 0.5, 34.0)
+		if Rect2(c - half, half * 2.0).has_point(p):
+			return n
+	return 0
+
+
+static func _room_bus(k: int) -> String:
+	var bus := "HouseRoom%d" % (k + 1)
+	Soundscape._ensure_bus(bus, "Ambience", false)
+	return bus
+
+
+static func _set_cutoff(bus: String, hz: float, delta: float) -> void:
+	var i := AudioServer.get_bus_index(bus)
+	if i < 0:
+		return
+	var lp := AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter
+	if lp != null:
+		lp.cutoff_hz = VoiceSpace.glide(lp.cutoff_hz, hz, delta, 0.15)
+
+
+## The spots upstairs and at the stairs: is this one of them?
+static func handles_spot(id: String) -> bool:
+	return id == "bohemia_up" or id == "bohemia_down" or id.begins_with("bohemia_room_")
+
+
+## E at the stairs (up or down) or at a door upstairs.
+func use_spot(s: Dictionary) -> void:
+	var id := String(s.id)
+	if id == "bohemia_up":
+		stairs(true)
+	elif id == "bohemia_down":
+		stairs(false)
+	elif id.begins_with("bohemia_room_"):
+		try_door(int(id.substr(13)))
+
+
+## Up or down the Bohemia's stairs: the other storey, at the head or the foot of them.
+func stairs(up: bool) -> void:
+	if _plan == null or _up == null:
+		return
+	var walker := game.walker
+	var base := _plan.room.position
+	game.interiors.set_floor(1 if up else 0)
+	if up:
+		walker.place(base + Vector2(48.0, 74.0), 0.0)  # on the landing, facing the corridor
+	else:
+		walker.place(base + Vector2(52.0, 76.0), -PI / 2)  # at the foot of the stairs, facing the street door
+	walker.aim_point = walker.global_position + Vector2.from_angle(walker.model.facing) * 60.0
+	game.interiors.update_player(walker.global_position)
+	game.interiors.snap()
+	game.camera.snap_to(walker)
+	var steps := game.resolver.find_audio("house/footsteps")
+	if steps != null and not _house.is_empty() and _house.get("one") != null:
+		var one: AudioStreamPlayer2D = _house.one
+		one.stream = steps
+		one.volume_db = -12.0
+		one.position = walker.global_position
+		one.play()
+	var gus := game.interiors.person("bohemia", "gus")
+	if up and _gus_saw_night != game.rackets.night and gus != null and gus.visible and not gus.down:
+		_gus_saw_night = game.rackets.night
+		game.hud.show_notice("Gus watches you go up. He doesn't stop you - but Madame will hear of it.")
+
+
+## E at a shut door upstairs: what is behind it, as far as Danny can tell.
+func try_door(n: int) -> void:
+	game.soundscape.play("places/door", -12.0)  # the handle turns, and no further
+	var words := ""
+	if n >= 1 and n <= 3:
+		words = ("Room %d. Somebody's in there - the door's locked, and you leave it be." % n
+			if room_taken(n - 1, game.clock.minute) else "Room %d. Locked - nobody in it just now." % n)
+	elif n == 6:
+		words = "Madame Lavigne's own rooms. Locked, and Gus has the only other key."
+	game.hud.show_notice(words)

@@ -39,6 +39,8 @@ func spot() -> Dictionary:
 			return s
 		if not s.is_empty() and game.buildings != null and game.buildings.handles_spot(String(s.id)):
 			return s  # M016: a light switch
+		if not s.is_empty() and UnderworldLife.handles_spot(String(s.id)):
+			return s  # M020R: the Bohemia's stairs and the doors upstairs
 		if not s.is_empty() and (s.id == "roulette" or String(s.id).begins_with("slot_")):
 			return s  # M011: the wheel (whether Leo is there to spin it is said when you step up), the machines
 	var lefty := game.rourke_job.spot(at)
@@ -109,7 +111,9 @@ func use(_at: Vector2) -> bool:
 			return true
 		return false
 	var dialogue := game.dialogue
-	if s.id == "door":
+	if UnderworldLife.handles_spot(String(s.id)):
+		game.underworld_life.use_spot(s)  # M020R
+	elif s.id == "door":
 		game.soundscape.play_door(s.plan)
 		game.interiors.step_through(walker, s)
 	elif s.id == "bird":

@@ -63,6 +63,8 @@ func collect() -> Dictionary:
 		var player := g.player
 		var at: Vector2 = walker.global_position if player == null or player.on_foot() else player.body().global_position
 		data["place"] = {"night": g.rackets.night, "minute": g.clock.minute, "x": at.x, "y": at.y, "facing": walker.model.facing}
+		if g.interiors != null and g.interiors.floor_level != 0 and (player == null or player.on_foot()):
+			data["place"]["floor"] = g.interiors.floor_level  # M020R: upstairs at the Bohemia
 		if absf(g.clock.awake - (g.clock.minute - g.clock.rules.start_minute)) > 0.5:
 			data["place"]["awake"] = g.clock.awake  # M018: how long he has been up (only when not since dusk, as an older save means)
 	if g.incidents != null:

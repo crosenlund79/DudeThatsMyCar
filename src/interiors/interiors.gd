@@ -36,6 +36,10 @@ var _rooms := {}
 var _resolver: AssetResolver
 ## M012: furniture boxes by "plan id/kind" (to take one away).
 var _shapes := {}
+## M020R: the storey Danny is on in a building of several (0: the ground, as everywhere else),
+## and the walls of each storey of such a building: [{body, level, view}].
+var floor_level := 0
+var _storeys: Array = []
 
 
 func build(p_layout: DistrictLayout, city: City, resolver: AssetResolver) -> void:
@@ -83,6 +87,14 @@ func add_district(l: DistrictLayout, city: City, parent: Node) -> Array:
 ## doors and the doorways drawn on its facade (M016: an ordinary building's
 ## door is drawn with its district, so its room does not draw it again).
 func _make_room(p: InteriorPlan, city: City, walls: StaticBody2D, holder: Node2D, door_marks: bool) -> InteriorView:
+	var storey: StaticBody2D = null
+	if p.stacked:  # M020R: each storey's walls on their own, solid only while Danny is on it
+		storey = StaticBody2D.new()
+		storey.name = "Walls_" + p.id
+		storey.collision_layer = Layers.WORLD if p.level == floor_level else 0
+		storey.collision_mask = 0
+		holder.add_child(storey)
+		walls = storey
 	for box in p.solid_boxes():
 		_box(walls, box.get_center(), box.size, 0.0)
 	for f in p.furniture:
@@ -117,7 +129,21 @@ func _make_room(p: InteriorPlan, city: City, walls: StaticBody2D, holder: Node2D
 	var view := InteriorView.new()
 	holder.add_child(view)
 	view.setup(p, host, _resolver)
+	if storey != null:
+		_storeys.append({"body": storey, "level": p.level, "view": view})
+		view.set_off_floor(p.level != floor_level)
 	return view
+
+
+## M020R: Danny goes up or down a storey (the Bohemia's stairs): only that
+## storey's walls stand and only its rooms and people are drawn.
+func set_floor(level: int) -> void:
+	floor_level = level
+	_storeys = _storeys.filter(func(e: Dictionary) -> bool: return is_instance_valid(e.body) and is_instance_valid(e.view))
+	for e in _storeys:
+		var on: bool = int(e.level) == level
+		(e.body as StaticBody2D).collision_layer = Layers.WORLD if on else 0
+		(e.view as InteriorView).set_off_floor(not on)
 
 
 ## M016: one ordinary building's room, made when Danny comes near its door
@@ -237,6 +263,8 @@ func set_furniture_present(plan_id: String, kind: String, on: bool) -> void:
 ## The room at p (doorways count as inside, so the roof opens as you step in).
 func plan_at(p: Vector2) -> InteriorPlan:
 	for ip in plans:
+		if ip.level != floor_level:
+			continue  # M020R: another storey
 		if ip.contains(p):
 			return ip
 		for i in ip.doors.size():
@@ -249,6 +277,8 @@ func plan_at(p: Vector2) -> InteriorPlan:
 ## street), prompt}, or {} when none. Inside, only the doors of your room.
 func door_at(p: Vector2, reach: float = 24.0) -> Dictionary:
 	for ip in plans:
+		if ip.level != floor_level:
+			continue  # M020R: another storey
 		for i in ip.doors.size():
 			var inner: bool = ip.doors[i].get("inner", false)
 			if p.distance_to(ip.outside_door(i, 10.0)) <= reach and not ip.contains(p):

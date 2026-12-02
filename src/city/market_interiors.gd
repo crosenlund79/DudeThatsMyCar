@@ -10,6 +10,7 @@ static func add_to(d: DistrictLayout) -> void:
 	d.interiors.append(golden_lantern(d))
 	d.interiors.append(pawnshop(d))
 	d.interiors.append(bohemia(d))  # M019: Madame Lavigne's house
+	d.interiors.append(bohemia_upstairs(d))  # M020R: and its upper floor
 
 
 ## The Canal Market Hall under its glass roof: two rows of stalls either side
@@ -153,8 +154,27 @@ static func pawnshop(d: DistrictLayout) -> InteriorPlan:
 ## Voss's book in the corner, Sergeant Malloy after ten), and the madam's
 ## office at the back. Upstairs - the rooms - is behind the stairs and closed
 ## doors: heard, not entered. The rest of the building stays as it was.
+## M020R: the Bohemia's stairs, how far in from the street wall (px).
+const STAIRS_Y := 108.0
+## The rooms upstairs: across the corridor, the three street rooms (the house's
+## trade: taken now and then, always locked), and at the back room 4 (vacant,
+## open), the linen room (open) and Madame's own rooms (private).
+const UP_CORRIDOR := [70.0, 102.0]
+const UP_LANDING := 64.0
+const UP_ROOM_W := 92.0
+const UP_ROOMS := [
+	{"n": 1, "row": "front", "k": 0, "door": 62.0, "access": "trade", "name": "Room 1"},
+	{"n": 2, "row": "front", "k": 1, "door": 62.0, "access": "trade", "name": "Room 2"},
+	{"n": 3, "row": "front", "k": 2, "door": 62.0, "access": "trade", "name": "Room 3"},
+	{"n": 4, "row": "back", "k": 0, "door": 30.0, "access": "open", "name": "Room 4"},
+	{"n": 5, "row": "back", "k": 1, "door": 30.0, "access": "open", "name": "The linen room"},
+	{"n": 6, "row": "back", "k": 2, "door": 30.0, "access": "private", "name": "Madame's rooms"},
+]
+
+
 static func bohemia(d: DistrictLayout) -> InteriorPlan:
 	var p := InteriorPlan.new("bohemia", CanalMarket.BOHEMIA)
+	p.stacked = true  # M020R: with an upper floor (bohemia_upstairs)
 	p.building = d.building_named(CanalMarket.BOHEMIA)
 	var r: Rect2 = d.buildings[p.building].rect
 	p.building_rect = r
@@ -178,11 +198,12 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 		{"a": Vector2(office, y0 + deep * 0.45), "b": Vector2(x0 + w, y0 + deep * 0.45)},  # (no door: the key is the doorway)
 	]
 	p.furniture = [
-		# the front desk
-		{"kind": "interiors/clerk_counter", "pos": Vector2(x0 + 70.0, by - dir * 46.0), "box": Vector2(90, 16)},
-		{"kind": "interiors/staircase", "pos": Vector2(x0 + 26.0, by - dir * 30.0), "box": Vector2(30, 56)},
+		# the front desk (M020R: the stairs open off the lobby by the west wall, the desk across from
+		# them on the far side, Gus behind it - nobody squeezes past him to go up)
+		{"kind": "interiors/staircase", "pos": Vector2(x0 + 20.0, y0 + STAIRS_Y), "box": Vector2(30, 56)},
+		{"kind": "interiors/clerk_counter", "pos": Vector2(x0 + 100.0, by - dir * 34.0), "box": Vector2(80, 16)},
 		{"kind": "interiors/palm", "pos": Vector2(x0 + 128.0, ty + dir * 18.0), "radius": 8.0},
-		{"kind": "interiors/bench", "pos": Vector2(x0 + 112.0, by - dir * 10.0), "box": Vector2(50, 12)},  # M020: back to the wall (the way to the stairs)
+		{"kind": "interiors/bench", "pos": Vector2(x0 + 108.0, ty + dir * 6.0), "rot": PI, "box": Vector2(30, 10)},
 		{"kind": "interiors/coat_rack", "pos": Vector2(x0 + 18.0, ty + dir * 18.0), "radius": 6.0},
 		# the lounge
 		{"kind": "interiors/rug", "pos": Vector2(split + 70.0, y0 + deep * 0.5)},
@@ -208,7 +229,7 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 		{"pos": Vector2(office + 50.0, by - dir * 30.0), "color": Color(1.0, 0.85, 0.6), "energy": 0.7, "radius": 80.0},
 	]
 	p.people = [
-		{"id": "gus", "name": "Gus", "look": "characters/bartender", "pos": Vector2(x0 + 70.0, by - dir * 30.0), "facing": -dir * PI / 2},
+		{"id": "gus", "name": "Gus", "look": "characters/bartender", "pos": Vector2(x0 + 100.0, by - dir * 12.0), "facing": -dir * PI / 2},
 		{"id": "odette", "name": "Madame Lavigne", "look": "characters/lady", "pos": Vector2(office + 50.0, by - dir * 6.0 + dir * -4.0), "facing": -dir * PI / 2},
 		{"id": "lottie", "name": "Lottie Sayers", "look": "characters/patron_woman", "pos": Vector2(split + 40.0, ty + dir * 40.0), "facing": dir * PI / 2},
 		{"id": "mae", "name": "Mae", "look": "characters/singer", "pos": Vector2(split + 110.0, ty + dir * 44.0), "facing": PI},
@@ -216,8 +237,8 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 		{"id": "malloy", "name": "Sgt. Malloy", "look": "characters/patron_man", "pos": Vector2(split + 62.0, by - dir * 34.0), "facing": PI},
 	]
 	p.spots = [
-		{"id": "gus", "pos": Vector2(x0 + 70.0, by - dir * 64.0), "radius": 20.0, "prompt": "Talk to the doorman"},
-		{"id": "bohemia_stairs", "pos": Vector2(x0 + 50.0, by - dir * 30.0), "radius": 16.0, "prompt": "Look up the stairs"},
+		{"id": "gus", "pos": Vector2(x0 + 100.0, by - dir * 60.0), "radius": 18.0, "prompt": "Talk to the doorman"},
+		{"id": "bohemia_up", "pos": Vector2(x0 + 50.0, y0 + STAIRS_Y), "radius": 18.0, "prompt": "Go upstairs"},
 		{"id": "odette", "pos": Vector2(office + 50.0, by - dir * 44.0), "radius": 18.0, "prompt": "Talk to Madame Lavigne"},
 		{"id": "lottie", "pos": Vector2(split + 40.0, ty + dir * 58.0), "radius": 16.0, "prompt": "Talk to the redhead on the couch"},
 		{"id": "mae", "pos": Vector2(split + 110.0, ty + dir * 62.0), "radius": 16.0, "prompt": "Talk to the woman by the piano"},
@@ -225,3 +246,106 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 		{"id": "malloy", "pos": Vector2(split + 62.0, by - dir * 58.0), "radius": 16.0, "prompt": "Talk to the man drinking alone"},
 	]
 	return p
+
+
+## M020R: the Bohemia's upper floor, over the same footprint (written for a
+## street door on the north wall, as the house has): the stairhead at the
+## west end above the stairs, a corridor down the middle, three rooms on the
+## street side and three at the back. Reached only by the stairs (E).
+static func bohemia_upstairs(d: DistrictLayout) -> InteriorPlan:
+	var p := InteriorPlan.new("bohemia_upstairs", CanalMarket.BOHEMIA + " - upstairs")
+	p.level = 1
+	p.stacked = true
+	p.building = d.building_named(CanalMarket.BOHEMIA)
+	var r: Rect2 = d.buildings[p.building].rect
+	p.building_rect = r
+	var x0 := r.position.x
+	var y0 := r.position.y
+	var w := r.size.x
+	var deep := minf(170.0, r.size.y - 40.0)
+	p.room = Rect2(x0, y0, w, deep)
+	p.floor = "interiors/floor_boards"
+	var xs := x0 + UP_LANDING
+	var c0 := y0 + float(UP_CORRIDOR[0])
+	var c1 := y0 + float(UP_CORRIDOR[1])
+	p.partitions = []
+	for k in 3:
+		var x := xs + UP_ROOM_W * k
+		p.partitions.append({"a": Vector2(x, y0), "b": Vector2(x, c0)})  # between the street rooms
+		p.partitions.append({"a": Vector2(x, c1), "b": Vector2(x, y0 + deep)})  # between the back rooms
+	for room in UP_ROOMS:
+		var x := xs + UP_ROOM_W * int(room.k)
+		var y := c0 if room.row == "front" else c1
+		var seg := {"a": Vector2(x, y), "b": Vector2(x + UP_ROOM_W, y)}
+		var at := x + float(room.door)
+		if room.access == "open":
+			seg["door_at"] = at
+			seg["door_width"] = 26.0
+		else:
+			seg["shut_at"] = at
+		p.partitions.append(seg)
+		var spot_y := c0 + 15.0 if room.row == "front" else c1 - 15.0
+		p.spots.append({"id": "bohemia_room_%d" % room.n, "pos": Vector2(at, spot_y), "radius": 14.0,
+			"prompt": "Try the door - %s" % room.name if room.access != "open" else ""})
+	p.spots = p.spots.filter(func(s: Dictionary) -> bool: return String(s.prompt) != "")
+	p.spots.append({"id": "bohemia_down", "pos": Vector2(x0 + 50.0, y0 + STAIRS_Y), "radius": 18.0, "prompt": "Go downstairs"})
+	var fr := func(k: int, dx: float, dy: float) -> Vector2: return Vector2(xs + UP_ROOM_W * k + dx, y0 + dy)
+	var bk := func(k: int, dx: float, dy: float) -> Vector2: return Vector2(xs + UP_ROOM_W * k + dx, c1 + dy)
+	p.furniture = [
+		# the stairhead and the landing
+		{"kind": "interiors/staircase", "pos": Vector2(x0 + 20.0, y0 + STAIRS_Y), "rot": PI, "box": Vector2(30, 56)},
+		{"kind": "interiors/palm", "pos": Vector2(x0 + 16.0, y0 + 22.0), "radius": 7.0},
+		{"kind": "interiors/side_table", "pos": Vector2(x0 + 46.0, y0 + 14.0), "radius": 6.0},
+		{"kind": "interiors/radiator", "pos": Vector2(xs + 150.0, c0 + 4.0), "box": Vector2(24, 6)},
+		{"kind": "interiors/wall_prints", "pos": Vector2(xs + 230.0, c1 - 3.0)},
+		# the street rooms (seen from above: somebody's hat on a chair, a bed turned down)
+		{"kind": "interiors/bed", "pos": fr.call(0, 24.0, 38.0), "box": Vector2(32, 56)},
+		{"kind": "interiors/armchair", "pos": fr.call(0, 70.0, 20.0)},
+		{"kind": "interiors/bed", "pos": fr.call(1, 24.0, 38.0), "box": Vector2(32, 56)},
+		{"kind": "interiors/rug", "pos": fr.call(1, 62.0, 34.0)},
+		{"kind": "interiors/bed", "pos": fr.call(2, 24.0, 38.0), "box": Vector2(32, 56)},
+		{"kind": "interiors/wardrobe", "pos": fr.call(2, 72.0, 14.0)},
+		# room 4, vacant: a bed, a wardrobe, a chair by the window
+		{"kind": "interiors/rug", "pos": bk.call(0, 46.0, 34.0)},
+		{"kind": "interiors/bed", "pos": bk.call(0, 66.0, 38.0), "box": Vector2(32, 56)},
+		{"kind": "interiors/wardrobe", "pos": bk.call(0, 18.0, 54.0), "rot": PI / 2, "box": Vector2(24, 40)},
+		{"kind": "interiors/chair", "pos": bk.call(0, 14.0, 22.0), "rot": PI / 2},
+		# the linen room: sheets on the shelves, laundry in sacks
+		{"kind": "interiors/cabinet", "pos": bk.call(1, 70.0, 52.0), "box": Vector2(30, 24)},
+		{"kind": "interiors/sacks", "pos": bk.call(1, 18.0, 50.0), "radius": 11.0},
+		{"kind": "interiors/stool", "pos": bk.call(1, 44.0, 52.0)},
+		# Madame's own rooms
+		{"kind": "interiors/bed", "pos": bk.call(2, 66.0, 38.0), "box": Vector2(32, 56)},
+		{"kind": "interiors/couch", "pos": bk.call(2, 26.0, 52.0)},
+		{"kind": "interiors/portrait", "pos": bk.call(2, 46.0, 64.0)},
+	]
+	var dim := Color(1.0, 0.62, 0.42)
+	p.lamps = [
+		{"pos": Vector2(x0 + 36.0, y0 + 60.0), "color": dim, "energy": 0.5, "radius": 80.0},
+		{"pos": Vector2(xs + 70.0, (c0 + c1) * 0.5), "color": dim, "energy": 0.45, "radius": 75.0},
+		{"pos": Vector2(xs + 200.0, (c0 + c1) * 0.5), "color": dim, "energy": 0.45, "radius": 75.0},
+		{"pos": bk.call(0, 46.0, 34.0), "color": Color(1.0, 0.8, 0.6), "energy": 0.35, "radius": 60.0},
+		{"pos": bk.call(1, 46.0, 34.0), "color": Color(1.0, 0.8, 0.6), "energy": 0.3, "radius": 55.0},
+	]
+	return p
+
+
+## M020R: the middle of room `n` upstairs (1-6), in the plan's coordinates.
+static func bohemia_room_centre(up: InteriorPlan, n: int) -> Vector2:
+	for room in UP_ROOMS:
+		if int(room.n) == n:
+			var x := up.room.position.x + UP_LANDING + UP_ROOM_W * (int(room.k) + 0.5)
+			var y := up.room.position.y + (float(UP_CORRIDOR[0]) * 0.5 if room.row == "front"
+				else (float(UP_CORRIDOR[1]) + up.room.size.y) * 0.5)
+			return Vector2(x, y)
+	return up.room.get_center()
+
+
+## M020R: where room `n`'s door is (the corridor side), in the plan's coordinates.
+static func bohemia_room_door(up: InteriorPlan, n: int) -> Vector2:
+	for room in UP_ROOMS:
+		if int(room.n) == n:
+			var x := up.room.position.x + UP_LANDING + UP_ROOM_W * int(room.k) + float(room.door)
+			var y := up.room.position.y + float(UP_CORRIDOR[0] if room.row == "front" else UP_CORRIDOR[1])
+			return Vector2(x, y)
+	return up.room.get_center()

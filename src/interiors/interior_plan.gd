@@ -41,6 +41,11 @@ var lamps: Array = []
 var people: Array = []
 ## Places where E does something: {id, pos, radius, prompt}.
 var spots: Array = []
+## M020R: a building with more than one storey (the Hotel Bohemia): each
+## storey is its own plan over the same footprint, `level` 0 the ground
+## floor. Only the storey Danny is on is solid and drawn (Interiors.set_floor).
+var level := 0
+var stacked := false
 
 
 func _init(p_id: String = "", p_name: String = "") -> void:

@@ -21,6 +21,9 @@ const ROOM_HZ := 1300.0
 ## Through an open doorway (one of them standing in it or just outside it).
 const DOOR_DB := -3.0
 const DOOR_HZ := 3200.0
+## M020R: a floor between them (the Bohemia's rooms heard from downstairs).
+const FLOOR_DB := -14.0
+const FLOOR_HZ := 500.0
 ## Inside a car, a voice outside.
 const CAR_DB := -5.0
 const CAR_HZ := 1600.0
@@ -44,10 +47,13 @@ static func distance_db(d: float) -> float:
 
 ## What lies between them: {db, hz}. `speaker_room` / `listener_room`: the rooms' ids ("" outdoors);
 ## `doorway`: one of them in or at the doorway between the two.
-static func muffle(speaker_room: String, listener_room: String, in_car: bool, doorway := false) -> Dictionary:
+static func muffle(speaker_room: String, listener_room: String, in_car: bool, doorway := false, floors := 0) -> Dictionary:
 	var db := 0.0
 	var hz := OPEN_HZ
-	if speaker_room != listener_room:
+	if floors != 0:  # M020R: a storey between them: through the floor, whatever else
+		db += FLOOR_DB * absi(floors)
+		hz = FLOOR_HZ
+	elif speaker_room != listener_room:
 		if doorway:
 			db += DOOR_DB
 			hz = DOOR_HZ

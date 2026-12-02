@@ -12,7 +12,7 @@ extends RefCounted
 const NAMES := {"odette": "Madame Lavigne", "lottie": "Lottie Sayers", "mae": "Mae", "gus": "Gus", "clara": "Clara Voss",
 	"malloy": "Sgt. Malloy", "nell": "Nell Brannigan"}
 const PEOPLE := ["odette", "lottie", "mae", "gus", "clara", "malloy", "nell"]
-const READS := {"bohemia_stairs": "The stairs go up into lamplight and closed doors. Gus watches you look at them."}
+const READS := {}  # (M020R: the stairs are climbed now - UnderworldLife.stairs)
 
 ## Provisional casting (for the user's review; existing voices of the account,
 ## none created): who -> [voice id, voice name]. Madame Lavigne speaks with the
