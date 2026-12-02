@@ -121,8 +121,8 @@ const TRIM_DB := {
 	"cues/light_switch": -4.0,
 }
 ## The day: full from DAY_FROM to DAY_TO (minutes after midnight), rising and
-## falling over DAWN_FADE before and after. The game's nights (19:30 - 05:30)
-## lie wholly in the dark: the day's beds are ready for daylight play to come.
+## falling over DAWN_FADE before and after. M018: the game's clock runs the
+## whole day now; NightClock.daylight (and so the light) uses this same curve.
 const DAY_FROM := 6 * 60 + 30
 const DAY_TO := 18 * 60 + 30
 const DAWN_FADE := 60.0

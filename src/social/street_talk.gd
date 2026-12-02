@@ -76,7 +76,7 @@ func clock(minute: float, delta: float) -> void:
 	_left -= delta
 	if _left > 0.0:
 		return
-	_left = _rng.randf_range(GAP.x, GAP.y)
+	_left = _rng.randf_range(GAP.x, GAP.y) / _busy()  # M018: talk comes oftener in the busy hours, seldom in the small ones
 	if enabled and _can_listen() and (game.town_voices == null or game.town_voices.talk_allowed()):
 		try_exchange(minute)
 
@@ -294,3 +294,10 @@ func layer_players() -> Array:
 
 func release() -> void:
 	queue.clear()
+
+
+## M018: how busy the hour is for talk (0.5 in the small hours .. 1.25 at the rush).
+func _busy() -> float:
+	if game == null or game.clock == null:
+		return 1.0
+	return clampf(0.25 + game.clock.activity(), 0.5, 1.25)

@@ -99,6 +99,11 @@ const NEAR_MISS := {
 	"m": [["Hey! Watch where you're going!", "man"], ["You crazy? Slow down!", "worker"]],
 	"f": [["Watch it, mister!", "woman"], ["You'll kill somebody!", "older_woman"]],
 }
+## M018: a car stolen in daylight, in front of somebody.
+const THEFT := {
+	"m": [["Hey! That's not your car!", "man"], ["Stop him! He's stealing that car!", "worker"]],
+	"f": [["Thief! Somebody get a cop!", "woman"], ["Help! He's taking that car!", "older_woman"]],
+}
 
 ## Augie's hellos at the bar (Conversations' "augie" hello page, word for word), in his own voice.
 const AUGIE_HELLOS := [
@@ -206,7 +211,7 @@ static func exchange_fit(e: Dictionary, ga: String, gb: String) -> int:
 
 ## A reaction line for a speaker of sex `g`: [text, role] (picked by `roll` 0..1).
 static func reaction(kind: String, g: String, roll: float) -> Array:
-	var lists: Dictionary = GUNFIRE if kind == "gunfire" else NEAR_MISS
+	var lists: Dictionary = GUNFIRE if kind == "gunfire" else (THEFT if kind == "theft" else NEAR_MISS)
 	var l: Array = lists.get(g, lists.m)
 	return l[mini(int(roll * l.size()), l.size() - 1)]
 
@@ -233,6 +238,15 @@ static func script(layouts: Array) -> Array:
 		for pp in dl.police_posts:
 			if String(pp.get("line", "")) != "":
 				add.call(town_name(pp.line), pp.line, "cop", "%s police post" % dl.id)
+		# M018: the street by day
+		for spec in DayStreet.locals(dl):
+			for t in spec.get("lines", []):
+				add.call(town_name(t), t, role_of_local(spec), "%s regular by day" % dl.id)
+		for dv in DayStreet.deliveries(dl):
+			for t in dv.get("lines", []):
+				add.call(town_name(t), t, "worker", "%s morning delivery" % dl.id)
+		for pp in DayStreet.police_posts(dl):
+			add.call(town_name(pp.line), pp.line, "cop", "%s point duty" % dl.id)
 	for e in ExchangeBook.EXCHANGES:
 		for i in (e.lines as Array).size():
 			var role := exchange_role(e, i)
@@ -243,8 +257,8 @@ static func script(layouts: Array) -> Array:
 			add.call(town_name(t), t, "cop", "beat cop (%s)" % mood)
 	for t in GunWatch.COP_LINES:
 		add.call(town_name(t), t, "cop", "beat cop, a gun seen")
-	for kind in ["gunfire", "near_miss"]:
-		var lists: Dictionary = GUNFIRE if kind == "gunfire" else NEAR_MISS
+	for kind in ["gunfire", "near_miss", "theft"]:
+		var lists: Dictionary = GUNFIRE if kind == "gunfire" else (THEFT if kind == "theft" else NEAR_MISS)
 		for g in lists:
 			for r in lists[g]:
 				add.call(town_name(r[0]), r[0], r[1], "reaction (%s)" % kind)

@@ -137,7 +137,7 @@ func chatter(body: Node2D, text: String) -> void:
 		return
 	if speak(body, VoiceCast.town_name(text), CHATTER) > 0.0:
 		_chatter_at = _clock
-		_chatter_wait = _rng.randf_range(CHATTER_EVERY.x, CHATTER_EVERY.y)
+		_chatter_wait = _rng.randf_range(CHATTER_EVERY.x, CHATTER_EVERY.y) / clampf(0.25 + game.clock.activity(), 0.5, 1.25)  # M018: by the hour
 
 
 ## A shot at `at` (Danny's, a copper's, Lefty's): near Danny, the talk stops,

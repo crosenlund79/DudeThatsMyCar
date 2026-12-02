@@ -234,8 +234,11 @@ func _citizens_saw(c: Car) -> bool:
 			break
 	if who == null:
 		return false
+	var r := VoiceCast.reaction("theft", VoiceCast.gender_of_look(who.look), randf())
 	if game.street_lines != null:
-		game.street_lines.say(who.body, ["Hey! That's not your car!", "Thief! Somebody get a cop!", "Stop him! He's stealing that car!"][randi() % 3])
+		game.street_lines.say(who.body, String(r[0]))
+	if game.town_voices != null:
+		game.town_voices.speak(who.body, VoiceCast.town_name(r[0]), TownVoices.URGENT)
 	for o in game.police.officers():
 		if not o.is_down() and o.body.global_position.distance_to(at) < SHOUT_HEARD:
 			o.brain.witness_theft(at)

@@ -18,10 +18,12 @@ const COMMUTE := ["Late again. The foreman'll have my hide.", "Mornin'.", "Anoth
 const SHOPPERS := ["They've put the price of bread up again.", "Two pounds of potatoes, and he wants change!",
 	"Have you seen the hats at Field's?", "I'll be late for the matinee."]
 const LUNCH := ["Coffee and a sinker, that's lunch.", "Hot one today.", "The Cubs'll take it this year, you'll see."]
-const NEWSBOY := ["Morning edition! Read all about it!", "Paper, mister? Two cents!", "Afternoon edition! Trouble at City Hall!"]
+const NEWSBOY := ["Extra! Morning edition! Read all about it!", "Paper, mister? Two cents!", "Afternoon edition! Trouble at City Hall!"]
 const SWEEPER := ["Mind your feet, mister.", "Look at this mess. Every night the same."]
 const LOAFERS := ["Seen any work going?", "Nice day for it.", "Brother, can you spare a dime?"]
 const SHIFT := ["Six o'clock whistle. Here we go.", "Another day on the line."]
+## (a woman's own: a recorded line is only ever said by a speaker of the same sex)
+const HOMEWARD := ["Home at last, and the stew not on.", "My feet! Eight hours behind the counter."]
 const DELIVERY := ["Morning delivery!", "Sign here, pal."]
 const POINT_DUTY := "Keep it moving. Keep it moving."
 
@@ -41,7 +43,8 @@ static func locals(l: DistrictLayout) -> Array:
 			out.append({"look": ["characters/worker", "characters/clerk", "characters/worker"][k], "kind": "brisk",
 				"route": r.call(k), "at": 0.2 + 0.3 * k, "hours": [1830.0 + k * 10.0, 1950.0 + k * 10.0], "lines": COMMUTE})
 			out.append({"look": ["characters/clerk", "characters/worker", "characters/lady"][k], "kind": "brisk",
-				"route": r.call(k + 1), "at": 0.7 - 0.2 * k, "hours": [2460.0 + k * 10.0, 2560.0 + k * 10.0], "lines": COMMUTE})
+				"route": r.call(k + 1), "at": 0.7 - 0.2 * k, "hours": [2460.0 + k * 10.0, 2560.0 + k * 10.0],
+				"lines": HOMEWARD if k == 2 else COMMUTE})
 		for k in 2:  # shoppers through the working day
 			out.append({"look": ["characters/lady", "characters/patron_woman"][k], "kind": "stroll", "route": r.call(k + 2),
 				"at": 0.3 + 0.4 * k, "hours": [1980.0 + k * 45.0, 2400.0 + k * 30.0], "lines": SHOPPERS})
