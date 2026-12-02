@@ -180,6 +180,34 @@ kept a freed scene's game alive (`test_scene_cleanup`). `QuarterLife` is a `JobD
 and the Paradise's band and dancers, made in `district_ready` and dropped in `district_unloading`.
 The case sheets for the leads are three more functions in `Casebook`; the work marks follow.
 
+**M016: doors, the Journal, guidance, travel, standing, sound by place.** New modules, each a
+pure model with a thin director or view beside it:
+- `src/buildings/` - `BuildingCatalog` (pure: every ordinary building's record - id, address,
+  kind, template, access and hours, door, occupants - from its district's layout), `InteriorTemplates`
+  (pure: the twelve room layouts with variation, as `InteriorPlan`s), `RoomPaths` (pure checks),
+  `BuildingStates` (pure: per-building state), `BuildingDirectory` (the records of every district
+  and their states), `BuildingTalk` (the rooms' words), `Buildings` (a `JobDirector`: the doors and
+  plates as a district is built, rooms made near their doors through `Interiors.add_room` and let
+  go through `remove_room`, the cache, the "buildings" save section).
+- `src/jobs/casebook.gd` gained the Journal's sections; `Casework` the followed job, marks by kind
+  merged per door, and the "journal" save section. `src/navigation/` - `RoutePlan` (pure) and
+  `RouteGuide` (a director: routes on the districts' `CityNavigator`s, a car grid made on a worker
+  thread), drawn by `src/presentation/route_dots.gd`.
+- `src/travel/` - `TravelNetwork` (pure: methods, stops, destinations, fares, safe arrival) and
+  `Travel` (a `JobDirector`: the stands as street spots, discovery, the ride through
+  `NightCycle.pass_minutes` and `DistrictStreamer.load_now`, the "travel" save section); the city
+  map's "where to?" mode.
+- `src/social/` - `Standing` (pure: how a district sees Danny from what it could know),
+  `ExchangeBook` (pure: the street's lines) and `StreetTalk` (a `JobDirector`: speakers, pacing,
+  cooldowns, voice hooks); `BuildingTalk` reads `Standing` for its keepers.
+- `src/audio/audio_zones.gd` (pure) and `src/presentation/zone_audio.gd` (plays only supplied
+  files); `AssetResolver.find_audio` is the quiet lookup for optional sounds.
+- `DistrictLayout` gained `bays` and `taxi_stands`; `DistrictBuilder._taxi_stand`.
+Dependencies keep to the M014 rules: the pure models know no scene; main makes the directors through
+`game.make` and calls `route_guide.update` after `casework.update` and `_zone_listen` after the
+soundscape's listener in the frame; `Interactions` asks `Travel` for a stand's spot after an
+incident and before a door.
+
 ## 8. The save
 
 - One JSON file (`user://chicago1932_save.json`); written after deals, hands, films, on sleeping and
@@ -193,7 +221,8 @@ The case sheets for the leads are three more functions in `Casebook`; the work m
   A file that cannot be read at all is kept beside it (`<name>.unreadable.json`).
 - **Sections and owners:** `rackets` (Rackets), `voices` (VoiceLines), `poker` and `slots`
   (BackRooms), `danny` (his BodyCondition), `ward` (Casualties and Rival), `gun` (Armoury),
-  `districts` (Districts), `cars` (Fleet), `place` (main), `incidents` (StreetIncidents).
+  `districts` (Districts), `cars` (Fleet), `place` (main), `incidents` (StreetIncidents); M016:
+  `buildings` (Buildings), `journal` (Casework), `travel` (Travel).
 - **Adding state to the save:** add it to its owner's `to_dict`/`from_dict` (or a new section in
   `SaveSchema.SECTIONS` and `Saves.collect`), give old saves a default in `from_dict` or a
   migration step (raise `VERSION`), and add a case to `test_save_schema`; never rename a key

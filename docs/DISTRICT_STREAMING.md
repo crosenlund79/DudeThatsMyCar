@@ -424,3 +424,31 @@ line with the street life M015 added (about 1.5 fps where it is busiest). The ex
 new districts' data made at start-up (layouts, map images, grime, ground shadows, fog cover) and M015's
 scripts. Three districts built cost about 22 MB more than one. A real GPU has still not been measured;
 the street fog is still the costliest effect.
+
+## Milestone 016: rooms behind the doors, routes, cabs
+
+`tests/support/m016_probe.gd` (software OpenGL, llvmpipe, the same container as before; nothing else
+running):
+
+| What | Measured |
+| --- | --- |
+| Street doors (ward / yards / square / market / terrace) | 70 / 24 / 26 / 21 / 16 = 157: 72 open, 30 staff only, 55 shut |
+| Walking Marlowe Avenue east to west (4600 px, as the game streams them) | 15 rooms made, 7 let go, 6 rooms' graphics fetched ahead on worker threads; a room 0.9 ms on average, worst 1.4 ms; frames in which a room was made 67.5 ms mean against 66.3 ms for every frame (no visible cost) |
+| Every room that opens at 9 pm, made and let go (ward / yards / square / market / terrace) | 49 / 14 / 16 / 12 / 9 rooms; mean 0.42 / 0.61 / 0.60 / 0.58 / 0.69 ms, worst 1.37 / 1.06 / 0.97 / 0.84 / 1.15 ms |
+| The cache full (8 rooms) against none | +0.5 MB static, +192 nodes |
+| Routes on foot from Marlowe Avenue to each cab stand | 0.07 ms (721 px), 2.4 ms (the yards, 3217 px), 1.8 ms (the terrace, 4021 px), 11.4 ms (City Hall, 5550 px), 14.4 ms (the Market Hall, 7836 px, three districts); worked out again only on a change, off the line or every 30 s |
+| The ward's car grid | built on a worker thread in 137 ms wall time while frames kept running; a route at the wheel then 0.08 ms |
+| A cab from Marlowe & Wharf to the Market Hall, the market not built | 31.5 ms for the whole ride, the district built at once under the black card; 35 game minutes |
+| Standing for a district with 200 rumours | 0.22 ms |
+| Marlowe Avenue by the Copper Owl (three districts built after the ride): no route or talk / the route's dots / dots and the street's exchanges | 10.0 / 10.3 / 10.3 fps (no measurable cost) |
+
+`tests/support/m015_probe.gd` on the M016 code, against M015 (same machine, same renderer): the ward
+at home 18.8 fps (M015 16.8), Lincoln Boulevard with and without its street life 18.0 / 19.6 (14.8 /
+16.4), the Paradise 21.2 (17.2), the Canal Market Hall 22.8 (14.8), Market Street under the El 16.8 /
+17.6 (14.0 / 15.6), in fog / rain 10.4 / 14.0 (9.2 / 12.0); builds of the terrace 25.1 ms of work (26.4),
+the market 21.6 (26.0), the yards 22.1 (25.3). Memory with one / two / three districts built 121.4 /
+134.0 / 144.1 MB static (117.4 / 129.7 / 139.4): about 4 MB more, the buildings' records (made at
+start-up with the districts' data) and M016's scripts. The frame rates are at least as good as M015's
+(the differences are within this machine's run-to-run spread or better); a real GPU has still not been
+measured. A district now also gets its ordinary doors and plates when it is built (part of the same
+budgeted build; no new step showed as the slowest).
