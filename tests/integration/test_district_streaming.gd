@@ -95,6 +95,7 @@ func test_turning_back_abandons_a_half_built_district() -> void:
 
 
 func test_an_adopted_district_is_pinned() -> void:
+	streamer.max_loaded = 3  # (M020: five by default; letting go to make room, at three)
 	var city := City.new()
 	add_child_autofree(city)
 	city.build(streamer.layouts.a, streamer.resolver)

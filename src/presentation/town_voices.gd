@@ -15,6 +15,12 @@ extends Node
 ## then talk comes back by degrees over RESUME seconds. Augie greets Danny as
 ## he comes into the Copper Owl (his hello, in his own voice) once he knows
 ## him, at most every AUGIE_AGAIN seconds. Presentation only; paused with the game.
+##
+## M020: heard from where Danny stands (VoiceSpace): the level falls with his
+## distance from the speaker, a wall between them or his car's shell makes it
+## quieter and duller (the voice's own bus, VoiceWorld, carries the low-pass),
+## all glided as the speaker walks; while Danny talks to someone the street's
+## voices step back to about a fifth - but never a cry or a warning.
 
 const CHATTER := 0
 const TALK := 1
@@ -38,6 +44,12 @@ const SHOUT_NEAR := 230.0
 const SHOUT_SPEED := 90.0
 ## Augie's greeting at most this often (s).
 const AUGIE_AGAIN := 600.0
+## M020: the street voice's own bus (a low-pass for walls and the car), into Voice.
+const BUS := "VoiceWorld"
+## How fast the level and the dullness follow (s).
+const GLIDE := 0.12
+## Standing this near a door (px) is standing in the doorway.
+const DOORWAY_REACH := 34.0
 
 var game: Game
 var player: AudioStreamPlayer2D
@@ -55,6 +67,11 @@ var _shout_at := -1000.0
 var _augie_at := -1000.0
 var _room := ""
 var _rng := RandomNumberGenerator.new()
+## M020: where the voice stands now - its level (dB) from distance and walls, its brightness (Hz) - and the
+## target it glides to (tests read these).
+var space_db := 0.0
+var space_hz := VoiceSpace.OPEN_HZ
+var target := {"db": 0.0, "hz": VoiceSpace.OPEN_HZ}
 
 
 func _init(p_game: Game) -> void:
@@ -64,10 +81,25 @@ func _init(p_game: Game) -> void:
 	_rng.seed = 1932017
 	player = AudioStreamPlayer2D.new()
 	player.name = "StreetVoice"
-	player.bus = "Voice"
-	player.max_distance = REACH
-	player.attenuation = 1.2
+	_ensure_bus()
+	player.bus = BUS
+	# M020: the level is worked out from Danny (VoiceSpace); the 2D player only pans it
+	player.max_distance = 100000.0
+	player.attenuation = 1.0
 	add_child(player)
+
+
+static func _ensure_bus() -> void:
+	if AudioServer.get_bus_index(BUS) != -1:
+		return
+	AudioServer.add_bus()
+	var i := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(i, BUS)
+	AudioServer.set_bus_send(i, "Voice" if AudioServer.get_bus_index("Voice") >= 0 else "Master")
+	var lp := AudioEffectLowPassFilter.new()
+	lp.cutoff_hz = VoiceSpace.OPEN_HZ
+	lp.resonance = 0.7
+	AudioServer.add_bus_effect(i, lp, 0)
 
 
 func _listener() -> Vector2:
@@ -94,10 +126,13 @@ func speak(body: Node2D, logical: String, prio: int) -> float:
 	player.stream = s
 	player.global_position = body.global_position
 	player.set_meta("sound", logical)
-	player.volume_db = DB + AudioLayers.gain(game.audio_layers, "street_voices")
-	player.play()
 	who = body
 	priority = prio
+	target = where(body)
+	space_db = target.db  # (from the first syllable where it stands; then glided)
+	space_hz = target.hz
+	_level()
+	player.play()
 	last = logical
 	stats.voiced += 1
 	return s.get_length()
@@ -212,10 +247,51 @@ func augie_just_spoke() -> bool:
 	return _clock - _augie_at < 90.0
 
 
+## How `body`'s voice reaches Danny: {db, hz} from the distance, the walls between them and his car.
+func where(body: Node2D) -> Dictionary:
+	var me := _listener()
+	if me == Vector2.INF or body == null or not is_instance_valid(body):
+		return {"db": 0.0, "hz": VoiceSpace.OPEN_HZ}
+	var mine := ""
+	var theirs := ""
+	var doorway := false
+	if game.interiors != null:
+		var my_room: InteriorPlan = game.interiors.current
+		mine = my_room.id if my_room != null else ""
+		var ip := game.interiors.plan_at(body.global_position)
+		theirs = ip.id if ip != null else ""
+		if theirs != mine:  # one of them at the door between: an open doorway, not a wall
+			var room: InteriorPlan = ip if ip != null else my_room
+			doorway = room != null and (_at_door(room, body.global_position) or _at_door(room, me))
+	var m := VoiceSpace.muffle(theirs, mine, game.player != null and game.player.car != null, doorway)
+	return {"db": VoiceSpace.distance_db(body.global_position.distance_to(me)) + float(m.db), "hz": float(m.hz)}
+
+
+static func _at_door(room: InteriorPlan, p: Vector2) -> bool:
+	for i in room.doors.size():
+		if p.distance_to(room.door_centre(i)) <= DOORWAY_REACH:
+			return true
+	return false
+
+
+## The voice's level now: where it stands, the conversation Danny is in (not for a cry), the layer.
+func _level() -> void:
+	var talk: float = game.soundscape.talk if game.soundscape != null else 0.0
+	var duck := 0.0 if priority >= URGENT else VoiceSpace.talk_db("voices", talk)
+	player.volume_db = maxf(DB + space_db + duck, VoiceSpace.SILENT_DB) + AudioLayers.gain(game.audio_layers, "street_voices")
+	var i := AudioServer.get_bus_index(BUS)
+	if i >= 0:
+		(AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter).cutoff_hz = clampf(space_hz, 20.0, VoiceSpace.OPEN_HZ)
+
+
 func _process(delta: float) -> void:
 	_clock += delta
 	if player.playing and who != null and is_instance_valid(who):
 		player.global_position = who.global_position
+		target = where(who)
+		space_db = VoiceSpace.glide(space_db, target.db, delta, GLIDE)
+		space_hz = exp(VoiceSpace.glide(log(space_hz), log(float(target.hz)), delta, GLIDE))
+		_level()
 	elif not player.playing:
 		priority = -1
 	var room: String = game.interiors.current.id if game.interiors != null and game.interiors.current != null else ""
@@ -242,7 +318,7 @@ func greet_at_the_owl() -> bool:
 	if text == "" or not VoiceCast.AUGIE_HELLOS.has(text):
 		return false
 	game.overhead.say(body, text)
-	game.voice.say_file(VoiceCast.augie_name(text))
+	game.voice.say_file(VoiceCast.augie_name(text), 0.0, body, game.player.body())  # M020: from the bar, by distance
 	_augie_at = _clock
 	stats.augie += 1
 	return true

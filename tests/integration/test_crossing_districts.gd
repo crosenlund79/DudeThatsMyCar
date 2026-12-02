@@ -158,6 +158,7 @@ func test_driving_west_along_marlowe_avenue_into_halloran_square() -> void:
 ## M015: three at most (the ward, pinned, the district Danny is in and the one
 ## he is nearing); a fourth wanted makes the one he needs least make room.
 func test_never_more_than_three_districts() -> void:
+	main.world.max_loaded = 3  # (M020: five by default; letting go to make room, at three)
 	main.world.load_now("yards")
 	main.world.load_now("halloran")
 	assert_true(yards_ready())

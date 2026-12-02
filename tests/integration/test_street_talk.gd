@@ -186,7 +186,8 @@ func test_a_long_recording_is_never_cut_off() -> void:
 	S().play(e, woman.body, man.body, main.clock.minute)
 	assert_eq(S().stats.voiced, 1)
 	var voice: AudioStreamPlayer2D = S().layer_players()[0][1]
-	assert_eq(voice.bus, "Voice")
+	assert_eq(voice.bus, TownVoices.BUS, "M020: its own bus (walls, the car), into Voice")
+	assert_eq(AudioServer.get_bus_send(AudioServer.get_bus_index(TownVoices.BUS)), &"Voice")
 	assert_eq(main.game.town_voices.process_mode, Node.PROCESS_MODE_PAUSABLE, "waits under the menu")
 	S().clock(main.clock.minute, StreetTalk.LINE_GAP + 0.1)
 	assert_eq(S().stats.lines, 1, "the usual pause: the recording is still being said")

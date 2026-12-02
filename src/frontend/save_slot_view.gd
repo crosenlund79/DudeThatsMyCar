@@ -99,7 +99,7 @@ func refresh() -> void:
 		elif not m.is_empty():
 			main_text += describe(m)
 		else:
-			main_text += describe(a) + "   (autosave)"
+			main_text += "autosave: " + describe(a)
 		var b := MenuStyle.button(main_text, 19)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
@@ -136,7 +136,7 @@ static func describe(meta: Dictionary) -> String:
 		t += String(meta.name) + ": "
 	t += "Night %d" % int(meta.get("night", 1))
 	if String(meta.get("weekday", "")) != "":
-		t += ", " + String(meta.weekday)
+		t += ", " + String(meta.weekday).capitalize()
 	if float(meta.get("minute", -1.0)) >= 0.0:
 		t += ", " + NightClock.text_of(float(meta.minute))
 	if String(meta.get("place", "")) != "":

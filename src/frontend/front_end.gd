@@ -311,8 +311,5 @@ func _end_game() -> void:
 	if g != null and is_instance_valid(g):
 		remove_child(g)
 		g.queue_free()
-	audio.load_settings()  # (changed from the game's Options)
-	audio.apply()
-	prefs.load_prefs()
-	display.load_settings()
+	audio.apply()  # (the game shared these settings: whatever its Options changed is in them)
 	apply_settings()

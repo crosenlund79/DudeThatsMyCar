@@ -47,7 +47,7 @@ func _run() -> void:
 		main.walker.place(at, 0.0)
 		main.clock.awake = 0.0  # rested (the tour is about the light, not drowsiness)
 		main.camera.snap_to(main.walker)
-		for i in 30:
+		for i in int(_arg("--settle=", "30")):  # M020: frames to let the districts stream in
 			await process_frame
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()

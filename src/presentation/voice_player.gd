@@ -55,7 +55,9 @@ func say(ids: Array) -> Array[String]:
 ## M017: a recorded line that is not one of VoiceLines (Augie's hello at the bar),
 ## said now if nobody is speaking - never queued, never remembered as heard.
 ## The soundscape steps back under it like any voice. Returns true when it plays.
-func say_file(logical: String, gain_db: float = 0.0) -> bool:
+## M020: `from` (someone in the room, not face to face) and `ear` (Danny): the line falls off with the distance
+## between them, followed as they move (VoiceSpace). Without them: a conversation, at full level.
+func say_file(logical: String, gain_db: float = 0.0, from: Node2D = null, ear: Node2D = null) -> bool:
 	if current != "" or _resolver == null:
 		return false
 	var s := _resolver.find_audio(logical)
@@ -65,7 +67,10 @@ func say_file(logical: String, gain_db: float = 0.0) -> bool:
 	time = 0.0
 	_fading = false
 	player.stream = s
-	player.volume_db = gain_db + AudioLayers.gain(layers, "voices")
+	_gain = gain_db
+	_from = from
+	_ear = ear
+	_place()
 	player.set_meta("sound", logical)
 	player.play()
 	line_started.emit(current)
@@ -103,9 +108,24 @@ func _next() -> void:
 		return
 
 
+var _gain := 0.0
+var _from: Node2D = null
+var _ear: Node2D = null
+
+
+## A recorded line from someone across the room: its level by the distance to Danny.
+func _place() -> void:
+	var db := _gain
+	if _from != null and _ear != null and is_instance_valid(_from) and is_instance_valid(_ear):
+		db += VoiceSpace.distance_db(_from.global_position.distance_to(_ear.global_position))
+	player.volume_db = maxf(db, VoiceSpace.SILENT_DB) + AudioLayers.gain(layers, "voices")
+
+
 func _process(delta: float) -> void:
 	if current == "":
 		return
+	if _from != null and not _fading:
+		_place()
 	var pos := player.get_playback_position() if player.playing else 0.0
 	time = pos if pos > time else time + delta
 	if not _fading and time >= player.stream.get_length() + 0.15:
@@ -117,6 +137,7 @@ func _finish() -> void:
 	player.stop()
 	current = ""
 	_fading = false
+	_from = null
 	if done != "":
 		line_finished.emit(done)
 	_next()

@@ -30,6 +30,8 @@ const UNLOAD_DISTANCE := 1900.0
 const MAX_LOADED := 5
 ## M020: a district this close to the camera's view is wanted before any merely near one.
 const VIEW_MARGIN := 300.0
+## The cap in force (tests of letting go set it lower).
+var max_loaded := MAX_LOADED
 ## Work per frame while building a district (microseconds); at least one step runs.
 const BUDGET_USEC := 4000
 var budget_usec := BUDGET_USEC
@@ -174,7 +176,7 @@ func wanted(p: Vector2) -> Array[String]:
 			return va
 		return distance_to(a, p) < distance_to(b, p))
 	for id in near:
-		if out.size() < MAX_LOADED:
+		if out.size() < max_loaded:
 			out.append(id)
 	return out
 
@@ -195,7 +197,7 @@ func update(focus: Vector2) -> void:
 			unload(id)
 	# room for a wanted district: let go of the loaded one he needs least
 	var missing := want.filter(func(id: String) -> bool: return not loaded.has(id))
-	if not missing.is_empty() and loaded.size() >= MAX_LOADED:
+	if not missing.is_empty() and loaded.size() >= max_loaded:
 		var spare := ready_ids().filter(func(id: String) -> bool:
 			return not want.has(id) and not loaded[id].pinned and id != here)
 		spare.sort_custom(func(a: String, b: String) -> bool: return distance_to(a, focus) > distance_to(b, focus))
@@ -208,7 +210,7 @@ func update(focus: Vector2) -> void:
 		return
 	if _job.is_empty():
 		for id in want:
-			if not loaded.has(id) and loaded.size() < MAX_LOADED:
+			if not loaded.has(id) and loaded.size() < max_loaded:
 				_start(id)
 				break
 	if not _job.is_empty():

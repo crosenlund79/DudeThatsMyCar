@@ -246,13 +246,19 @@ func _ready() -> void:
 	game.slot_rules = slot_rules
 	game.fight_rules = fight_rules
 	game.shake = shake
-	settings = AudioSettings.new(settings_path)
-	settings.load_settings()
-	settings.apply()
-	game.prefs = Preferences.new(settings_path)  # M015: the player's own preferences (not the save)
-	game.prefs.load_prefs()
-	game.display = DisplaySettings.new(settings_path)  # M020: the interface scale, the screen shake (the window: FrontEnd)
-	game.display.load_settings()
+	if front_end != null and front_end.get("display") != null:
+		# M020: started from the main menu - the very same settings (Options in either place change both)
+		settings = front_end.get("audio")
+		game.prefs = front_end.get("prefs")
+		game.display = front_end.get("display")
+	else:
+		settings = AudioSettings.new(settings_path)
+		settings.load_settings()
+		settings.apply()
+		game.prefs = Preferences.new(settings_path)  # M015: the player's own preferences (not the save)
+		game.prefs.load_prefs()
+		game.display = DisplaySettings.new(settings_path)  # M020: the interface scale, the screen shake (the window: FrontEnd)
+		game.display.load_settings()
 	resolver = AssetResolver.new(override_root)
 	rackets = Rackets.new(economy_rules)
 	clock = NightClock.new(night_rules)
@@ -733,7 +739,7 @@ func _zone_listen(at: Vector2, delta: float) -> void:
 	var template := ""
 	if room != null and room.id.begins_with("bld/") and buildings != null:
 		template = String(buildings.directory.record(BuildingDirectory.building_of(room.id)).get("template", ""))
-	za.duck_db = SoundscapeMix.DUCK_DB * soundscape.duck  # (under speech with the rest)
+	za.duck_db = soundscape.back_db("ambience")  # (under speech with the rest; M020: and under a conversation)
 	za.update(at, here, template, room != null, clock.minute, weather.rain_strength(), delta)
 	soundscape.river_cover = za.cover()  # a supplied waterfront bed takes over from the river's
 	# M017: the template tug and horn give way where a recorded zone one-shot tells the same thing
@@ -812,7 +818,8 @@ func _update_view(delta: float) -> void:
 	hud.show_gun(walker.gun if player.on_foot() else null)
 	if modals.map_open:
 		modals.update_map()
-	soundscape.set_speech(films.of("opening") != null or voice.speaking())
+	soundscape.set_speech(films.of("opening") != null)  # (narration: the night steps back)
+	soundscape.set_talk(dialogue.talking != "" or voice.speaking())  # M020: a conversation's ducking
 	soundscape.rain = weather.rain_strength()  # M010
 	soundscape.downpour = weather.downpour()  # M012
 	var opening := films.of("opening") as Opening

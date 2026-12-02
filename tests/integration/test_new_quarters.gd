@@ -155,13 +155,14 @@ func test_the_el_train_keeps_its_timetable() -> void:
 
 
 func test_never_more_than_three_with_five_districts() -> void:
+	main.world.max_loaded = 3  # (M020: five by default; letting go to make room, at three)
 	main.world.load_now("halloran")
 	main.world.load_now("market")
 	assert_eq(main.world.ready_ids(), ["riverside", "halloran", "market"] as Array[String])
 	# east along Front Street into the yards: the square, far behind, makes room
 	walker().place(Vector2(-1500, 2790), 0.0)
 	for i in 900:
-		assert_lte(main.world.loaded.size(), DistrictStreamer.MAX_LOADED, "never more than MAX_LOADED districts")
+		assert_lte(main.world.loaded.size(), main.world.max_loaded, "never more than the cap")
 		if _ready_in("yards"):
 			break
 		await wait_physics_frames(1)

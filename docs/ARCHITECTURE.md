@@ -317,3 +317,12 @@ night and sleeping, the save, incidents, input and menus, Danny's own work, the 
 freight job, Lefty, fistfights, and the frame. Every system reached every other through main's
 fields; dialogue effects were applied by one function that knew every mission; the save's
 `version` was 1 whatever it held.
+
+
+## M020: the front end, slots and voices in space
+
+- `src/frontend/` (`FrontEnd`, `StreetBackdrop`, `MenuStyle`, `ConfirmBox`, `SaveSlotView`, `OptionsView`, `DisplaySettings`): the project starts in `front_end.tscn`, which owns the settings (sound levels, preferences, display) and the slots, and instantiates a fresh `main.tscn` per game (setting `slots`, `slot`, `save_path`, `load_path`, `front_end` before it enters the tree). `main.tscn` alone still runs as before (tests, tools, the probes): no slots, the old single save.
+- `src/save/save_slots.gd` (`SaveSlots`): the files under `user://saves/`, their `meta`, the last-played index, Continue, the M019 import. `SaveGame.write` is atomic (temporary file, read back, `.bak`). `Saves.meta()` adds the slot list's description to every save; the golden master ignores it.
+- `Modals` routes the pause menu's Save / Load / Options / Return / Quit to the slot views and the front end, and holds the overlay panels (`overlay_root`, layer 100) above the HUD at the interface scale.
+- `src/audio/voice_space.gd` (`VoiceSpace`, pure): distance, walls, doorways, the car, the conversation's ducking. `TownVoices` (the street's one voice) uses it each frame on its own bus `VoiceWorld`; `Soundscape.back_db(kind)` combines narration's step back with the conversation's for the music, the beds, the zones and the traffic.
+- `DistrictStreamer.wanted` puts districts the camera can see first; `max_loaded` (5) caps them.

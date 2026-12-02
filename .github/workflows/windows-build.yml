@@ -6,7 +6,7 @@ name: Windows build
 
 on:
   push:
-    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything]
+    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything, claude/chicago-m020-proper-game]
   workflow_dispatch:
 
 env:
@@ -54,6 +54,17 @@ jobs:
           reads at start-up. Put your own replacement sounds or pictures there too
           (custom/audio/..., custom/graphics/...; see the project's assets/README.md) and
           restart the game to hear or see them.
+
+          M020 "A Proper Game": the game opens on a main menu (Continue, New Game, Load Game,
+          Options, Credits, Quit). Five save slots, each with its own autosave; an earlier
+          version's save is copied into a free slot the first time (the original is kept).
+          Esc in the street: the pause menu (save, load, options, back to the main menu).
+          Options: display mode, window size, monitor, VSync, frame cap, interface scale,
+          brightness, noir, screen shake, sound levels; kept apart from saves.
+          Guns: 1 = the revolver, 2 = the borrowed Thompson (when Danny has it), the same number
+          again or 0 puts it away; the left button only fires a gun already in hand.
+          Voices in the street now fade with Danny's distance, are dulled through walls and
+          from inside a car, and step back while he talks to someone.
 
           M019 "The Price of Everything": selective-colour noir (Developer tools -> Look: noir
           compares it with the original); Madame Lavigne's house at the Hotel Bohemia in

@@ -58,6 +58,9 @@ var music_starts := 0
 var duck := 0.0
 var _duck_target := 0.0
 var _speech := false
+## M020: Danny in a conversation (0..1): the music, the ambience and the street's voices step back (VoiceSpace).
+var talk := 0.0
+var _talk_on := false
 var _resolver: AssetResolver
 var _sounds := {}
 var _pool: Array[AudioStreamPlayer] = []
@@ -266,6 +269,17 @@ func set_speech(on: bool) -> void:
 	_speech = on
 
 
+## M020: Danny talking to someone (a talk open, or a recorded line being said): the conversation's ducking.
+func set_talk(on: bool) -> void:
+	_talk_on = on
+
+
+## How far `kind` ("music", "ambience", "voices") is down now: narration's step back or the conversation's,
+## whichever is deeper (dB).
+func back_db(kind: String) -> float:
+	return minf(SoundscapeMix.DUCK_DB * duck, VoiceSpace.talk_db(kind, talk))
+
+
 ## Every frame: where the listener is (`p`), the room he is in (null outdoors),
 ## whether he drives, and the street activity of the hour.
 ## M010: how hard it is raining (0..1), set by the weather.
@@ -293,6 +307,7 @@ func update_listener(p: Vector2, room: InteriorPlan, driving: bool, activity: fl
 		else:
 			level[k] = lerpf(level[k], target[k], 1.0 - exp(-delta / LEVEL_TAU))
 	duck = move_toward(duck, maxf(_duck_target, 1.0 if _speech else 0.0), delta / DUCK_TAU)
+	talk = VoiceSpace.step_talk(talk, _talk_on, delta)
 	_room = room
 	_apply()
 	_update_traffic()
@@ -301,8 +316,8 @@ func update_listener(p: Vector2, room: InteriorPlan, driving: bool, activity: fl
 
 
 func _apply() -> void:
-	var back := SoundscapeMix.DUCK_DB * duck
-	music.volume_db = _quiet(level.music_db + back + _g("music"))
+	var back := back_db("ambience")
+	music.volume_db = _quiet(level.music_db + back_db("music") + _g("music"))
 	crowd.volume_db = _quiet(level.crowd_db + back + _g("club_room"))
 	for k in beds:
 		(beds[k] as AudioStreamPlayer).volume_db = _quiet(level[k + "_db"] + back + _g(BED_LAYER[k])
@@ -352,7 +367,7 @@ static func cutoff_of(bus: String) -> float:
 
 
 func _update_traffic() -> void:
-	var back := SoundscapeMix.DUCK_DB * duck
+	var back := back_db("ambience")
 	# M008: a district's traffic goes with the district
 	_traffic = _traffic.filter(func(t: Dictionary) -> bool: return is_instance_valid(t.car) and is_instance_valid(t.player))
 	for t in _traffic:
@@ -382,7 +397,7 @@ func _distant_sounds(p: Vector2, delta: float) -> void:
 		if player.stream == null or bool(distant_yield.get(kind, false)) or not SoundscapeMix.can_hear(kind, listening):
 			continue  # (M017: or a recorded zone one-shot tells the same thing here)
 		player.global_position = _distant_spot(kind, p)
-		player.volume_db = DISTANT_DB[kind] + _rng.randf_range(-3.0, 1.0) + SoundscapeMix.DUCK_DB * duck + _g("distant")
+		player.volume_db = DISTANT_DB[kind] + _rng.randf_range(-3.0, 1.0) + back_db("ambience") + _g("distant")
 		player.pitch_scale = _rng.randf_range(0.9, 1.1)
 		if not gate.try_start(DISTANT[kind], player.stream.get_length() / player.pitch_scale):
 			continue  # another of the street's sounds just now: this one is let go
@@ -472,7 +487,7 @@ func _room_events(delta: float) -> void:
 	player.global_position = Vector2(_rng.randf_range(r.position.x, r.end.x), _rng.randf_range(r.position.y, r.end.y))
 	player.stream = s
 	player.set_meta("sound", logical)
-	player.volume_db = SoundscapeMix.ROOM_EVENT_DB + _rng.randf_range(-4.0, 1.0) + SoundscapeMix.DUCK_DB * duck + _g("back_rooms")
+	player.volume_db = SoundscapeMix.ROOM_EVENT_DB + _rng.randf_range(-4.0, 1.0) + back_db("ambience") + _g("back_rooms")
 	player.pitch_scale = _rng.randf_range(0.92, 1.08)
 	player.play()
 	room_played.append(logical)
@@ -527,7 +542,7 @@ func play_at(logical: String, at: Vector2, volume_db: float = 0.0) -> void:
 	player.global_position = at
 	player.stream = s
 	player.set_meta("sound", logical)
-	player.volume_db = volume_db + SoundscapeMix.DUCK_DB * duck + _g("back_rooms")
+	player.volume_db = volume_db + back_db("ambience") + _g("back_rooms")
 	player.pitch_scale = 1.0
 	player.play()
 	played.append(logical)
