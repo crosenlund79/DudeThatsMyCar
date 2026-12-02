@@ -210,6 +210,13 @@ func go_to_point(at: Vector2, district: String, facing: float = 0.0) -> void:
 func _cars() -> Array:
 	return [
 		_tool("car_mine_here", "His own sedan here", func() -> Dictionary: return _car_here(game.fleet.my_car(), "His sedan")),
+		_tool("car_mine_repair", "Repair his sedan (the layered car)", func() -> Dictionary:
+			var mine := game.fleet.my_car()
+			var wreck := mine.get_node_or_null("Wreckage") as CarWreckage if mine != null else null
+			if wreck == null:
+				return _said("His sedan is not the layered car.")
+			wreck.repair()
+			return _said("His sedan is as new; the engine runs again.")),
 		_tool("car_lefty_here", "Lefty's speedster here", func() -> Dictionary:
 			return _car_here(game.leftys_car.car(), "Lefty's speedster")),
 		_tool("cars_parked", "Every car back at its parking place", func() -> Dictionary:
@@ -220,7 +227,7 @@ func _cars() -> Array:
 					continue
 				c.place(Transform2D(float(fleet.specs[i].rot), fleet.specs[i].pos))
 				fleet.put_away(c, not game.world.is_ready(game.world.district_at(c.global_position)))
-			return _said("Every car (but the one he sits in) is back at its parking place. (Cars take no damage in this build: nothing to repair.)"),
+			return _said("Every car (but the one he sits in) is back at its parking place. (Only his own sedan takes damage: Repair his sedan.)"),
 			"Every car he moved goes back where its owner parked it."),
 	]
 

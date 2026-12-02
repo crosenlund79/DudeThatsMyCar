@@ -6,7 +6,7 @@ name: Windows build
 
 on:
   push:
-    branches: [claude/m014-under-the-hood]
+    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars]
   workflow_dispatch:
 
 env:
@@ -55,9 +55,13 @@ jobs:
           (custom/audio/..., custom/graphics/...; see the project's assets/README.md) and
           restart the game to hear or see them.
 
-          Built from branch claude/m014-under-the-hood, commit ${GITHUB_SHA}.
+          Danny's own sedan, parked outside his flat, is the layered 1932 car: crashes
+          damage the side that struck; totalled, its engine dies and it rolls to a halt.
+          Developer tools (game menu) -> Cars -> "Repair his sedan" makes it new again.
+
+          Built from branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA}.
           TXT
-          sed -i "s/\${GITHUB_SHA}/${GITHUB_SHA}/" build/windows/README.txt
+          sed -i "s/\${GITHUB_SHA}/${GITHUB_SHA}/; s#\${GITHUB_REF_NAME}#${GITHUB_REF_NAME}#" build/windows/README.txt
           ls -la build/windows
 
       - uses: actions/upload-artifact@v4

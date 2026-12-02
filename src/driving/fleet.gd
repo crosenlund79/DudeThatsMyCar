@@ -87,6 +87,13 @@ func make_car(spec: Dictionary, id: String = "") -> Car:
 	var lights := VehicleLights.new()
 	lights.setup(c, game.resolver.get_texture("fx/glow"))
 	CarWheels.new().setup(c, game.resolver.get_texture(CarWheels.LOGICAL))
+	if spec.type == "sedan" and String(spec.get("owner", "")) == CarThefts.DANNY:
+		# consolidation: Danny's own sedan is the layered, destructible 1932 sedan
+		var wreck := CarWreckage.new()
+		wreck.setup(c, game.root)
+		wreck.failed.connect(func() -> void:
+			if game.player.car == c:
+				game.hud.show_notice("Totalled. The engine's dead."))
 	if game.root.process_mode == Node.PROCESS_MODE_ALWAYS:
 		c.process_mode = Node.PROCESS_MODE_PAUSABLE
 	cars.append(c)

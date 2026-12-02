@@ -87,7 +87,13 @@ M014 moved the game-side behaviour out of `main.gd` into directors (one part of 
 
 ## Current approved development objective
 
-**Status: Delivered for user review: M017 - The City Is Alive.** This heading records an objective *after* the user approves it in conversation; it is not an instruction to implement, and a later task needs fresh approval.
+**Status: Delivered for user review: Consolidation Build - Audio + Layered Car** (on top of M017, below).
+
+- **Approval:** User, 2026-12-02, "Chicago, 1932 — Consolidation Build: Audio + Layered Car": one playable build combining M017 (`claude/m014-under-the-hood`, `128de0b`) and the layered sedan prototype (`claude/chicago-car-prototype`, `e17b433` + `66398c2`), on `claude/chicago-consolidation-audio-cars`; a Windows build as a GitHub Actions artifact; no merge to `main`.
+  - **Done:** clean merge (no shared files); Danny's own sedan (outside his flat) is the layered car (`src/driving/car_wreckage.gd`): real wall / car crashes damage the struck zone, Totalled kills the engine (`Car.engine_dead`: no throttle, brake or reverse; steering fades with speed; the sandbox's drag), it rolls to a halt and stays disabled, the engine sound falls silent; developer tool *Cars → Repair his sedan*. Test `tests/integration/test_layered_sedan_in_game.gd`.
+  - **Not in scope / left out:** other cars (the fleet keeps the flat sprites); saving the layered damage (fresh on load); damage from traffic ramming his parked car or from bullets; broken headlamps still cast the game's beams.
+
+**Previous: Delivered for user review: M017 - The City Is Alive.** This heading records an objective *after* the user approves it in conversation; it is not an instruction to implement, and a later task needs fresh approval.
 
 - **Approval:** User, 2026-12-02, "Chicago, 1932 — M017: The City Is Alive" (preparation and backup; the established ElevenLabs voices locked and documented; the user's recordings integrated first; neighbourhood identities and the known issues; living voices and conversations with ElevenLabs text to speech; contextual events; production rules with a 10,000-credit ceiling; acoustic realism; the Audio Debug reused; focused tests and a startup smoke test; commit and push; a ready-to-run Windows build as a GitHub Actions artifact; no merge or tag).
   - **Scope:** see "The city is alive (user, M017)" above.

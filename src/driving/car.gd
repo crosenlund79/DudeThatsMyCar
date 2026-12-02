@@ -33,6 +33,10 @@ var brake := false
 var handbrake := false
 ## Someone is at the wheel. Otherwise the car is parked.
 var driven := false
+## Consolidation (layered sedan): the engine is dead (CarWreckage) - throttle,
+## brake and handbrake do nothing; the wheel counts for `failure_steer` of its turn.
+var engine_dead := false
+var failure_steer := 1.0
 var active := true
 ## M015: whether it knocks people down (the cars Danny can drive; the
 ## traffic keeps clear of people and stops short of them).
@@ -115,7 +119,9 @@ func _physics_process(_delta: float) -> void:
 		_pass_people(FIXED_STEP)
 	if model == null or not active:
 		return
-	if driven:
+	if driven and engine_dead:
+		model.update(FIXED_STEP, steer * failure_steer, false, false, false)
+	elif driven:
 		model.update(FIXED_STEP, steer, throttle, brake, handbrake)
 	else:
 		if model.velocity == Vector2.ZERO and model.yaw_rate == 0.0:

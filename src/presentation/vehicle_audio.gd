@@ -90,6 +90,9 @@ func _process(delta: float) -> void:
 	_load = lerpf(_load, load_now, 1.0 - exp(-delta / params.load_smoothing))
 	var braking := 1.0 if (car.brake and car.model.forward_speed() > 5.0) or car.handbrake else 0.0
 	var t := engine_targets(params, speed / car.model.params.max_speed, _load, braking, _clock)
+	if car.engine_dead:  # consolidation: a totalled layered sedan's engine falls silent
+		t.base_db = -60.0
+		t.load_db = -60.0
 	_pitch = lerpf(_pitch, t.pitch * car.vehicle.engine_pitch, 1.0 - exp(-delta / params.pitch_smoothing))
 	engine.pitch_scale = maxf(0.05, _pitch)
 	load_layer.pitch_scale = maxf(0.05, _pitch)
