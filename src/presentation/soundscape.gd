@@ -97,6 +97,11 @@ var _loops := {}
 var layers: AudioLayers
 var gate := OneShotGate.new()
 var river_cover := 0.0
+## City Has a Voice: how strong the supplied zone beds are where Danny is
+## (0..1, set every frame): the street's general hum steps back up to
+## STREET_COVER_DB under them, so each block's own recording is heard.
+var street_cover := 0.0
+const STREET_COVER_DB := 6.0
 ## Which layer each bed belongs to.
 const BED_LAYER := {"street": "street_beds", "alley": "street_beds", "river": "street_beds", "rain": "weather",
 	"downpour": "weather"}
@@ -297,7 +302,7 @@ func _apply() -> void:
 	crowd.volume_db = _quiet(level.crowd_db + back + _g("club_room"))
 	for k in beds:
 		(beds[k] as AudioStreamPlayer).volume_db = _quiet(level[k + "_db"] + back + _g(BED_LAYER[k])
-			+ (_cover_db() if k == "river" else 0.0))
+			+ (_cover_db() if k == "river" else 0.0) - (STREET_COVER_DB * clampf(street_cover, 0.0, 1.0) if k == "street" else 0.0))
 	gaming_bed.volume_db = _quiet(float(level.get("gaming_db", SoundscapeMix.SILENT_DB)) + back + _g("back_rooms"))
 	var open: bool = level.club_cutoff >= SoundscapeMix.OPEN * 0.9
 	_route(music, "Music" if open else BUS_CLUB_MUSIC)

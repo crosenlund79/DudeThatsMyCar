@@ -51,7 +51,8 @@ func test_every_sound_on_the_developer_tools_pages() -> void:
 				if String(t.name).ends_with("- no file"):
 					waiting += 1
 	assert_eq(rows, AudioCatalogue.entries().size(), "every sound once")
-	assert_eq(waiting, AudioCatalogue.summary(main.resolver).hooks, "the hooks shown waiting for a file")
+	assert_eq(waiting, AudioCatalogue.summary(main.resolver)["no file"], "the hooks shown waiting for a file")
+	assert_eq(AudioCatalogue.summary(main.resolver).generated, AudioCatalogue.GENERATED.size(), "the generated ones ship")
 	assert_string_contains(main.game.dev.run("audio_count").text, "hooks with no file yet")
 
 
@@ -92,7 +93,8 @@ func test_a_file_in_custom_audio_is_seen_and_heard() -> void:
 	assert_string_contains(text, "your file custom/audio/ambience/zone_nightlife.wav")
 	assert_string_contains(text, "looping")
 	assert_true(AD().player.playing)
-	assert_almost_eq(AD().player.stream.get_length(), 2.0, 0.05, "the file on disk now")
+	var blended := LoopSeam.FADE if AD().player.stream.has_meta("seam_smoothed") else 0.0  # (City Has a Voice: as the game plays it)
+	assert_almost_eq(AD().player.stream.get_length(), 2.0 - blended, 0.05, "the file on disk now")
 	assert_string_contains(AD().summary_text(), "1 new since the game started")
 	var path := AD().write_status("user://test_audio_status.md")
 	assert_ne(path, "")

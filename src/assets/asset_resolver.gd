@@ -23,6 +23,8 @@ var override_root: String
 var _cache: Dictionary = {}
 var _overridden: Dictionary = {}
 var _audio_cache: Dictionary = {}
+var _variant_cache: Dictionary = {}
+var _readable_cache: Dictionary = {}
 
 
 func _init(p_override_root: String = "") -> void:
@@ -152,6 +154,46 @@ func audio_override_path(logical_name: String, extension: String) -> String:
 	return override_root.path_join(AUDIO_DIR).path_join(logical_name + "." + extension)
 
 
+## City Has a Voice: every file that supplies sound `logical_name` under the
+## naming convention (AudioVariants: its own name and aliases, numbered
+## variations, night / day versions): the user's files in custom/audio/ when
+## there are any, else those that ship. [{name (an audio name for find_audio),
+## path, time ("", "night", "day"), number, custom}] in preference order;
+## looked up once a session (as every sound is).
+func variant_files(logical_name: String) -> Array:
+	if not _variant_cache.has(logical_name):
+		var found := _scan_variants(logical_name)
+		_variant_cache[logical_name] = found.custom if not (found.custom as Array).is_empty() else found.packaged
+	return _variant_cache[logical_name]
+
+
+## The files on disk now: {custom: [...], packaged: [...]} (entries as variant_files).
+func _scan_variants(logical_name: String, variants := true) -> Dictionary:
+	var custom := []
+	var packaged := []
+	var names := AudioVariants.candidates(logical_name) if variants else [{"name": logical_name, "time": "", "number": 0}]
+	for c in names:
+		for extension in AUDIO_EXTENSIONS:
+			var path := audio_override_path(c.name, extension)
+			if FileAccess.file_exists(path):
+				custom.append({"name": c.name, "path": path, "time": c.time, "number": c.number, "custom": true})
+				break
+		var shipped := audio_fallback_path(c.name)
+		if shipped != "":
+			packaged.append({"name": c.name, "path": shipped, "time": c.time, "number": c.number, "custom": false})
+	return {"custom": custom, "packaged": packaged}
+
+
+## Whether the user's file at `path` can be played (decoded once per change of the file).
+func readable(path: String) -> bool:
+	var stamp := FileAccess.get_modified_time(path)
+	if _readable_cache.has(path) and int(_readable_cache[path][0]) == stamp:
+		return bool(_readable_cache[path][1])
+	var ok := _stream_from_bytes(FileAccess.get_file_as_bytes(path), path.get_extension()) != null
+	_readable_cache[path] = [stamp, ok]
+	return ok
+
+
 ## Soundscape Preparation: where an audio name stands, for the developer
 ## tools' Audio Debug and the manifest: {custom: the user's file in
 ## custom/audio/ ("" none - the first of ogg, wav, mp3 wins), readable: whether
@@ -159,21 +201,38 @@ func audio_override_path(logical_name: String, extension: String) -> String:
 ## heard: what the game uses - "custom", "packaged" or "" (nothing: a hook
 ## waiting for a file), pending: a custom file that arrived (or changed from
 ## none) after the game had looked - heard from the next start}.
-func audio_status(logical_name: String) -> Dictionary:
-	var custom := ""
-	for extension in AUDIO_EXTENSIONS:
-		var path := audio_override_path(logical_name, extension)
-		if FileAccess.file_exists(path):
-			custom = path
-			break
-	var readable := custom != "" and _stream_from_bytes(FileAccess.get_file_as_bytes(custom), custom.get_extension()) != null
-	var packaged := audio_fallback_path(logical_name)
-	var heard := "custom" if readable else ("packaged" if packaged != "" else "")
+## City Has a Voice: the files under the naming convention count too
+## (AudioVariants: aliases, numbered variations, night / day): `custom` is the
+## first of the user's, `readable` whether any of them plays, `packaged` the
+## first that ships; `files` lists them all ({name, path, time, number,
+## custom, readable}): the user's when there are any, else those that ship.
+## Without `variants`, only the sound's own name (as every sound but the zones').
+func audio_status(logical_name: String, variants := false) -> Dictionary:
+	var found := _scan_variants(logical_name, variants)
+	var files := []
+	var any_readable := false
+	for f in found.custom:
+		var g: Dictionary = (f as Dictionary).duplicate()
+		g.readable = readable(String(f.path))
+		any_readable = any_readable or bool(g.readable)
+		files.append(g)
+	if files.is_empty():
+		for f in found.packaged:
+			var g: Dictionary = (f as Dictionary).duplicate()
+			g.readable = true
+			files.append(g)
+	var custom := String(found.custom[0].path) if not (found.custom as Array).is_empty() else ""
+	var packaged := String(found.packaged[0].path) if not (found.packaged as Array).is_empty() else ""
+	var heard := "custom" if any_readable else ("packaged" if packaged != "" else "")
 	var pending := false
-	if readable and _audio_cache.has(logical_name):
-		var had: AudioStream = _audio_cache[logical_name]
-		pending = had == null or had.resource_path != ""  # (nothing, or the shipped file, was loaded at the start)
-	return {"custom": custom, "readable": readable, "packaged": packaged, "heard": heard, "pending": pending}
+	if any_readable:
+		var first := String(found.custom[0].name)
+		if _audio_cache.has(first):
+			var had: AudioStream = _audio_cache[first]
+			pending = had == null or had.resource_path != ""  # (nothing, or the shipped file, was loaded at the start)
+		elif _variant_cache.has(logical_name):
+			pending = not (_variant_cache[logical_name] as Array).any(func(f: Dictionary) -> bool: return bool(f.custom))
+	return {"custom": custom, "readable": any_readable, "packaged": packaged, "heard": heard, "pending": pending, "files": files}
 
 
 ## Soundscape Preparation: the sound read from disk now - the user's file, or

@@ -54,11 +54,15 @@ func test_what_ships() -> void:
 			"recording":
 				assert_eq(s.word, "recording", e.name)
 			"hook":
-				assert_eq(s.word, "no file", e.name + ": a hook ships with no file")
+				if String(e.name) in AudioCatalogue.GENERATED:
+					assert_eq(s.word, "generated", e.name + ": ships a recording generated with ElevenLabs")
+				else:
+					assert_eq(s.word, "no file", e.name + ": a hook ships with no file")
 	var sum := AudioCatalogue.summary(r)
 	assert_eq(sum.sounds, AudioCatalogue.entries().size())
 	assert_eq(sum.recording, AudioCatalogue.RECORDINGS.size())
-	assert_eq(sum["no file"], sum.hooks)
+	assert_eq(sum.generated, AudioCatalogue.GENERATED.size())
+	assert_eq(sum["no file"] + sum.generated, sum.hooks)
 	assert_eq(sum.custom, 0)
 
 
@@ -80,6 +84,37 @@ func test_a_custom_file_is_seen_and_a_bad_one_too() -> void:
 	assert_not_null(r.fresh_audio("ambience/zone_waterfront"), "but heard fresh from disk at once")
 	assert_eq(AudioCatalogue.status(zone, AssetResolver.new(_tmp)).word, "custom", "a new start: in use")
 	assert_true(AssetResolver.new(_tmp).find_audio("ambience/zone_waterfront") != null)
+
+
+## City Has a Voice: a zone sound's numbered variations, night / day versions and aliases are found and listed; the user's
+## files come before the ones that ship, which are not used for that sound at all.
+func test_variations_versions_and_aliases() -> void:
+	_tmp = OS.get_user_data_dir().path_join("catalogue_%d" % Time.get_ticks_usec())
+	DirAccess.make_dir_recursive_absolute(_tmp.path_join("audio/ambience"))
+	DirAccess.make_dir_recursive_absolute(_tmp.path_join("audio/zone"))
+	for n in ["zone/dog_barking_1", "zone/dog_barking_3", "ambience/zone_commercial_night", "ambience/zone_commercial_day",
+			"ambience/zone_apartment", "zone/industrial_steam_2"]:
+		_write(_tmp.path_join("audio/%s.wav" % n), _wav_bytes(2205))
+	var r := AssetResolver.new(_tmp)
+	var dog := r.variant_files("zone/residential_dog")
+	assert_eq(dog.map(func(f: Dictionary) -> String: return f.name), ["zone/dog_barking_1", "zone/dog_barking_3"],
+		"an alias, numbered, gaps allowed")
+	assert_true(dog.all(func(f: Dictionary) -> bool: return bool(f.custom)))
+	var bed := r.variant_files("ambience/zone_commercial")
+	assert_eq(bed.map(func(f: Dictionary) -> String: return f.time), ["night", "day"])
+	assert_eq(r.variant_files("ambience/room_apartment").size(), 1, "the user's name for the home's bed")
+	var steam := r.variant_files("zone/industrial_steam")
+	assert_eq(steam.size(), 1, "the user's file only: the generated one that ships is not used for it")
+	assert_true(bool(steam[0].custom))
+	var st := AudioCatalogue.status(AudioCatalogue.find("zone/residential_dog"), r)
+	assert_eq(st.word, "custom")
+	assert_eq((st.files as Array).size(), 2)
+	assert_eq(AudioCatalogue.status(AudioCatalogue.find("zone/railway_whistle"), r).word, "generated", "nothing of the user's: it ships")
+	var cell := AudioManifest.files_cell(AudioCatalogue.find("ambience/zone_commercial"), r)
+	assert_string_contains(cell, "2 variations")
+	assert_string_contains(cell, "zone_commercial_night.wav` (user's recording, night)")
+	assert_string_contains(AudioManifest.files_cell(AudioCatalogue.find("zone/railway_whistle"), r),
+		"`assets/audio/zone/railway_whistle.ogg` (ElevenLabs, any time)")
 
 
 func test_fresh_copies_loop_only_when_asked() -> void:

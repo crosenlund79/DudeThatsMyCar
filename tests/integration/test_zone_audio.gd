@@ -25,12 +25,13 @@ func _wipe(dir: String) -> void:
 func test_nothing_supplied_nothing_breaks() -> void:
 	var za: ZoneAudio = main.game.zone_audio
 	assert_not_null(za)
-	assert_eq(za.stats.beds, 0, "no zone files ship")
+	assert_eq(za.stats.beds, 0, "no zone beds ship")
 	walker().place(Vector2(1900, 600), 0.0)
 	await wait_physics_frames(40)
 	assert_false(za.weights.is_empty(), "the listener's zones worked out")
 	assert_gt(float(za.weights.residential) + float(za.weights.commercial) + float(za.weights.nightlife), 0.3)
-	assert_false(za.cue("cab_away", walker().global_position), "a cue nobody recorded: nothing, quietly")
+	assert_false(za.cue("arrived", walker().global_position), "a cue nobody recorded: nothing, quietly")
+	assert_true(za.cue("cab_away", walker().global_position), "City Has a Voice: the cab's cue ships (ElevenLabs)")
 	assert_eq(za.stats.emitted, 0)
 
 
@@ -150,6 +151,114 @@ func test_cues_never_pile_up() -> void:
 	assert_eq(players.size(), ZoneAudio.CUE_PLAYERS * 2, "a small pool, reused")
 	for p in players:
 		assert_eq((p[1] as Node).process_mode, Node.PROCESS_MODE_ALWAYS, "heard under the menu (the Journal's pencil)")
+
+
+## City Has a Voice: a bed's night and day versions - the night's playing from the start, the day's read only when
+## daylight comes, then both looping for good and cross-fading (never restarted); a file for any time serves both.
+func test_night_and_day_beds_cross_fade_and_never_restart() -> void:
+	var za := ZoneAudio.new()
+	add_child_autofree(za)
+	za.setup(_supply(["ambience/zone_residential_night", "ambience/zone_residential_day", "ambience/zone_railway"]))
+	assert_eq(za.stats.beds, 2, "residential (the night's) and railway (any time)")
+	assert_false(za.has_node("Zone_residential_day"), "the day's file not read in the dark")
+	var night: AudioStreamPlayer = za.get_node("Zone_residential")
+	assert_eq(String(night.get_meta("sound")), "ambience/zone_residential_night")
+	za.set_sources("riverside", AudioZones.sources(main.layout, main.buildings.directory.by_district.riverside))
+	var at := Vector2(1900, 600)
+	for i in 40:
+		za.update(at, "riverside", "", false, 21 * 60.0, 0.0, 0.25)
+	assert_eq(za.daylight, 0.0, "the game's evening is night")
+	assert_gt(night.volume_db, -60.0, "the night's bed heard")
+	assert_gt(za.street_cover(), 0.2, "the street's hum gives way a little to the block's own bed")
+	assert_eq(main.game.zone_audio.get_parent(), main, "the game's own zone sounds")
+	assert_eq(ZoneAudio._street_bus(), Soundscape.BUS_STREET, "set up after the street's bus exists")
+	za.daylight_override = 1.0
+	for i in 40:
+		za.update(at, "riverside", "", false, 21 * 60.0, 0.0, 0.25)
+	var day: AudioStreamPlayer = za.get_node("Zone_residential_day")
+	assert_eq(za.stats.day_beds, 1)
+	assert_eq(za.daylight, 1.0)
+	assert_gt(day.volume_db, night.volume_db + 20.0, "by day the day's version")
+	assert_eq(za.get_node("Zone_railway").volume_db, za.get_node("Zone_railway").volume_db, "any time: one file")
+	za.daylight_override = 0.0
+	za.update(at, "riverside", "", false, 21 * 60.0, 0.0, ZoneAudio.DAY_GLIDE * 0.5)
+	assert_between(za.daylight, 0.3, 0.7, "a cross-fade, not a cut")
+	for i in 40:
+		za.update(at, "riverside", "", false, 21 * 60.0, 0.0, 0.25)
+	assert_gt(night.volume_db, day.volume_db + 20.0, "night again")
+	assert_true(night.playing and day.playing, "both looping all the while: never restarted")
+	assert_eq(za.get_children().filter(func(c: Node) -> bool: return c is AudioStreamPlayer).size(), 3, "no player made twice")
+	za.daylight_override = -1.0
+	za.update(at, "riverside", "", false, 21 * 60.0, 0.0, 0.25)
+	assert_eq(za.daylight, 0.0, "by the clock again")
+
+
+## City Has a Voice: numbered recordings under the user's own names - a dog now and then, one of its four recordings at
+## random, never the same one twice running, and never again within its rest; other zones' one-shots in between.
+func test_numbered_recordings_take_turns_naturally() -> void:
+	var za := ZoneAudio.new()
+	add_child_autofree(za)
+	za.setup(_supply(["zone/dog_barking_1", "zone/dog_barking_2", "zone/dog_barking_3", "zone/dog_barking_4"], 4410))
+	var gate := OneShotGate.new()
+	za.gate = gate
+	za.set_sources("riverside", AudioZones.sources(main.layout, main.buildings.directory.by_district.riverside))
+	var at := Vector2(1900, 600)
+	var dogs := []  # [time, file]
+	var emitted_before := 0
+	var t := 0.0
+	for i in 7200:  # half an hour of the night
+		gate.tick(0.25)
+		t += 0.25
+		za.update(at, "riverside", "", false, 21 * 60.0, 0.0, 0.25)
+		if za.stats.emitted != emitted_before:
+			emitted_before = za.stats.emitted
+			if za.last_emitted == "zone/residential_dog":
+				dogs.append([t, za.last_file])
+	assert_gte(dogs.size(), 5, "a dog now and then over half an hour")
+	assert_lte(dogs.size(), int(1800.0 / AudioZones.emit_again("zone/residential_dog")) + 1, "but not on and on")
+	var files := {}
+	for k in dogs.size():
+		files[dogs[k][1]] = true
+		assert_true(String(dogs[k][1]).begins_with("zone/dog_barking_"))
+		if k > 0:
+			assert_ne(dogs[k][1], dogs[k - 1][1], "never the same recording twice running")
+			assert_gte(float(dogs[k][0]) - float(dogs[k - 1][0]), AudioZones.emit_again("zone/residential_dog") - 0.01, "rested between")
+	assert_gte(files.size(), 3, "the recordings shared out")
+	assert_eq(za.get_children().filter(func(c: Node) -> bool: return c is AudioStreamPlayer2D and String(c.name).begins_with("ZoneEmitter")).size(),
+		ZoneAudio.EMITTERS, "two players at most")
+
+
+## City Has a Voice: the user's recordings committed in this repository's custom/audio/ - every one read and in its
+## place (the beds by night and day, the 24-bit railway bed, the four of each one-shot), the commercial night bed's seam
+## smoothed. (Skipped if they are not in this checkout.)
+func test_the_users_recordings_in_this_repository() -> void:
+	var r := AssetResolver.new(ProjectSettings.globalize_path("res://custom"))
+	if r.variant_files("zone/residential_dog").is_empty():
+		pending("the user's recordings are not in this checkout")
+		return
+	var za := ZoneAudio.new()
+	add_child_autofree(za)
+	za.setup(r)
+	assert_eq(za.stats.beds, 8, "six zone beds and two room beds")
+	for k in AudioZones.KINDS + AudioZones.ROOMS:
+		assert_true(za.has_bed(k), k)
+		var s: AudioStream = (za.get_node("Zone_" + k) as AudioStreamPlayer).stream
+		assert_gt(s.get_length(), 20.0, k)
+	assert_eq(String(za.get_node("Zone_residential").get_meta("sound")), "ambience/zone_residential_night")
+	assert_eq(String(za.get_node("Zone_business").get_meta("sound")), "ambience/zone_room_business")
+	assert_eq(String(za.get_node("Zone_apartment").get_meta("sound")), "ambience/zone_apartment")
+	assert_eq(za.stats.seams, 1, "the commercial night bed's ends blended")
+	assert_true((za.get_node("Zone_commercial") as AudioStreamPlayer).stream.has_meta("seam_smoothed"))
+	for n in ["zone/residential_dog", "zone/residential_window", "zone/residential_radio"]:
+		var files := r.variant_files(n)
+		assert_eq(files.size(), 4, n)
+		for f in files:
+			assert_true(bool(f.custom))
+			assert_not_null(r.find_audio(String(f.name)), String(f.path))
+	za.daylight_override = 1.0
+	for i in 20:
+		za.update(Vector2(1900, 600), "riverside", "", false, 21 * 60.0, 0.0, 0.25)
+	assert_eq(za.stats.day_beds, 4, "residential, commercial, industrial and waterfront by day")
 
 
 func _wav_bytes(samples: int) -> PackedByteArray:

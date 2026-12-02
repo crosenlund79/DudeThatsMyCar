@@ -223,6 +223,26 @@ pages. `ZoneAudio`'s beds and one-shot play through the street's bus, pause with
 under speech (`duck_db`, set by main with the soundscape's duck); a supplied waterfront bed sets the
 soundscape's `river_cover`.
 
+**The City Has a Voice (after Soundscape Preparation): the user's recordings and the gaps filled.**
+`src/audio/audio_variants.gd` (`AudioVariants`, pure: the names one zone sound may be supplied under -
+its own and `ALIASES`, numbered `_1`...`_12`, `_night` / `_day` - and picking one recording, never the
+same twice running), `loop_seam.gd` (`LoopSeam`: a WAV bed's jumping loop seam blended in memory, only
+its two ends read) and `bed_level.gd` (`BedLevel`: a far-too-quiet WAV bed brought part way up in
+memory). `AssetResolver.variant_files` finds the files once a session (the user's in `custom/audio/`
+first; when any supplies a sound nothing shipped is used for it); `audio_status(name, true)` lists
+them fresh for the Audio Debug and the manifest (`AudioCatalogue.VARIANT_GROUPS`: zone beds,
+one-shots, cues - the voices and taunts keep the one-name lookup). `ZoneAudio` keeps one player per
+bed for the night (or any time) and, from the first daylight (`AudioZones.daylight`; the nights are
+dark through), one for the day, both looping for good and cross-faded by equal power
+(`daylight_override` for listening); one-shots from a zone chosen by weight, a sound that has rested
+(`AudioZones.emit_again`) and one of its recordings, on two players; `street_cover()` to
+`Soundscape.street_cover` (the street's hum steps back under strong supplied beds, as the river's
+under the waterfront bed). Main sets `ZoneAudio` up after the soundscape, so its beds use the
+street's bus (they had fallen back to Ambience, without the indoor low-pass). Fourteen hooks ship
+recordings generated with ElevenLabs under their own names (`AudioCatalogue.GENERATED`;
+`assets/audio/zone/`, `assets/audio/cues/`; originals and record in `assets/audio/_inbox/elevenlabs/`).
+Scene tests run with an empty override folder (`city_test.gd`), whatever is in the project's `custom/`.
+
 ## 8. The save
 
 - One JSON file (`user://chicago1932_save.json`); written after deals, hands, films, on sleeping and

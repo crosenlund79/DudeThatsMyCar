@@ -434,6 +434,10 @@ func _sound_zones() -> Array:
 				game.modals.open_menu(false)
 				return _said(ad.force_zone(String(k)), true)))
 	out.append(_tool("audio_zone_off", "The zones as they are", func() -> Dictionary: return _said(ad.force_zone(""))))
+	# City Has a Voice: the beds' night and day versions
+	out.append(_tool("audio_time_night", "Zone beds by night", func() -> Dictionary: return _said(ad.set_time_of_day(0.0))))
+	out.append(_tool("audio_time_day", "Zone beds by day", func() -> Dictionary: return _said(ad.set_time_of_day(1.0))))
+	out.append(_tool("audio_time_clock", "Zone beds by the clock", func() -> Dictionary: return _said(ad.set_time_of_day(-1.0))))
 	for k in AudioZones.KINDS:
 		out.append(_tool("audio_go_" + String(k), "Go where the %s zone is strongest" % k, func() -> Dictionary:
 			var spot := ad.zone_spot(String(k))
@@ -456,4 +460,12 @@ func _hear(groups: Array) -> Array:
 		var name := String(e.name)
 		var word := String(words.get(name, ""))
 		out.append(_tool("audio_hear_" + name, "%s   - %s" % [name, word], func() -> Dictionary: return _said(ad.preview(name))))
+		# City Has a Voice: each variation and night / day version on its own
+		if String(e.group) in AudioCatalogue.VARIANT_GROUPS:
+			var files := game.resolver.variant_files(name)
+			if files.size() > 1:
+				for f in files:
+					var file := String(f.name)
+					var tag := String(f.path).get_file() + (" (%s)" % f.time if String(f.time) != "" else "")
+					out.append(_tool("audio_hear_" + file + "#v", "   %s" % tag, func() -> Dictionary: return _said(ad.preview(name, file))))
 	return out

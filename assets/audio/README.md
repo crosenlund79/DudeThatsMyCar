@@ -88,6 +88,75 @@ first 0.25 s are digital silence; the step between the last and the first sample
 is 0.0000055 (about −105 dB), so the loop cannot click; peak level 0.993 (no clipping added). The game
 loops the whole file; the join is the song ending in silence and starting again after a short breath.
 
+## The City Has a Voice (2026-12-02)
+
+### The user's environmental recordings (`custom/audio/`)
+
+Uploaded by the user to `main` and taken onto the working branch byte for byte (the SHA-256 below is the uploaded
+file's). They are overrides in `custom/audio/` - never modified, renamed or converted - and are found by the naming
+convention in `src/audio/audio_variants.gd` (night / day versions, numbered variations, the names they were made under).
+All are 48 kHz stereo WAV, 16-bit except `zone_railway.wav` (24-bit, read by Godot as 16-bit).
+
+| File | SHA-256 | Serves |
+| --- | --- | --- |
+| `custom/audio/ambience/zone_apartment.wav` | `159a4393f90c7818f76c8439b767fb7a043475408dce5e804cb0184786c32a31` | `ambience/room_apartment` (any time) |
+| `custom/audio/ambience/zone_commercial_day.wav` | `61a8e7a2f8b02ee74052355e783589e95b7dce9c9cd0f96f9dc22501e9d4ade1` | `ambience/zone_commercial` (day) |
+| `custom/audio/ambience/zone_commercial_night.wav` | `c416dbb8c6900813b7123b04a9c0f74194f223308ab3957383681cb8e68c1a73` | `ambience/zone_commercial` (night) |
+| `custom/audio/ambience/zone_industrial_day.wav` | `6578ef9ca2a31351ca133358ac5d42317b87d8a03b189e2af0b67ce331e5794a` | `ambience/zone_industrial` (day) |
+| `custom/audio/ambience/zone_industrial_night.wav` | `2cd2906ad6d5128c5f2d71f649e1c76f50d5a87c3ad61f7a74c5411c44994c26` | `ambience/zone_industrial` (night) |
+| `custom/audio/ambience/zone_nightlife_night.wav` | `d75e0f5f3d2b5bb2985230553edd873852fb9f89f0ef98b3f3e76ac9deaa294e` | `ambience/zone_nightlife` (night) |
+| `custom/audio/ambience/zone_railway.wav` | `6c3bb55b870521f057ee47000c51d48fe5dc469fd903e32550ddd15ecb98e3cb` | `ambience/zone_railway` (any time) |
+| `custom/audio/ambience/zone_residential_day.wav` | `95a90d3b11e576908489c89289a17d0ea5fdf3bd0271ab69ad1d1c67325daed3` | `ambience/zone_residential` (day) |
+| `custom/audio/ambience/zone_residential_night.wav` | `fa07db10f87458a92fb12f27a55dd905ae7fbfbfeee4c801d31bb1ec86863924` | `ambience/zone_residential` (night) |
+| `custom/audio/ambience/zone_room_business.wav` | `af2508ddbecb911a7bbf4be3be4bf34b8de7c92a8de5ec5d454abfe2accb81ba` | `ambience/room_business` (any time) |
+| `custom/audio/ambience/zone_waterfront_day.wav` | `c8f2153a9d0ead0fcb6e94891a32a89fbdbe3287c405693df081956b9862484d` | `ambience/zone_waterfront` (day) |
+| `custom/audio/ambience/zone_waterfront_night.wav` | `167e5ce1764173f29a2c59a93d1ff0b9a86677d14e4763703a8a7294c20e0b9d` | `ambience/zone_waterfront` (night) |
+| `custom/audio/zone/dog_barking_1.wav` | `196abce2996ca6b385d1b471fe0b603013e44210fb0d52fa8b047117ddd710d5` | `zone/residential_dog` (one of four) |
+| `custom/audio/zone/dog_barking_2.wav` | `2485b5a122267208455f92e748e2a2b919f8cb810ea08fd286cee0456b683e4d` | `zone/residential_dog` (one of four) |
+| `custom/audio/zone/dog_barking_3.wav` | `ebabef6ab4335add4b7785017c998af5d8d042f236b36b84305048ebcce8cb7a` | `zone/residential_dog` (one of four) |
+| `custom/audio/zone/dog_barking_4.wav` | `45e75be8a26a650409975725f6028cab1d1c397489efab9169a5a7037c909fe7` | `zone/residential_dog` (one of four) |
+| `custom/audio/zone/radio_playing_1.wav` | `8ce1509045938f74eb99adf904e7bd6ad0bda47c20786259d0eb77e8d48baf84` | `zone/residential_radio` (one of four) |
+| `custom/audio/zone/radio_playing_2.wav` | `397d08813d119f50ad971b871acbacbceabe947d70218e436352dffd8830e4dc` | `zone/residential_radio` (one of four) |
+| `custom/audio/zone/radio_playing_3.wav` | `5f76dde8731badefce4fe244366b9f5e94ba7952ae569321a3f3cc59452b5635` | `zone/residential_radio` (one of four) |
+| `custom/audio/zone/radio_playing_4.wav` | `1cd8cb12b94dd0d3e067d327e4bf92c336ca0120fe824b763494742a1e1b43b6` | `zone/residential_radio` (one of four) |
+| `custom/audio/zone/windows_slam_1.wav` | `03ccce7e067cd1dc50be445f408a1afacd79a4cb7f3a438f4463e44bb32aeb5d` | `zone/residential_window` (one of four) |
+| `custom/audio/zone/windows_slam_2.wav` | `b34e1b762a3b345a7ab0907fd88b0c4c9a6429c643bf5d02052cdfb0025e9171` | `zone/residential_window` (one of four) |
+| `custom/audio/zone/windows_slam_3.wav` | `4b73a8b963fc4c476daf06c820df25302aee6f516d4c2932c8d87c62b84b8b61` | `zone/residential_window` (one of four) |
+| `custom/audio/zone/windows_slam_4.wav` | `8c38fa752689d879f9071eac2d9919310603bf291cda0123f629c6a0e7b3de99` | `zone/residential_window` (one of four) |
+
+Measured (mean / peak): the commercial, industrial and railway beds about -22 / -1 dB; the residential, nightlife,
+waterfront and room beds -37 to -44 / -17 to -25 dB - brought part way up where they play (`BedLevel`), never in the
+file; `zone_commercial_night` drops 9 dB from its start to its end, so its loop is blended over 0.5 s where it plays
+(`LoopSeam`); the others' ends meet.
+
+### Generated with ElevenLabs (`assets/audio/zone/`, `assets/audio/cues/`)
+
+For the hooks that had a trigger in the game and no recording, from the user's ElevenLabs account (sound-generation API,
+default sound-effects model, MP3 44.1 kHz 192 kbps). The originals and `generation_log.json` (prompt, length, credits
+for each request) are in `_inbox/elevenlabs/` and never modified. The game plays copies made with ffmpeg: mono,
+44.1 kHz, OGG Vorbis q6, the leading silence below -50 dB and trailing silence below -60 dB trimmed (20 ms fade in at
+the trim), peaks taken down to -1 dBFS where they were higher (never raised). Total: 458 credits.
+
+| Shipped as | Original | Credits |
+| --- | --- | --- |
+| `zone/commercial_shutter.ogg` | `_inbox/elevenlabs/zone__commercial_shutter.mp3` | 33 |
+| `zone/commercial_cart.ogg` | `_inbox/elevenlabs/zone__commercial_cart.mp3` | 44 |
+| `zone/industrial_clank.ogg` | `_inbox/elevenlabs/zone__industrial_clank.mp3` | 28 |
+| `zone/industrial_steam.ogg` | `_inbox/elevenlabs/zone__industrial_steam.mp3` | 28 |
+| `zone/industrial_whistle.ogg` | `_inbox/elevenlabs/zone__industrial_whistle.mp3` | 44 |
+| `zone/waterfront_horn.ogg` | `_inbox/elevenlabs/zone__waterfront_horn.mp3` | 44 |
+| `zone/waterfront_splash.ogg` | `_inbox/elevenlabs/zone__waterfront_splash.mp3` | 22 |
+| `zone/nightlife_laugh.ogg` | `_inbox/elevenlabs/zone__nightlife_laugh.mp3` | 33 |
+| `zone/nightlife_taxi.ogg` | `_inbox/elevenlabs/zone__nightlife_taxi.mp3` | 44 |
+| `zone/railway_whistle.ogg` | `_inbox/elevenlabs/zone__railway_whistle.mp3` | 44 |
+| `zone/railway_couplings.ogg` | `_inbox/elevenlabs/zone__railway_couplings.mp3` | 33 |
+| `cues/cab_away.ogg` | `_inbox/elevenlabs/cues__cab_away.mp3` | 33 |
+| `cues/journal_follow.ogg` | `_inbox/elevenlabs/cues__journal_follow.mp3` | 11 |
+| `cues/light_switch.ogg` | `_inbox/elevenlabs/cues__light_switch_candidate2.mp3` | 11 |
+
+`_inbox/elevenlabs/cues__light_switch.mp3` is the first light-switch candidate, kept but not used: it came back
+near-silent (peak -57 dBFS).
+
 ## Templates
 
 Everything else here is a Claude-made `template_` sound: the M002 effects (`tools/template_audio/make_audio.py`),

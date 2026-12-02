@@ -12,6 +12,10 @@ extends RefCounted
 ## Any of them is replaced or supplied by a file of the same name in
 ## custom/audio/ (OGG, WAV or MP3), read at the next start. Pure, but for
 ## `status`, which looks at the files.
+## City Has a Voice: a hook may also ship a recording generated with
+## ElevenLabs (GENERATED, "generated"), and any sound may be supplied as
+## numbered variations, night and day versions or under an alias
+## (AudioVariants) - `status` counts them all and lists the files.
 
 const GROUPS := [
 	["music", "Music"],
@@ -44,7 +48,7 @@ const OVERLAPS := {
 	"ambience/zone_commercial": "Sits over `ambience/street_night`: leave general traffic hum out of it.",
 	"ambience/zone_industrial": "Sits over `ambience/street_night`: leave general traffic hum out of it.",
 	"ambience/zone_nightlife": "Near the Copper Owl its song and crowd come through the walls, near the Paradise its band: keep music out of this bed or it will clash with them.",
-	"ambience/zone_railway": "In Canal Market the El has its own rumble (`fx/el_train`) when a train passes: keep this bed to the rails' hum and signals. Note: the zone also follows the streetcar tracks down Marlowe Avenue in the ward (as strong as the yards' sidings), so this bed and the railway one-shots would be heard on the ward's high street too.",
+	"ambience/zone_railway": "In Canal Market the El has its own rumble (`fx/el_train`) when a train passes: keep this bed to the rails' hum and signals. The zone follows the streetcar tracks in the ward, Halloran Square and elsewhere only faintly and close by (AudioZones.STREETCAR_WEIGHT): this bed as a low hum there, the railway one-shots only by the yards' sidings and the El.",
 	"zone/waterfront_horn": "The same idea as `ambience/foghorn` (a tug on the river; the template still plays): make the two alike or replace both.",
 	"zone/nightlife_taxi": "Close to `ambience/horn` (a car horn streets away), which still plays: vary them.",
 	"zone/residential_radio": "A dance band from a window: keep it short and thin so it never competes with the clubs' music.",
@@ -52,6 +56,19 @@ const OVERLAPS := {
 	"ambience/foghorn": "Shares its job with the hook `zone/waterfront_horn` once that is supplied.",
 	"ambience/horn": "Shares its job with the hook `zone/nightlife_taxi` once that is supplied.",
 }
+
+## City Has a Voice: hooks that ship a recording generated with ElevenLabs
+## (res://assets/audio/<name>.ogg; the generated originals, their prompts and
+## credits in assets/audio/_inbox/elevenlabs/). A file in custom/audio/ still
+## replaces each.
+const GENERATED := ["zone/commercial_shutter", "zone/commercial_cart", "zone/industrial_clank", "zone/industrial_steam",
+	"zone/industrial_whistle", "zone/waterfront_horn", "zone/waterfront_splash", "zone/nightlife_laugh",
+	"zone/nightlife_taxi", "zone/railway_whistle", "zone/railway_couplings", "cues/cab_away", "cues/light_switch",
+	"cues/journal_follow"]
+
+## The groups whose sounds are found under the naming convention (AudioVariants:
+## numbered variations, night / day, aliases) - the zones' beds, one-shots and cues.
+const VARIANT_GROUPS := ["zone_beds", "zone_oneshots", "cues"]
 
 ## The user's recordings that ship under their own names (not templates).
 const RECORDINGS := ["music/copper_owl_jazz", "voice/danny_opening", "voice/augie_greeting", "voice/rourke_greeting",
@@ -158,16 +175,17 @@ static func format_of(e: Dictionary) -> String:
 ## The sound's state with `resolver` (AssetResolver.audio_status) and a short
 ## word for it: "custom" (the user's file, heard), "custom (next start)",
 ## "unreadable" (a custom file that cannot be played: the shipped one, or
-## nothing, is heard), "template", "recording", or "no file" (a hook waiting).
+## nothing, is heard), "template", "recording", "generated" (ElevenLabs,
+## ships) or "no file" (a hook waiting).
 static func status(e: Dictionary, resolver: AssetResolver) -> Dictionary:
-	var s := resolver.audio_status(String(e.name))
+	var s := resolver.audio_status(String(e.name), String(e.group) in VARIANT_GROUPS)
 	var word := ""
 	if s.readable:
 		word = "custom (next start)" if s.pending else "custom"
 	elif s.custom != "":
 		word = "unreadable"
 	elif s.packaged != "":
-		word = "recording" if e.kind == "recording" else "template"
+		word = "recording" if e.kind == "recording" else ("generated" if String(e.name) in GENERATED else "template")
 	else:
 		word = "no file"
 	s["word"] = word
@@ -176,8 +194,8 @@ static func status(e: Dictionary, resolver: AssetResolver) -> Dictionary:
 
 ## Counts of the words over every entry.
 static func summary(resolver: AssetResolver) -> Dictionary:
-	var out := {"sounds": 0, "template": 0, "recording": 0, "custom": 0, "custom (next start)": 0, "unreadable": 0,
-		"no file": 0, "hooks": 0}
+	var out := {"sounds": 0, "template": 0, "recording": 0, "generated": 0, "custom": 0, "custom (next start)": 0,
+		"unreadable": 0, "no file": 0, "hooks": 0}
 	for e in entries():
 		out.sounds += 1
 		if e.kind == "hook":

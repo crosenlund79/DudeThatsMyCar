@@ -1,8 +1,9 @@
 # Audio manifest - every sound the game knows
 
 Generated from `src/audio/audio_catalogue.gd` (which reads `AssetCatalog.AUDIO`, `AudioZones`, `ExchangeBook`
-and `PokerTaunts`) by `tests/support/audio_manifest_writer.gd`; do not edit by hand. The status column says
-what ships with the game; the developer tools write the same list with what is in your `custom/audio/` now.
+and `PokerTaunts`) and the files in this repository - what ships in `assets/audio/` and the user's recordings
+committed in `custom/audio/` - by `tests/support/audio_manifest_writer.gd`; do not edit by hand. The developer
+tools write the same list with what is in the `custom/audio/` folder the game is using.
 
 ## Supplying a sound
 
@@ -11,17 +12,32 @@ what ships with the game; the developer tools write the same list with what is i
   starts: restart after adding or changing a file. Nothing else to change: no code, no import.
 - Formats: OGG Vorbis (preferred), WAV (PCM) or MP3. If two exist for one sound, `.ogg` wins, then `.wav`, then `.mp3`.
   A file that cannot be read is skipped with a warning and the shipped sound (or silence, for a hook) is heard.
+- Several recordings of one zone sound (a bed, a one-shot, a cue): number them - `zone/residential_dog_1.wav` ...
+  `_12` (gaps allowed). The game
+  picks one at random each time and never the same one twice running. The plain name (`residential_dog.wav`)
+  counts as one more.
+- Night and day: `ambience/zone_residential_night.wav` and `ambience/zone_residential_day.wav` (each may be numbered
+  too). A file with neither is for any time; with only one of them, it is heard at both. The beds cross-fade
+  with the daylight (`AudioZones.daylight`); the game's nights (19:30 - 05:30) are all night.
+- Other names: a few hooks also take the names recordings were made under (`AudioVariants.ALIASES`), shown as
+  *Also* below - e.g. `zone/dog_barking_1.wav` serves `zone/residential_dog`.
+- Your files in `custom/audio/` always come first: when any of them supplies a sound, nothing that ships is used
+  for it.
 - A *template* is a synthesised placeholder: your file replaces it. A *user's recording* ships under its own name
   (the originals stay untouched in `assets/audio/_inbox/`); a file in `custom/audio/` replaces it the same way.
-  A *hook* is wired into the game and silent until a file exists.
-- Loops repeat over the whole file: make them seamless, with no silence at either end. One-shots: trim the
-  silence at the start. One-shots heard from a place in the street are best mono (the game places them).
+  *Generated (ElevenLabs)* ships under its own name too (originals, prompts and credits in
+  `assets/audio/_inbox/elevenlabs/`). A *hook* is wired into the game and silent until a file exists.
+- Loops repeat over the whole file: make them seamless, with no silence at either end (a WAV bed whose ends do
+  not meet is blended over half a second where it is played: `LoopSeam`). One-shots: trim the silence at the
+  start. One-shots heard from a place in the street are best mono (the game places them).
 - Levels: the game sets each sound's level, its fall-off and its muffling indoors; master at a normal, even level
-  (peaks about -1 dBFS, no heavy limiting) and let the Audio Debug's readout show how it sits in the mix.
+  (peaks about -1 dBFS, no heavy limiting) and let the Audio Debug's readout show how it sits in the mix. Quiet
+  recordings are never raised; a few loud one-shots are trimmed (`AudioZones.TRIM_DB`).
 - Volume levels: each sound plays on one of the player's levels (Music, Ambience, Effects, Voice, Engine; and
   Master over all) and follows its setting.
 - Listening: switch the developer tools on (Esc > Developer tools) - the *Hear:* pages play any sound as its
-  file is now on disk (no restart needed to audition a replacement); *Sound: the zones* puts a zone around Danny;
+  file is now on disk (no restart needed to audition a replacement), each numbered variation and day / night
+  version on its own; *Sound: the zones* puts a zone around Danny and switches the beds between night and day;
   *Sound: mute a layer* / *hear one layer alone* and the on-screen readout isolate what you are working on;
   *Back to the normal mix* undoes it all.
 
@@ -30,7 +46,9 @@ what ships with the game; the developer tools write the same list with what is i
 211 sounds in 13 groups:
 - template: 64
 - user's recording: 8
-- hook - no file: 139
+- generated (ElevenLabs): 14
+- hook - no file: 114
+- custom file: 11
 
 ## Music
 
@@ -146,44 +164,44 @@ what ships with the game; the developer tools write the same list with what is i
 
 ## Zone and room beds (hooks)
 
-| File (`custom/audio/<name>.ogg`) | Plays | Level | Status | What it is |
-| --- | --- | --- | --- | --- |
-| `ambience/zone_residential` | loop | Ambience | **hook - no file** | Zone bed, residential: a quiet block of flats at night: a radio through a window, a baby, a door, distant traffic (loop, 30-90 s) **Overlap:** Sits over `ambience/street_night` (the city's distant traffic, everywhere outdoors): leave general traffic hum out of it. |
-| `ambience/zone_commercial` | loop | Ambience | **hook - no file** | Zone bed, commercial: shopfronts and the market after dark: shutters, a cart, voices at a counter (loop, 30-90 s) **Overlap:** Sits over `ambience/street_night`: leave general traffic hum out of it. |
-| `ambience/zone_industrial` | loop | Ambience | **hook - no file** | Zone bed, industrial: the yards: a shed's machinery, steam, iron on iron, far off (loop, 30-90 s) **Overlap:** Sits over `ambience/street_night`: leave general traffic hum out of it. |
-| `ambience/zone_waterfront` | loop | Ambience | **hook - no file** | Zone bed, waterfront: the river and the canal: water against pilings, a rope creaking, a gull (loop, 30-90 s) **Overlap:** Takes over from `ambience/river` where it is strong: the river's bed steps back as this one comes in (never both at full). |
-| `ambience/zone_nightlife` | loop | Ambience | **hook - no file** | Zone bed, nightlife: outside the clubs and hotels: muffled music, a crowd, cabs pulling up (loop, 30-90 s) **Overlap:** Near the Copper Owl its song and crowd come through the walls, near the Paradise its band: keep music out of this bed or it will clash with them. |
-| `ambience/zone_railway` | loop | Ambience | **hook - no file** | Zone bed, railway: by the tracks and under the El: a hum in the rails, a signal bell, far-off wheels (loop, 30-90 s) **Overlap:** In Canal Market the El has its own rumble (`fx/el_train`) when a train passes: keep this bed to the rails' hum and signals. Note: the zone also follows the streetcar tracks down Marlowe Avenue in the ward (as strong as the yards' sidings), so this bed and the railway one-shots would be heard on the ward's high street too. |
-| `ambience/room_business` | loop | Ambience | **hook - no file** | Room bed, business: inside an ordinary shop, lunchroom, office or workshop: a clock, a radiator, the street through the glass (loop) |
-| `ambience/room_apartment` | loop | Ambience | **hook - no file** | Room bed, apartment: inside a tenement hall or a flat: pipes, a neighbour through the wall, a creaking stair (loop) |
+| File (`custom/audio/<name>.ogg`) | Plays | Level | Status | Files in use (source, time) | What it is |
+| --- | --- | --- | --- | --- | --- |
+| `ambience/zone_residential` | loop | Ambience | **custom file** | 2 variations: `custom/audio/ambience/zone_residential_night.wav` (user's recording, night)<br>`custom/audio/ambience/zone_residential_day.wav` (user's recording, day) | Zone bed, residential: a quiet block of flats at night: a radio through a window, a baby, a door, distant traffic (loop, 30-90 s) **Overlap:** Sits over `ambience/street_night` (the city's distant traffic, everywhere outdoors): leave general traffic hum out of it. |
+| `ambience/zone_commercial` | loop | Ambience | **custom file** | 2 variations: `custom/audio/ambience/zone_commercial_night.wav` (user's recording, night)<br>`custom/audio/ambience/zone_commercial_day.wav` (user's recording, day) | Zone bed, commercial: shopfronts and the market after dark: shutters, a cart, voices at a counter (loop, 30-90 s) **Overlap:** Sits over `ambience/street_night`: leave general traffic hum out of it. |
+| `ambience/zone_industrial` | loop | Ambience | **custom file** | 2 variations: `custom/audio/ambience/zone_industrial_night.wav` (user's recording, night)<br>`custom/audio/ambience/zone_industrial_day.wav` (user's recording, day) | Zone bed, industrial: the yards: a shed's machinery, steam, iron on iron, far off (loop, 30-90 s) **Overlap:** Sits over `ambience/street_night`: leave general traffic hum out of it. |
+| `ambience/zone_waterfront` | loop | Ambience | **custom file** | 2 variations: `custom/audio/ambience/zone_waterfront_night.wav` (user's recording, night)<br>`custom/audio/ambience/zone_waterfront_day.wav` (user's recording, day) | Zone bed, waterfront: the river and the canal: water against pilings, a rope creaking, a gull (loop, 30-90 s) **Overlap:** Takes over from `ambience/river` where it is strong: the river's bed steps back as this one comes in (never both at full). |
+| `ambience/zone_nightlife` | loop | Ambience | **custom file** | `custom/audio/ambience/zone_nightlife_night.wav` (user's recording, night) | Zone bed, nightlife: outside the clubs and hotels: muffled music, a crowd, cabs pulling up (loop, 30-90 s) **Overlap:** Near the Copper Owl its song and crowd come through the walls, near the Paradise its band: keep music out of this bed or it will clash with them. |
+| `ambience/zone_railway` | loop | Ambience | **custom file** | `custom/audio/ambience/zone_railway.wav` (user's recording, any time) | Zone bed, railway: by the tracks and under the El: a hum in the rails, a signal bell, far-off wheels (loop, 30-90 s) **Overlap:** In Canal Market the El has its own rumble (`fx/el_train`) when a train passes: keep this bed to the rails' hum and signals. The zone follows the streetcar tracks in the ward, Halloran Square and elsewhere only faintly and close by (AudioZones.STREETCAR_WEIGHT): this bed as a low hum there, the railway one-shots only by the yards' sidings and the El. |
+| `ambience/room_business` | loop | Ambience | **custom file** | `custom/audio/ambience/zone_room_business.wav` (user's recording, any time) | Room bed, business: inside an ordinary shop, lunchroom, office or workshop: a clock, a radiator, the street through the glass (loop) *Also:* `ambience/zone_room_business` |
+| `ambience/room_apartment` | loop | Ambience | **custom file** | `custom/audio/ambience/zone_apartment.wav` (user's recording, any time) | Room bed, apartment: inside a tenement hall or a flat: pipes, a neighbour through the wall, a creaking stair (loop) *Also:* `ambience/zone_apartment`, `ambience/zone_room_apartment` |
 
 ## Zone one-shots (hooks)
 
-| File (`custom/audio/<name>.ogg`) | Plays | Level | Status | What it is |
-| --- | --- | --- | --- | --- |
-| `zone/residential_dog` | one-shot, from a place (mono) | Ambience | **hook - no file** | Residential zone: a dog barks a street away |
-| `zone/residential_window` | one-shot, from a place (mono) | Ambience | **hook - no file** | Residential zone: a window slams |
-| `zone/residential_radio` | one-shot, from a place (mono) | Ambience | **hook - no file** | Residential zone: a few bars of a dance band from an upstairs radio **Overlap:** A dance band from a window: keep it short and thin so it never competes with the clubs' music. |
-| `zone/commercial_shutter` | one-shot, from a place (mono) | Ambience | **hook - no file** | Commercial zone: a shop's shutter rolled down |
-| `zone/commercial_cart` | one-shot, from a place (mono) | Ambience | **hook - no file** | Commercial zone: a handcart's wheels on cobbles |
-| `zone/industrial_clank` | one-shot, from a place (mono) | Ambience | **hook - no file** | Industrial zone: iron dropped in a shed |
-| `zone/industrial_steam` | one-shot, from a place (mono) | Ambience | **hook - no file** | Industrial zone: a burst of steam |
-| `zone/industrial_whistle` | one-shot, from a place (mono) | Ambience | **hook - no file** | Industrial zone: a shift whistle, far off |
-| `zone/waterfront_horn` | one-shot, from a place (mono) | Ambience | **hook - no file** | Waterfront zone: a tug's horn on the river **Overlap:** The same idea as `ambience/foghorn` (a tug on the river; the template still plays): make the two alike or replace both. |
-| `zone/waterfront_splash` | one-shot, from a place (mono) | Ambience | **hook - no file** | Waterfront zone: something heavy into the water |
-| `zone/nightlife_laugh` | one-shot, from a place (mono) | Ambience | **hook - no file** | Nightlife zone: a burst of laughter from a doorway |
-| `zone/nightlife_taxi` | one-shot, from a place (mono) | Ambience | **hook - no file** | Nightlife zone: a cab's horn and a door **Overlap:** Close to `ambience/horn` (a car horn streets away), which still plays: vary them. |
-| `zone/railway_whistle` | one-shot, from a place (mono) | Ambience | **hook - no file** | Railway zone: a locomotive's whistle |
-| `zone/railway_couplings` | one-shot, from a place (mono) | Ambience | **hook - no file** | Railway zone: boxcars bumping together |
+| File (`custom/audio/<name>.ogg`) | Plays | Level | Status | Files in use (source, time) | What it is |
+| --- | --- | --- | --- | --- | --- |
+| `zone/residential_dog` | one-shot, from a place (mono) | Ambience | **custom file** | 4 variations: `custom/audio/zone/dog_barking_1.wav` (user's recording, any time)<br>`custom/audio/zone/dog_barking_2.wav` (user's recording, any time)<br>`custom/audio/zone/dog_barking_3.wav` (user's recording, any time)<br>`custom/audio/zone/dog_barking_4.wav` (user's recording, any time) | Residential zone: a dog barks a street away *Also:* `zone/dog_barking` |
+| `zone/residential_window` | one-shot, from a place (mono) | Ambience | **custom file** | 4 variations: `custom/audio/zone/windows_slam_1.wav` (user's recording, any time)<br>`custom/audio/zone/windows_slam_2.wav` (user's recording, any time)<br>`custom/audio/zone/windows_slam_3.wav` (user's recording, any time)<br>`custom/audio/zone/windows_slam_4.wav` (user's recording, any time) | Residential zone: a window slams *Also:* `zone/windows_slam`, `zone/window_slam` |
+| `zone/residential_radio` | one-shot, from a place (mono) | Ambience | **custom file** | 4 variations: `custom/audio/zone/radio_playing_1.wav` (user's recording, any time)<br>`custom/audio/zone/radio_playing_2.wav` (user's recording, any time)<br>`custom/audio/zone/radio_playing_3.wav` (user's recording, any time)<br>`custom/audio/zone/radio_playing_4.wav` (user's recording, any time) | Residential zone: a few bars of a dance band from an upstairs radio **Overlap:** A dance band from a window: keep it short and thin so it never competes with the clubs' music. *Also:* `zone/radio_playing` |
+| `zone/commercial_shutter` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/commercial_shutter.ogg` (ElevenLabs, any time) | Commercial zone: a shop's shutter rolled down |
+| `zone/commercial_cart` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/commercial_cart.ogg` (ElevenLabs, any time) | Commercial zone: a handcart's wheels on cobbles |
+| `zone/industrial_clank` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/industrial_clank.ogg` (ElevenLabs, any time) | Industrial zone: iron dropped in a shed |
+| `zone/industrial_steam` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/industrial_steam.ogg` (ElevenLabs, any time) | Industrial zone: a burst of steam |
+| `zone/industrial_whistle` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/industrial_whistle.ogg` (ElevenLabs, any time) | Industrial zone: a shift whistle, far off |
+| `zone/waterfront_horn` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/waterfront_horn.ogg` (ElevenLabs, any time) | Waterfront zone: a tug's horn on the river **Overlap:** The same idea as `ambience/foghorn` (a tug on the river; the template still plays): make the two alike or replace both. |
+| `zone/waterfront_splash` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/waterfront_splash.ogg` (ElevenLabs, any time) | Waterfront zone: something heavy into the water |
+| `zone/nightlife_laugh` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/nightlife_laugh.ogg` (ElevenLabs, any time) | Nightlife zone: a burst of laughter from a doorway |
+| `zone/nightlife_taxi` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/nightlife_taxi.ogg` (ElevenLabs, any time) | Nightlife zone: a cab's horn and a door **Overlap:** Close to `ambience/horn` (a car horn streets away), which still plays: vary them. |
+| `zone/railway_whistle` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/railway_whistle.ogg` (ElevenLabs, any time) | Railway zone: a locomotive's whistle |
+| `zone/railway_couplings` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | `assets/audio/zone/railway_couplings.ogg` (ElevenLabs, any time) | Railway zone: boxcars bumping together |
 
 ## Event cues (hooks)
 
-| File (`custom/audio/<name>.ogg`) | Plays | Level | Status | What it is |
-| --- | --- | --- | --- | --- |
-| `cues/cab_away` | one-shot | Effects | **hook - no file** | the cab pulls away after setting Danny down (Travel) |
-| `cues/light_switch` | one-shot | Effects | **hook - no file** | a light switched in an ordinary room (Buildings) |
-| `cues/journal_follow` | one-shot | Effects | **hook - no file** | a pencil mark: a job followed in the Journal (Casework) |
-| `cues/arrived` | one-shot | Effects | **hook - no file** | the followed job's door reached (RouteGuide) |
+| File (`custom/audio/<name>.ogg`) | Plays | Level | Status | Files in use (source, time) | What it is |
+| --- | --- | --- | --- | --- | --- |
+| `cues/cab_away` | one-shot | Effects | generated (ElevenLabs) | `assets/audio/cues/cab_away.ogg` (ElevenLabs, any time) | the cab pulls away after setting Danny down (Travel) |
+| `cues/light_switch` | one-shot | Effects | generated (ElevenLabs) | `assets/audio/cues/light_switch.ogg` (ElevenLabs, any time) | a light switched in an ordinary room (Buildings) |
+| `cues/journal_follow` | one-shot | Effects | generated (ElevenLabs) | `assets/audio/cues/journal_follow.ogg` (ElevenLabs, any time) | a pencil mark: a job followed in the Journal (Casework) |
+| `cues/arrived` | one-shot | Effects | **hook - no file** | none | the followed job's door reached (RouteGuide) |
 
 ## Street voices (hooks)
 
@@ -307,3 +325,43 @@ what ships with the game; the developer tools write the same list with what is i
 | `voice/poker/moe_lose_1` | one-shot | Voice | **hook - no file** | moe, lose: "Such is life." - resigned |
 | `voice/poker/moe_complain_1` | one-shot | Voice | **hook - no file** | moe, complain: "I should have stayed on the streetcar." - rueful, shaking his head |
 | `voice/poker/moe_danny_1` | one-shot | Voice | **hook - no file** | moe, at_danny: "You I should have watched closer." - dry respect |
+
+## Generated with ElevenLabs
+
+Sound effects for hooks that had no recording, made with the ElevenLabs sound-generation API (one candidate each;
+a second only where the first could not be used). The originals (MP3, 44.1 kHz) and their record are in
+`assets/audio/_inbox/elevenlabs/` (not imported by Godot); the game plays mono OGG copies with the leading silence
+trimmed, under `assets/audio/zone/` and `assets/audio/cues/`. Credits are as ElevenLabs reported for each request.
+
+| Hook | Requested | Credits | Prompt | Original | Note |
+| --- | --- | --- | --- | --- | --- |
+| zone/commercial_shutter | 3.0 s | 33 | A metal roll-down shop shutter pulled down and closing with a rattle and a clunk, heard across a city street at night | `zone__commercial_shutter.mp3` | used |
+| zone/commercial_cart | 4.0 s | 44 | A wooden handcart with iron-rimmed wheels rolling past over cobblestones | `zone__commercial_cart.mp3` | used |
+| zone/industrial_clank | 2.5 s | 28 | A heavy iron bar dropped onto a concrete floor inside a large factory shed, metallic clang with reverb, heard from outside | `zone__industrial_clank.mp3` | used |
+| zone/industrial_steam | 2.5 s | 28 | A short burst of steam venting from an industrial pipe in a factory yard, hiss | `zone__industrial_steam.mp3` | used |
+| zone/industrial_whistle | 4.0 s | 44 | A distant 1930s factory shift whistle, a single long steam whistle blast | `zone__industrial_whistle.mp3` | used |
+| zone/waterfront_horn | 4.0 s | 44 | A distant tugboat horn on a river at night, one long low blast | `zone__waterfront_horn.mp3` | used |
+| zone/waterfront_splash | 2.0 s | 22 | A heavy object falling from a wooden dock into river water, deep splash | `zone__waterfront_splash.mp3` | used |
+| zone/nightlife_laugh | 3.0 s | 33 | A short burst of laughter from a small group of adults in a doorway on a night street, slightly muffled | `zone__nightlife_laugh.mp3` | used |
+| zone/nightlife_taxi | 4.0 s | 44 | A 1930s taxi cab pulls up to the curb with a short horn toot, then a car door shuts | `zone__nightlife_taxi.mp3` | used |
+| zone/railway_whistle | 4.0 s | 44 | A distant steam locomotive whistle at night, two blasts | `zone__railway_whistle.mp3` | used |
+| zone/railway_couplings | 3.0 s | 33 | Railroad freight boxcars bumping together in a yard, heavy metal coupling clank | `zone__railway_couplings.mp3` | used |
+| cues/cab_away | 3.0 s | 33 | A 1930s car engine revs and the car pulls away from the curb and drives off down the street | `cues__cab_away.mp3` | used |
+| cues/light_switch | 0.5 s | 6 | A single click of an old 1930s toggle light switch | `cues__light_switch.mp3` | candidate 1: near-silent (peak -57 dBFS), technically unusable - not used |
+| cues/journal_follow | 1.0 s | 11 | A pencil making a quick check mark on paper | `cues__journal_follow.mp3` | used |
+| cues/light_switch | 1.0 s | 11 | A sharp, clear mechanical click of an old toggle light switch being flipped, close up, single click | `cues__light_switch_candidate2.mp3` | candidate 2 (the first was unusable) |
+
+Total: 458 credits.
+
+## Known limitations
+
+- Nothing here has been listened to by the tools: the development container has no sound output. Levels, trims
+  and intervals are set from the files' measured levels; the listening checks are in
+  `tests/manual/city_has_a_voice_checklist.md`.
+- The user's recordings in `custom/audio/` are overrides: an exported game hears them only with its `custom/`
+  folder copied next to the executable (as every override). Packaging them into the game is a separate step.
+- The zone beds are WAV files kept in memory once read (about 5 MB each; the day's only when daylight first comes).
+- The game is night only: the day's beds and the daylight cross-fade are heard only with the developer tools' time
+  of day (Sound: the zones) until daylight play exists.
+- `cues/arrived` (the followed job's door reached) has no recording: no sound was clearly right for it; it stays a
+  silent hook. No zone has a day-only one-shot, and the nightlife zone has no day bed (the night's is heard).

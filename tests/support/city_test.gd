@@ -56,6 +56,8 @@ func before_each() -> void:
 	main.callouts_enabled = callouts  # M012: nobody calls out unless the test is about it
 	main.street_talk_enabled = street_talk  # M016: nor do the street's exchanges start
 	main.quiet_streets = quiet_streets  # M008: the neighbouring districts' street life too
+	# City Has a Voice: the game as it ships, whatever is in the project's custom/ folder (the user's recordings)
+	main.override_root = OS.get_user_data_dir().path_join("tests_without_overrides/custom")
 	add_child_autofree(main)
 	if quiet_streets:
 		main.street.clear()

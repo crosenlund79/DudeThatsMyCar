@@ -1,0 +1,158 @@
+{
+ "generated_by": "ElevenLabs sound-generation API (default sound-effects model)",
+ "total_credits": 458,
+ "sounds": [
+  {
+   "hook": "zone/commercial_shutter",
+   "duration_s": 3.0,
+   "prompt": "A metal roll-down shop shutter pulled down and closing with a rattle and a clunk, heard across a city street at night",
+   "credits": 33,
+   "bytes": 73394,
+   "file": "zone__commercial_shutter.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/commercial_cart",
+   "duration_s": 4.0,
+   "prompt": "A wooden handcart with iron-rimmed wheels rolling past over cobblestones",
+   "credits": 44,
+   "bytes": 97845,
+   "file": "zone__commercial_cart.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/industrial_clank",
+   "duration_s": 2.5,
+   "prompt": "A heavy iron bar dropped onto a concrete floor inside a large factory shed, metallic clang with reverb, heard from outside",
+   "credits": 28,
+   "bytes": 60856,
+   "file": "zone__industrial_clank.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/industrial_steam",
+   "duration_s": 2.5,
+   "prompt": "A short burst of steam venting from an industrial pipe in a factory yard, hiss",
+   "credits": 28,
+   "bytes": 60856,
+   "file": "zone__industrial_steam.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/industrial_whistle",
+   "duration_s": 4.0,
+   "prompt": "A distant 1930s factory shift whistle, a single long steam whistle blast",
+   "credits": 44,
+   "bytes": 97845,
+   "file": "zone__industrial_whistle.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/waterfront_horn",
+   "duration_s": 4.0,
+   "prompt": "A distant tugboat horn on a river at night, one long low blast",
+   "credits": 44,
+   "bytes": 97845,
+   "file": "zone__waterfront_horn.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/waterfront_splash",
+   "duration_s": 2.0,
+   "prompt": "A heavy object falling from a wooden dock into river water, deep splash",
+   "credits": 22,
+   "bytes": 49571,
+   "file": "zone__waterfront_splash.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/nightlife_laugh",
+   "duration_s": 3.0,
+   "prompt": "A short burst of laughter from a small group of adults in a doorway on a night street, slightly muffled",
+   "credits": 33,
+   "bytes": 73394,
+   "file": "zone__nightlife_laugh.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/nightlife_taxi",
+   "duration_s": 4.0,
+   "prompt": "A 1930s taxi cab pulls up to the curb with a short horn toot, then a car door shuts",
+   "credits": 44,
+   "bytes": 97845,
+   "file": "zone__nightlife_taxi.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/railway_whistle",
+   "duration_s": 4.0,
+   "prompt": "A distant steam locomotive whistle at night, two blasts",
+   "credits": 44,
+   "bytes": 97845,
+   "file": "zone__railway_whistle.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:19 UTC"
+  },
+  {
+   "hook": "zone/railway_couplings",
+   "duration_s": 3.0,
+   "prompt": "Railroad freight boxcars bumping together in a yard, heavy metal coupling clank",
+   "credits": 33,
+   "bytes": 73394,
+   "file": "zone__railway_couplings.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:20 UTC"
+  },
+  {
+   "hook": "cues/cab_away",
+   "duration_s": 3.0,
+   "prompt": "A 1930s car engine revs and the car pulls away from the curb and drives off down the street",
+   "credits": 33,
+   "bytes": 73394,
+   "file": "cues__cab_away.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:20 UTC"
+  },
+  {
+   "hook": "cues/light_switch",
+   "duration_s": 0.5,
+   "prompt": "A single click of an old 1930s toggle light switch",
+   "credits": 6,
+   "bytes": 13208,
+   "file": "cues__light_switch.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:20 UTC",
+   "note": "candidate 1: near-silent (peak -57 dBFS), technically unusable - not used"
+  },
+  {
+   "hook": "cues/journal_follow",
+   "duration_s": 1.0,
+   "prompt": "A pencil making a quick check mark on paper",
+   "credits": 11,
+   "bytes": 25747,
+   "file": "cues__journal_follow.mp3",
+   "format": "mp3_44100_192",
+   "generated": "2026-12-02 02:20 UTC"
+  },
+  {
+   "hook": "cues/light_switch",
+   "duration_s": 1.0,
+   "prompt": "A sharp, clear mechanical click of an old toggle light switch being flipped, close up, single click",
+   "credits": 11,
+   "bytes": 25747,
+   "file": "cues__light_switch_candidate2.mp3",
+   "format": "mp3_44100_192",
+   "note": "candidate 2 (the first was unusable)",
+   "generated": "2026-12-02 02:20 UTC"
+  }
+ ]
+}

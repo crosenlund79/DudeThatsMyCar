@@ -47,24 +47,48 @@ func _init(p_game: Game) -> void:
 # ------------------------------------------------------------------ listening to one sound
 
 ## Plays sound `name` as its file is now (see above). Returns what is heard, in words.
-func preview(name: String) -> String:
+## City Has a Voice: `file` - one of its files by audio name (a numbered
+## variation, a night or day version; AudioVariants) - else its first.
+func preview(name: String, file := "") -> String:
 	var e := AudioCatalogue.find(name)
 	if e.is_empty():
 		return "No such sound: " + name
 	var st := AudioCatalogue.status(e, game.resolver)
-	var stream := game.resolver.fresh_audio(name, bool(e.loop))
+	var files: Array = st.get("files", [])
+	var chosen := {}
+	for f in files:
+		if file == "" or String(f.name) == file:
+			chosen = f
+			break
+	var stream := game.resolver.fresh_audio(String(chosen.name) if not chosen.is_empty() else name, bool(e.loop))
 	player.stop()
 	if stream == null:
 		previewing = ""
 		return "%s: no file yet. Put one at %s (.ogg, .wav or .mp3); the game uses it from the next start." % [
 			name, _short(game.resolver.audio_override_path(name, "ogg"))]
+	var blended := bool(e.loop) and String(e.group) == "zone_beds" and LoopSeam.apply(stream)
+	if blended:
+		AssetResolver.set_looping(stream)  # (its seam blended, as the game plays it)
 	player.stream = stream
 	player.bus = String(e.bus) if AudioServer.get_bus_index(String(e.bus)) >= 0 else "Master"
 	player.volume_db = 0.0
 	player.play()
-	previewing = name
-	var from := "your file %s" % _short(String(st.custom)) if st.readable else (
-		"the user's recording that ships" if e.kind == "recording" else "the template that ships")
+	previewing = name if chosen.is_empty() or files.size() == 1 else "%s (%s)" % [name, String(chosen.path).get_file()]
+	var from := ""
+	if not chosen.is_empty() and bool(chosen.custom):
+		from = "your file %s" % _short(String(chosen.path))
+	elif st.readable:
+		from = "your file %s" % _short(String(st.custom))
+	elif String(e.name) in AudioCatalogue.GENERATED:
+		from = "the recording generated with ElevenLabs that ships (%s)" % String(chosen.get("path", "")).trim_prefix("res://")
+	else:
+		from = "the user's recording that ships" if e.kind == "recording" else "the template that ships"
+	if files.size() > 1:
+		from += ", one of %d variations" % files.size()
+	if not chosen.is_empty() and String(chosen.time) != "":
+		from += ", the %s version" % String(chosen.time)
+	if blended:
+		from += ", its loop's ends blended as the game plays it"
 	var note := ""
 	if st.word == "unreadable":
 		note = "  Your file %s cannot be played: the shipped one is heard." % _short(String(st.custom))
@@ -100,8 +124,8 @@ func status_words() -> Dictionary:
 ## Counts of every sound by what is there, in words.
 func summary_text() -> String:
 	var s := AudioCatalogue.summary(game.resolver)
-	var parts := ["%d sounds: %d templates, %d recordings that ship, %d hooks with no file yet" % [s.sounds, s.template,
-		s.recording, s["no file"]]]
+	var parts := ["%d sounds: %d templates, %d recordings that ship, %d generated with ElevenLabs that ship, %d hooks with no file yet" % [
+		s.sounds, s.template, s.recording, s.generated, s["no file"]]]
 	parts.append("%d replaced or supplied in custom/audio/" % s.custom)
 	if s["custom (next start)"] > 0:
 		parts.append("%d new since the game started (heard from the next start)" % s["custom (next start)"])
@@ -139,6 +163,31 @@ func force_zone(kind: String) -> String:
 	return "The %s %s at full strength here%s: %s.%s" % [kind, "room" if kind in AudioZones.ROOMS else "zone",
 		", its one-shots in turn" if kind in AudioZones.KINDS else "", ", ".join(files),
 		"" if any else " Nothing of it is there yet (files read at the start): only silence to hear."]
+
+
+## City Has a Voice: the zones' beds by night (0), by day (1) or by the clock (-1), for listening.
+func set_time_of_day(light: float) -> String:
+	var za := game.zone_audio
+	if za == null:
+		return "No zone sounds in this game."
+	za.daylight_override = light
+	if light < 0.0:
+		return "The zones' beds by the clock again (the game's nights are night through)."
+	var time := "day" if light >= 0.5 else "night"
+	var own := []
+	var shared := []
+	for k in AudioZones.KINDS + AudioZones.ROOMS:
+		var logical: String = AudioZones.BEDS[k][0] if k in AudioZones.KINDS else AudioZones.ROOM_BEDS[k][0]
+		var files := game.resolver.variant_files(logical)
+		if files.is_empty():
+			continue
+		if files.any(func(f: Dictionary) -> bool: return f.time == time):
+			own.append(k)
+		else:
+			shared.append(k)
+	return "The zones' beds by %s (cross-fading over %d s). With a %s recording: %s. The same file at all hours: %s." % [
+		time, int(ZoneAudio.DAY_GLIDE), time, ", ".join(own) if not own.is_empty() else "none",
+		", ".join(shared) if not shared.is_empty() else "none"]
 
 
 ## Where zone `kind` is strongest, nearest Danny: {district, pos} - a spot
@@ -189,12 +238,13 @@ func toggle_solo(id: String) -> String:
 		layers.describe(), extra]
 
 
-## The normal mix: no layer muted or alone, no zone forced, no preview; the
-## player's own volume settings as they were.
+## The normal mix: no layer muted or alone, no zone forced, the time of day
+## by the clock, no preview; the player's own volume settings as they were.
 func normal() -> String:
 	layers.clear()
 	if game.zone_audio != null:
 		game.zone_audio.force("")
+		game.zone_audio.daylight_override = -1.0
 	player.stop()
 	previewing = ""
 	apply()
@@ -398,8 +448,10 @@ func readout() -> String:
 				ws.append("%s %.2f" % [k, float(za.weights[k])])
 		lines.append("Zones here: %s%s" % [", ".join(ws) if not ws.is_empty() else "none",
 			"   (forced: %s)" % za.forced if za.forced != "" else ""])
-		lines.append("Zone files: %d beds; one-shots %d played, %d held back; cues %d" % [za.stats.beds, za.stats.emitted,
-			za.stats.refused, za.stats.cues])
+		lines.append("Zone files: %d beds (+%d by day, %d seams smoothed); one-shots %d played, %d held back; cues %d" % [
+			za.stats.beds, za.stats.day_beds, za.stats.seams, za.stats.emitted, za.stats.refused, za.stats.cues])
+		lines.append("Time of day: %s (daylight %.2f%s)%s" % [AudioZones.time_of(za.daylight), za.daylight,
+			", forced" if za.daylight_override >= 0.0 else "", "   last one-shot: " + za.last_file if za.last_file != "" else ""])
 	if game.soundscape != null:
 		var g := game.soundscape.gate
 		lines.append("Street one-shots: %d played, %d held back (%d sounding)%s" % [g.stats.passed, g.stats.refused, g.sounding(),

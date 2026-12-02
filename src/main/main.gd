@@ -289,8 +289,7 @@ func _ready() -> void:
 	work_markers.setup(load(Hud.FONT_PATH), resolver)  # M016: with the painted marks
 	casework.attach(work_markers)
 	game.zone_audio = ZoneAudio.new()  # M016: the zones' sounds (where the user has supplied them)
-	add_child(game.zone_audio)
-	game.zone_audio.setup(resolver)
+	add_child(game.zone_audio)  # (set up once the soundscape has made the street's bus, below)
 	var route_dots := RouteDots.new()  # M016: the way to the job he follows, on the ground
 	add_child(route_dots)
 	route_guide.attach(route_dots)
@@ -415,6 +414,7 @@ func _ready() -> void:
 	# Soundscape Preparation: the layers for listening tests, the street's one-shot rules shared with the zones
 	soundscape.layers = game.audio_layers
 	voice.layers = game.audio_layers
+	game.zone_audio.setup(resolver)  # City Has a Voice: after the soundscape, so the zones' beds go through the street's bus
 	game.zone_audio.layers = game.audio_layers
 	game.zone_audio.gate = soundscape.gate
 	add_child(game.make(&"audio_debug", AudioDebug))  # the developer tools' Audio Debug
@@ -665,6 +665,7 @@ func _zone_listen(at: Vector2, delta: float) -> void:
 	za.duck_db = SoundscapeMix.DUCK_DB * soundscape.duck  # (under speech with the rest)
 	za.update(at, here, template, room != null, clock.minute, weather.rain_strength(), delta)
 	soundscape.river_cover = za.cover()  # a supplied waterfront bed takes over from the river's
+	soundscape.street_cover = za.street_cover()  # City Has a Voice: the street's hum gives way a little to the zones' beds
 
 
 func _update_view(delta: float) -> void:
