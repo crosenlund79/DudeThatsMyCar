@@ -219,6 +219,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Smoothness fix: physics interpolation is on in the project for the cars
+	# alone (Car); nothing else in the game is interpolated, as before.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	CityInput.ensure_actions()
 	game.police_rules = police_rules
 	game.gun_rules = gun_rules

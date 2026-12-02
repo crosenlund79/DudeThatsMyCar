@@ -71,7 +71,9 @@ func update_camera(delta: float) -> void:
 		return
 	var desired_look := (target_velocity() * lookahead_time).limit_length(max_lookahead)
 	_look = _look.lerp(desired_look, 1.0 - exp(-delta * 2.2))
-	var goal := target.global_position + _look
+	# Smoothness fix: a car is followed where it is drawn (between physics ticks)
+	var at := (target as Car).visual_position() if target is Car else target.global_position
+	var goal := at + _look
 	global_position = global_position.lerp(goal, 1.0 - exp(-delta * follow_rate))
 	_zoom = lerpf(_zoom, desired_zoom(), 1.0 - exp(-delta * zoom_rate))
 	zoom = Vector2(_zoom, _zoom)

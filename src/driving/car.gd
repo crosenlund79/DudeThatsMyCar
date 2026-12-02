@@ -43,9 +43,28 @@ var active := true
 var strikes_people := false
 ## People it has just struck and is passing (Walker -> seconds left).
 var _passing := {}
+## Smoothness fix: where the car stood at the end of the previous physics tick.
+var _prev_position := Vector2.ZERO
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var shadow: Sprite2D = $Shadow
+
+
+## Smoothness fix: the car moves in 60 Hz physics ticks, but is drawn between
+## them (physics interpolation, for the cars only), so it glides on screens of
+## any refresh rate. Presentation only: physics, collisions and handling read
+## global_position as always.
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	_prev_position = global_position
+
+
+## Where the car is drawn this frame: between the last two physics ticks, as
+## the engine interpolates it (the camera follows this, not the tick position).
+func visual_position() -> Vector2:
+	if not is_physics_interpolated_and_enabled():
+		return global_position
+	return _prev_position.lerp(global_position, Engine.get_physics_interpolation_fraction())
 
 
 func setup(p_vehicle: VehicleType, texture: Texture2D, paint_name: String = "") -> void:
@@ -82,6 +101,8 @@ func place(at: Transform2D) -> void:
 	global_position = at.origin
 	global_rotation = at.get_rotation()
 	clear_command()
+	_prev_position = global_position
+	reset_physics_interpolation()  # a jump, not a glide
 	if model != null:
 		model.position = global_position
 		model.heading = global_rotation
@@ -115,6 +136,7 @@ func speed() -> float:
 
 
 func _physics_process(_delta: float) -> void:
+	_prev_position = global_position
 	if not _passing.is_empty():
 		_pass_people(FIXED_STEP)
 	if model == null or not active:
