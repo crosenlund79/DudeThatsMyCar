@@ -3,12 +3,14 @@ extends "res://tests/support/city_test.gd"
 ## on screen, time runs, late at night he is told to go home (never forced),
 ## and sleeping in his bed brings the next evening with his money, bottles
 ## and rounds, a fresh night of deals, and the streets as they were.
+## M018: the clock shows the weekday and the part of the day; the reminder to
+## go to bed follows the hours he has been up (not the hour of the night).
 
 
 func test_the_night_begins_at_home_in_the_evening() -> void:
 	assert_eq(main.interiors.current.id, "home")
 	assert_eq(main.hud.place_label.text, "Your Flat")
-	assert_string_contains(main.hud.clock_label.text, "NIGHT 1")
+	assert_string_contains(main.hud.clock_label.text, "FRIDAY EVENING")
 	assert_string_contains(main.hud.clock_label.text, "7:30 PM")
 	assert_true(main.hud.clock_panel.visible)
 	assert_false(main.hud.home_label.visible)
@@ -19,9 +21,10 @@ func test_the_night_begins_at_home_in_the_evening() -> void:
 
 func test_late_at_night_he_is_told_to_go_home_but_not_forced() -> void:
 	main.clock.set_time(main.night_rules.home_minute)
+	main.clock.awake = float(main.night_rules.awake_drowsy)  # M018: up thirteen hours
 	await wait_process_frames(3)
-	assert_true(main.hud.home_label.visible, "GET HOME TO BED under the clock")
-	assert_string_contains(main.hud.notice_label.text, "home")
+	assert_true(main.hud.home_label.visible, "TIRED - GET SOME SLEEP under the clock")
+	assert_string_contains(main.hud.notice_label.text, "Bed's calling")
 	main.clock.set_time(main.night_rules.dawn_minute)
 	await wait_process_frames(3)
 	assert_string_contains(main.hud.notice_label.text, "Dawn")
@@ -69,5 +72,5 @@ func test_sleeping_brings_the_next_evening_and_keeps_what_he_carries() -> void:
 	assert_eq(main.interiors.current.id, "home", "waking at home")
 	assert_true(main.hud.wake_screen.visible, "a moment of black with the night's title")
 	await wait_process_frames(10)
-	assert_string_contains(main.hud.clock_label.text, "NIGHT 2")
+	assert_string_contains(main.hud.clock_label.text, "SATURDAY EVENING")
 	assert_false(main.hud.home_label.visible)

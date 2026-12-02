@@ -960,7 +960,10 @@ func _bed(step: String, context: Dictionary) -> Dictionary:
 		"hello":
 			var period := String(context.get("period", "evening"))
 			var line := "Only %s. The night's still young out there." % context.get("time", "")
-			if period == "dawn":
+			var small_hours := period == "night" and String(context.get("time", "")).ends_with("AM")
+			if period == "dawn" or (small_hours and float(context.get("minute", 0.0)) >= 24 * 60 + 3 * 60):
+				line = "The sky's going grey over the El. Time to turn in."
+			elif period == "dawn":
 				line = "The sky's going grey over the El. Time to turn in."
 			elif period == "morning" or period == "afternoon":
 				line = "Daylight round the edges of the blind. %s, and the city's at work." % context.get("time", "")
@@ -968,7 +971,7 @@ func _bed(step: String, context: Dictionary) -> Dictionary:
 				line = "%s. Your eyes are full of sand." % context.get("time", "")
 			var options: Array = []
 			for c in context.get("sleep_choices", []):  # M018: till morning, noon or evening
-				options.append({"id": "sleep_" + String(c.until), "text": c.text})
+				options.append({"id": "sleep" if c.until == "evening" else "sleep_" + String(c.until), "text": c.text})  # (the evening: the old answer)
 			if options.is_empty():
 				options.append({"id": "sleep", "text": "Sleep through the day."})
 			options.append({"id": "bye", "text": "Not yet."})

@@ -49,6 +49,8 @@ var _traffic_start: Array[Transform2D] = []
 var _traffic_on: Array[bool] = []
 ## M018: a vehicle's hours ((-1, -1): any hour).
 var _traffic_hours: Array[Vector2] = []
+## M018: every vehicle's spec (the layout's, then the day's own).
+var _traffic_specs: Array = []
 var _recount := 0.0
 
 
@@ -94,6 +96,9 @@ func setup(p_layout: DistrictLayout, resolver: AssetResolver, p_clock: NightCloc
 		_traffic_start.append(at)
 		_traffic_on.append(true)
 		_traffic_hours.append(Vector2(float(spec.hours[0]), float(spec.hours[1])) if spec.has("hours") else Vector2(-1, -1))
+		_traffic_specs.append(spec)
+		if not _runs_now(traffic.size() - 1):
+			_set_traffic(traffic.size() - 1, false)  # M018: a vehicle of the day starts off outside its hours
 
 
 ## M015: the street's regulars and the delivery vans with their carriers.
@@ -231,11 +236,11 @@ func reset() -> void:
 		traffic[i].place(_traffic_start[i])
 		traffic[i].driven = true
 		drivers[i] = TrafficDriver.new(drivers[i].route, _start_segment(i))
-		_set_traffic(i, true)
+		_set_traffic(i, _runs_now(i))  # M018: the day's own vehicles only in their hours
 
 
 func _start_segment(i: int) -> int:
-	return int(layout.traffic[i].segment)
+	return int(_traffic_specs[i].segment)
 
 
 func _set_traffic(i: int, on: bool) -> void:
@@ -291,10 +296,13 @@ func recount() -> void:
 			p.set_active(true)
 			have_p += 1
 	var want_t := wanted_traffic()
+	for i in traffic.size():  # M018: first the day's own off outside their hours (where nobody sees)
+		if _traffic_on[i] and not _runs_now(i) and _out_of_sight(traffic[i].global_position):
+			_set_traffic(i, false)
 	var have_t := active_traffic()
 	for i in traffic.size():
 		var pos2 := traffic[i].global_position
-		if (have_t > want_t or not _runs_now(i)) and _traffic_on[i] and _out_of_sight(pos2):
+		if have_t > want_t and _traffic_on[i] and _out_of_sight(pos2):
 			_set_traffic(i, false)
 			have_t -= 1
 		elif have_t < want_t and not _traffic_on[i] and _runs_now(i) and _out_of_sight(pos2):

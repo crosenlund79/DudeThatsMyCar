@@ -333,13 +333,13 @@
 			"history": [
 				{
 					"night": 1.0,
-					"outcome": "gone",
-					"what": "crate"
+					"outcome": "cancelled",
+					"what": "reel"
 				},
 				{
 					"night": 1.0,
-					"outcome": "cancelled",
-					"what": "reel"
+					"outcome": "gone",
+					"what": "crate"
 				}
 			],
 			"night": 2.0,
@@ -437,9 +437,54 @@
 					"text": ""
 				},
 				{
+					"business": "",
+					"cents": 0.0,
+					"id": 4.0,
+					"kind": "street_argument_blows",
+					"known": [
+						"feeney",
+						"sal"
+					],
+					"night": 1.0,
+					"origin": "feeney",
+					"seq": 0.0,
+					"text": "outside Kowalski's bakery"
+				},
+				{
+					"business": "",
+					"cents": 0.0,
+					"id": 5.0,
+					"kind": "street_argument_blows",
+					"known": [
+						"novak",
+						"sal",
+						"augie",
+						"lindqvist",
+						"quilty"
+					],
+					"night": 1.0,
+					"origin": "novak",
+					"seq": 0.0,
+					"text": "outside Novak's Grocery"
+				},
+				{
+					"business": "",
+					"cents": 0.0,
+					"id": 6.0,
+					"kind": "street_stop_taken_in",
+					"known": [
+						"feeney",
+						"sal"
+					],
+					"night": 1.0,
+					"origin": "feeney",
+					"seq": 0.0,
+					"text": "by the square"
+				},
+				{
 					"business": "copper_owl",
 					"cents": 1000.0,
-					"id": 4.0,
+					"id": 7.0,
 					"kind": "paid",
 					"known": [
 						"augie"
@@ -452,7 +497,7 @@
 				{
 					"business": "grocery",
 					"cents": 500.0,
-					"id": 5.0,
+					"id": 8.0,
 					"kind": "paid",
 					"known": [
 						"novak"
@@ -465,7 +510,7 @@
 				{
 					"business": "",
 					"cents": 0.0,
-					"id": 6.0,
+					"id": 9.0,
 					"kind": "lie",
 					"known": [
 						"rourke"
@@ -476,7 +521,7 @@
 					"text": ""
 				}
 			],
-			"next": 7.0
+			"next": 10.0
 		},
 		"seq": 4.0,
 		"skimmed": 750.0,
@@ -499,12 +544,12 @@
 				"carry": 0.016,
 				"cash": 4200.0,
 				"history": [
-					4000.0
+					3400.0
 				],
-				"last_profit": 4000.0,
-				"last_sales": 0.0,
+				"last_profit": 3400.0,
+				"last_sales": 1.0,
 				"last_shortfall": 0.0,
-				"last_takings": 0.0,
+				"last_takings": 600.0,
 				"missed_delivery": 0.0,
 				"stock": 4.0
 			},
@@ -753,13 +798,13 @@
 				"history": [
 					{
 						"night": 1.0,
-						"outcome": "gone",
-						"what": "crate"
+						"outcome": "cancelled",
+						"what": "reel"
 					},
 					{
 						"night": 1.0,
-						"outcome": "cancelled",
-						"what": "reel"
+						"outcome": "gone",
+						"what": "crate"
 					}
 				],
 				"night": 2.0,
@@ -857,9 +902,54 @@
 						"text": ""
 					},
 					{
+						"business": "",
+						"cents": 0.0,
+						"id": 4.0,
+						"kind": "street_argument_blows",
+						"known": [
+							"feeney",
+							"sal"
+						],
+						"night": 1.0,
+						"origin": "feeney",
+						"seq": 0.0,
+						"text": "outside Kowalski's bakery"
+					},
+					{
+						"business": "",
+						"cents": 0.0,
+						"id": 5.0,
+						"kind": "street_argument_blows",
+						"known": [
+							"novak",
+							"sal",
+							"augie",
+							"lindqvist",
+							"quilty"
+						],
+						"night": 1.0,
+						"origin": "novak",
+						"seq": 0.0,
+						"text": "outside Novak's Grocery"
+					},
+					{
+						"business": "",
+						"cents": 0.0,
+						"id": 6.0,
+						"kind": "street_stop_taken_in",
+						"known": [
+							"feeney",
+							"sal"
+						],
+						"night": 1.0,
+						"origin": "feeney",
+						"seq": 0.0,
+						"text": "by the square"
+					},
+					{
 						"business": "copper_owl",
 						"cents": 1000.0,
-						"id": 4.0,
+						"id": 7.0,
 						"kind": "paid",
 						"known": [
 							"augie"
@@ -872,7 +962,7 @@
 					{
 						"business": "grocery",
 						"cents": 500.0,
-						"id": 5.0,
+						"id": 8.0,
 						"kind": "paid",
 						"known": [
 							"novak"
@@ -885,7 +975,7 @@
 					{
 						"business": "",
 						"cents": 0.0,
-						"id": 6.0,
+						"id": 9.0,
 						"kind": "lie",
 						"known": [
 							"rourke"
@@ -896,7 +986,7 @@
 						"text": ""
 					}
 				],
-				"next": 7.0
+				"next": 10.0
 			},
 			"seq": 4.0,
 			"skimmed": 750.0,
@@ -919,12 +1009,12 @@
 					"carry": 0.016,
 					"cash": 4200.0,
 					"history": [
-						4000.0
+						3400.0
 					],
-					"last_profit": 4000.0,
-					"last_sales": 0.0,
+					"last_profit": 3400.0,
+					"last_sales": 1.0,
 					"last_shortfall": 0.0,
-					"last_takings": 0.0,
+					"last_takings": 600.0,
 					"missed_delivery": 0.0,
 					"stock": 4.0
 				},

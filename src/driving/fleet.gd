@@ -358,7 +358,11 @@ func to_save() -> Dictionary:
 	var player := game.player
 	if player != null and player.car != null and cars.has(player.car):
 		driving = ids[cars.find(player.car)]
-	return {"night": game.rackets.night, "moved": moved, "taken": taken, "driving": driving, "wrecks": wrecks()}
+	var out := {"night": game.rackets.night, "moved": moved, "taken": taken, "driving": driving}
+	var w := wrecks()
+	if not w.is_empty():
+		out["wrecks"] = w  # M018: only when a layered car is damaged (a save without is as before)
+	return out
 
 
 ## M013: where the cars stood tonight, as the save has it: a car moved from its

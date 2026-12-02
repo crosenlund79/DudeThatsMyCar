@@ -18,11 +18,11 @@ func street() -> StreetLife:
 
 func test_people_and_cars_are_out_in_the_evening() -> void:
 	assert_eq(street().active_pedestrians(), street().pedestrians.size())
-	assert_eq(street().active_traffic(), street().traffic.size())
+	assert_eq(street().active_traffic(), main.layout.traffic.size(), "every car of the night (M018: the day's own are parked)")
 	var starts := street().traffic.map(func(c: Car) -> Vector2: return c.global_position)
 	var walker_starts := street().pedestrians.map(func(p: Pedestrian) -> Vector2: return p.body.global_position)
 	await wait_physics_frames(60 * 5)
-	for i in street().traffic.size():
+	for i in main.layout.traffic.size():  # (M018: the day's own vehicles stay off at night)
 		var c: Car = street().traffic[i]
 		assert_gt(c.global_position.distance_to(starts[i]), 300.0, "car %d drives round" % i)
 		assert_false(main.layout.is_in_building(c.global_position), "and never into a building")
@@ -88,7 +88,7 @@ func test_late_at_night_fewer_are_out_and_sleep_brings_the_evening_back() -> voi
 	await talk_to("home", "bed")
 	await answer_with("sleep")
 	assert_eq(street().active_pedestrians(), street().pedestrians.size(), "a lively evening again")
-	assert_eq(street().active_traffic(), street().traffic.size())
+	assert_eq(street().active_traffic(), main.layout.traffic.size())
 
 
 func test_the_squad_car_is_parked_in_the_alley() -> void:

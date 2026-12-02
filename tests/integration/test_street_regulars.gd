@@ -85,7 +85,7 @@ func test_the_owls_crowd_says_something_now_and_then() -> void:
 
 
 func test_the_ginger_ale_van_for_an_hour() -> void:
-	assert_eq(street().service.size(), 1)
+	assert_eq(street().service.size(), 2, "the ginger ale van, and (M018) the morning van at the same door")
 	var van: Car = street().service[0]
 	await _at(21 * 60.0)
 	assert_false(van.visible, "not yet")
@@ -93,7 +93,7 @@ func test_the_ginger_ale_van_for_an_hour() -> void:
 	await _at(21 * 60 + 45.0)
 	assert_true(van.visible)
 	assert_eq(van.collision_layer, Layers.CARS, "solid while it stands there")
-	var carriers := street().locals.filter(func(p: Pedestrian) -> bool: return p.brain.kind == "carry")
+	var carriers := street().locals.filter(func(p: Pedestrian) -> bool: return p.brain.kind == "carry" and p.hours.x < 1440.0)
 	assert_eq(carriers.size(), 2)
 	var door: Vector2 = main.layout.deliveries[0].door
 	var reached := false

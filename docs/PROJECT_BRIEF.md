@@ -87,7 +87,25 @@ M014 moved the game-side behaviour out of `main.gd` into directors (one part of 
 
 ## Current approved development objective
 
-**Status: Delivered for user review: Consolidation Build - Audio + Layered Car** (on top of M017, below).
+**Status: Delivered for user review: M018 - Chicago Never Sleeps** (on top of the consolidation build and M017, below).
+
+- **Approval:** User, 2026-12-02, "Chicago, 1932 — M018: Chicago Never Sleeps": one integrated milestone turning the night-only city into a persistent 24-hour city - the clock, the light, people, businesses, traffic, police and crime by the hour, autonomous city activity told on waking, sound by the hour, a bounded layered-sedan pass, persistence, minimal UI; ElevenLabs at most 5,000 credits; one Windows playtest build; no merge to `main`, no deleted branches.
+  - **Branch:** `claude/chicago-m018-never-sleeps` from `claude/chicago-consolidation-audio-cars` (`d8e6a56`, local tag `backup-20261202-m018-base`).
+  - **Design (Claude, for review):**
+    - A night's clock runs the whole day: minute 1170 (7:30 pm) to 2610 (the next 7:30 pm), so every night window is read as before.
+    - At 2610 the night turns over (`NightCycle.turn_over`). Asleep, it is the old full reset. Awake, it touches only what nobody sees: books, tables, the incidents' plan, the weather's course and jobs.
+    - The bed sleeps him till morning, noon or evening, the city passing a minute at a time.
+    - Drowsiness follows hours awake (13 h to 18 h); night 1 is a Friday.
+    - Day absences of the named people all fall between dawn and the evening, so night content is untouched.
+  - **Modules:** `src/day/` (`DayLight`, `CityDay`, `DayPlan`, `DayStreet`); `Routines` (hours table); `BuildingCatalog` (day hours, `closed_words`); `NightClock`, `NightCycle`, `NightRules`; `Weather` (day courses); `StreetIncidents` (a day plan); `VoiceCast` (the day lines, THEFT); `CarWreckage`, `Fleet`, `VehicleLights` (the vehicle pass).
+  - **ElevenLabs:** 30 new street lines, 896 characters (credits), existing townsfolk voices only.
+  - **Tests:**
+    - unit: `test_night_clock`, `test_weather_day`;
+    - integration: `test_day_cycle`, `test_city_by_day`, `test_layered_sedan_in_game`;
+    - probes: `tests/support/day_tour.gd` (screenshots `docs/screenshots/m018/`), `jitter_probe.gd`;
+    - manual: `tests/manual/m018_checklist.md`.
+
+**Previous: Delivered for user review: Consolidation Build - Audio + Layered Car** (on top of M017, below).
 
 - **Approval:** User, 2026-12-02, "Chicago, 1932 — Consolidation Build: Audio + Layered Car": one playable build combining M017 (`claude/m014-under-the-hood`, `128de0b`) and the layered sedan prototype (`claude/chicago-car-prototype`, `e17b433` + `66398c2`), on `claude/chicago-consolidation-audio-cars`; a Windows build as a GitHub Actions artifact; no merge to `main`.
   - **Done:** clean merge (no shared files); Danny's own sedan (outside his flat) is the layered car (`src/driving/car_wreckage.gd`): real wall / car crashes damage the struck zone, Totalled kills the engine (`Car.engine_dead`: no throttle, brake or reverse; steering fades with speed; the sandbox's drag), it rolls to a halt and stays disabled, the engine sound falls silent; developer tool *Cars → Repair his sedan*. Test `tests/integration/test_layered_sedan_in_game.gd`.

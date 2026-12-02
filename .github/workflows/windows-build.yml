@@ -6,7 +6,7 @@ name: Windows build
 
 on:
   push:
-    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars]
+    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps]
   workflow_dispatch:
 
 env:
@@ -54,6 +54,10 @@ jobs:
           reads at start-up. Put your own replacement sounds or pictures there too
           (custom/audio/..., custom/graphics/...; see the project's assets/README.md) and
           restart the game to hear or see them.
+
+          M018 "Chicago Never Sleeps": the clock runs the whole day. Sleep in your bed till
+          morning, noon or evening; shops keep day hours, the night people come in through the
+          afternoon, the streets fill by day. Developer tools -> Time skips to any hour.
 
           Danny's own sedan, parked outside his flat, is the layered 1932 car: crashes
           damage the side that struck; totalled, its engine dies and it rolls to a halt.
