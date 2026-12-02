@@ -7,6 +7,10 @@ extends CharacterBody2D
 
 signal wall_hit(normal: Vector2, impact_speed: float)
 signal car_hit(other: Car, impact_speed: float)
+## M018: another car drove into this one (it emitted car_hit); this one may be standing still.
+signal rammed(by: Car, impact_speed: float)
+## M018: a bullet struck the car at `at`, travelling along `direction`.
+signal shot(at: Vector2, direction: Vector2)
 ## M015: the car, driven, struck a person this hard (closing speed, px/s).
 signal struck_person(person: Walker, impact_speed: float)
 
@@ -126,9 +130,10 @@ func clear_command() -> void:
 
 
 ## A bullet struck the car: a tiny nudge (the sparks and sound are presentation).
-func hit_by_bullet(_at: Vector2, direction: Vector2, _shooter: Node = null) -> void:
+func hit_by_bullet(at: Vector2, direction: Vector2, _shooter: Node = null) -> void:
 	if model != null:
 		model.velocity += direction.normalized() * 4.0
+	shot.emit(at, direction)
 
 
 func speed() -> float:
@@ -172,6 +177,7 @@ func _physics_process(_delta: float) -> void:
 			CarModel.resolve_car_collision(model, other.model, normal, collision.get_position(), global_position, other.global_position)
 			if closing > 0.0:
 				car_hit.emit(other, closing)
+				other.rammed.emit(self, closing)
 			motion = collision.get_remainder().slide(normal)
 		else:
 			var impact := -model.velocity.dot(normal)

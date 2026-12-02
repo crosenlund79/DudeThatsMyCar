@@ -48,6 +48,10 @@ var thefts_witnessed := 0
 var restoring := false
 ## The districts whose parked cars have been made.
 var _made := {}
+## M018: the districts that already have their one other layered sedan.
+var _layered_in := {}
+## M018: the layered cars' damage from the save (lasting name -> zone damage), laid on as each car is made.
+var _wrecks_saved := {}
 
 
 func _init(p_game: Game) -> void:
@@ -87,13 +91,17 @@ func make_car(spec: Dictionary, id: String = "") -> Car:
 	var lights := VehicleLights.new()
 	lights.setup(c, game.resolver.get_texture("fx/glow"))
 	CarWheels.new().setup(c, game.resolver.get_texture(CarWheels.LOGICAL))
-	if spec.type == "sedan" and String(spec.get("owner", "")) == CarThefts.DANNY:
-		# consolidation: Danny's own sedan is the layered, destructible 1932 sedan
+	var layered := layered_paint(spec, id)
+	if layered >= 0:
+		# consolidation: Danny's own sedan is the layered, destructible 1932 sedan;
+		# M018: so is the first other sedan of each district, in another paint
 		var wreck := CarWreckage.new()
-		wreck.setup(c, game.root)
+		wreck.setup(c, game.root, layered)
 		wreck.failed.connect(func() -> void:
-			if game.player.car == c:
+			if game.player != null and game.player.car == c:
 				game.hud.show_notice("Totalled. The engine's dead."))
+		if _wrecks_saved.has(id):
+			wreck.restore(_wrecks_saved[id])
 	if game.root.process_mode == Node.PROCESS_MODE_ALWAYS:
 		c.process_mode = Node.PROCESS_MODE_PAUSABLE
 	cars.append(c)
@@ -102,6 +110,44 @@ func make_car(spec: Dictionary, id: String = "") -> Car:
 	if thefts != null:
 		thefts.add(String(spec.get("owner", "")))
 	return c
+
+
+## M018: the paint of a layered car (CarWreckage.LayeredSedan.PAINTS), or -1 for a flat one:
+## Danny's own sedan in its maroon, and the first other sedan each district parks.
+func layered_paint(spec: Dictionary, id: String) -> int:
+	if String(spec.get("type", "")) != "sedan":
+		return -1
+	if String(spec.get("owner", "")) == CarThefts.DANNY:
+		return 0
+	var district := id.get_slice("/", 0) if id != "" else ""
+	if district == "" or _layered_in.has(district):
+		return -1
+	_layered_in[district] = true
+	return 1 + _layered_in.size() % (CarWreckage.LayeredSedan.PAINTS.size() - 1)
+
+
+## M018: every layered car's damage, by lasting name.
+func wrecks() -> Dictionary:
+	var out := {}
+	for i in cars.size():
+		var w := cars[i].get_node_or_null("Wreckage") as CarWreckage
+		if w != null and ids[i] != "":
+			var d := w.to_save()
+			if not d.is_empty():
+				out[ids[i]] = d
+	return out
+
+
+## M018: the saved damage, whatever night the save is from (a wreck stays a wreck):
+## laid on the cars made already, and on the others when they are made.
+func restore_wrecks(saved: Dictionary) -> void:
+	_wrecks_saved = saved.get("wrecks", {}) if saved.get("wrecks", {}) is Dictionary else {}
+	for id in _wrecks_saved:
+		var i := ids.find(String(id))
+		if i >= 0:
+			var w := cars[i].get_node_or_null("Wreckage") as CarWreckage
+			if w != null and _wrecks_saved[id] is Dictionary:
+				w.restore(_wrecks_saved[id])
 
 
 ## A car in a district that is not loaded is put away (hidden, out of the
@@ -279,7 +325,7 @@ func to_save() -> Dictionary:
 	var player := game.player
 	if player != null and player.car != null and cars.has(player.car):
 		driving = ids[cars.find(player.car)]
-	return {"night": game.rackets.night, "moved": moved, "taken": taken, "driving": driving}
+	return {"night": game.rackets.night, "moved": moved, "taken": taken, "driving": driving, "wrecks": wrecks()}
 
 
 ## M013: where the cars stood tonight, as the save has it: a car moved from its

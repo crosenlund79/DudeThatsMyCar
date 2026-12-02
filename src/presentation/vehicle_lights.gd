@@ -72,7 +72,38 @@ func _glow(texture: Texture2D, at: Vector2, color: Color, size: float) -> Sprite
 
 func set_on(on: bool) -> void:
 	visible = on
-	beam.enabled = on
+	beam.enabled = on and _lit_lamps() > 0
+
+
+## M018: which lamps still work (a layered car's broken headlamps give no light;
+## broken tail lamps no glow). `heads`: one flag per headlight, in the vehicle's order.
+var _heads_ok: Array = []
+var _tails_ok := true
+
+
+func set_lamps(heads: Array, tails: bool) -> void:
+	if heads == _heads_ok and tails == _tails_ok:
+		return
+	_heads_ok = heads.duplicate()
+	_tails_ok = tails
+	for i in _lamps.size():
+		var ok := i >= _heads_ok.size() or bool(_heads_ok[i])
+		_lamps[i].visible = ok
+		if i < _glare.size():
+			_glare[i].visible = ok
+	for t in _tails:
+		t.visible = tails
+	var n := _lit_lamps()
+	beam.enabled = visible and n > 0
+	beam.energy = 1.6 * float(n) / float(maxi(_lamps.size(), 1))
+
+
+func _lit_lamps() -> int:
+	var n := 0
+	for i in _lamps.size():
+		if i >= _heads_ok.size() or bool(_heads_ok[i]):
+			n += 1
+	return n
 
 
 func _process(_delta: float) -> void:

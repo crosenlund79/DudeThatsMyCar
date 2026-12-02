@@ -530,6 +530,7 @@ func _wire_rooms(new_views: Array) -> void:
 ## the street or inside a room, in any district. (A game saved at the start
 ## of a night - after sleeping - begins at home as always.)
 func _resume_place() -> void:
+	fleet.restore_wrecks(saves.section("cars"))  # M018: a damaged car stays damaged, whatever night it was saved
 	var place: Dictionary = saves.section("place")
 	if place.is_empty() or int(place.get("night", -1)) != rackets.night:
 		missions.restored()  # M013: Dutch's crate back at the kerb if its car is not there

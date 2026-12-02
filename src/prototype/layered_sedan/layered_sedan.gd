@@ -39,6 +39,42 @@ var wheel_angle := 0.0
 var lamps_on := false
 ## The car's velocity (world px/s): thrown pieces keep some of it.
 var car_velocity := Vector2.ZERO
+## M018: the paint (PAINTS index; 0 the painted maroon). Set before the car enters the tree.
+var paint := 0
+
+## M018: other paints from the same art - a hue turn, saturation and value
+## scale on the painted panels only (chrome, glass, lamps and tyres keep theirs).
+const PAINTS: Array[Vector3] = [
+	Vector3(0.0, 1.0, 1.0),     # maroon, as painted
+	Vector3(0.0, 0.12, 0.42),   # black
+	Vector3(0.36, 0.7, 0.62),   # bottle green
+	Vector3(0.6, 0.75, 0.7),    # navy
+	Vector3(0.09, 0.45, 0.95),  # cream-tan
+]
+const PAINTED := ["side_l", "side_r", "door_l", "door_r", "hood_l", "hood_r", "trunk", "cabin",
+	"fender_rear_l", "fender_rear_r", "fender_front_l", "fender_front_r"]
+const PAINT_SHADER := """shader_type canvas_item;
+uniform vec3 shift = vec3(0.0, 1.0, 1.0);
+vec3 rgb2hsv(vec3 c) {
+	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1.0e-10)), d / (q.x + 1.0e-10), q.x);
+}
+vec3 hsv2rgb(vec3 c) {
+	vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+	return c.z * clamp(p - 1.0, 0.0, 1.0);
+}
+void fragment() {
+	vec4 t = texture(TEXTURE, UV);
+	vec3 h = rgb2hsv(t.rgb);
+	float painted = smoothstep(0.18, 0.4, h.y);  // only the coloured paint; greys and chrome keep theirs
+	vec3 turned = hsv2rgb(vec3(fract(h.x + shift.x), h.y * shift.y, h.z * shift.z));
+	COLOR = vec4(mix(t.rgb, turned, painted), t.a) * COLOR;
+}
+"""
+static var _paint_shader: Shader
 
 var stage := INTACT
 var damage := {"front": 0.0, "rear": 0.0, "left": 0.0, "right": 0.0}
@@ -74,6 +110,14 @@ func _ready() -> void:
 		if def.get("shadow", false):
 			_shadow = s
 			s.modulate = Color(1, 1, 1, 0.8)
+		elif paint > 0 and PAINTED.has(String(def.name)):
+			if _paint_shader == null:
+				_paint_shader = Shader.new()
+				_paint_shader.code = PAINT_SHADER
+			var m := ShaderMaterial.new()
+			m.shader = _paint_shader
+			m.set_shader_parameter("shift", PAINTS[clampi(paint, 0, PAINTS.size() - 1)])
+			s.material = m
 		add_child(s)
 		_layers.append({"def": def, "sprite": s})
 	_build_fx()
@@ -143,6 +187,31 @@ func repair() -> void:
 		damage[z] = 0.0
 	clear_debris()
 	_refresh(false)
+
+
+## M018: damage as saved (zone -> amount), laid on without the show; the parts
+## gone lie where they would have come to rest.
+func set_damage(saved: Dictionary) -> void:
+	for z in ZONES:
+		damage[z] = clampf(float(saved.get(z, 0.0)), 0.0, 1.2)
+	_refresh(false)
+
+
+## M018: any damage at all.
+func damaged() -> bool:
+	for z in ZONES:
+		if float(damage[z]) > 0.0:
+			return true
+	return false
+
+
+## M018: a headlamp ("l" / "r") still lit, or a tail lamp (on the rear wings) still there.
+func headlamp_working(side: String) -> bool:
+	return _lamp_working("headlamp_" + side)
+
+
+func tail_lamps_working() -> bool:
+	return int(levels.rear) < 2
 
 
 func clear_debris() -> void:

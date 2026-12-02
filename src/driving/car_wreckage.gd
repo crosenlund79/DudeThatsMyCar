@@ -6,7 +6,10 @@ extends Node
 ## (Car.wall_hit, Car.car_hit) damage the zone they strike, with the sandbox's
 ## numbers; a totalled car's engine dies (Car.engine_dead) and it coasts to a
 ## halt under the sandbox's failure drag, then stays disabled until repaired.
-## Damage lasts for the session; it is not saved.
+## M018: damage is saved (Fleet, the cars section) and lasts across nights;
+## cars that drive into it (Car.rammed) and bullets (Car.shot) damage the side
+## they strike; broken lamps give no light (VehicleLights.set_lamps). The paint
+## (LayeredSedan.PAINTS) lets a few of the city's sedans be layered too.
 
 ## The engine died (the car was totalled).
 signal failed
@@ -22,6 +25,8 @@ const DEAD_DRAG_START := 0.15
 const DEAD_DRAG_GROWTH := 0.55
 const DEAD_DRAG_MAX := 2.5
 const STOPPED := 3.0
+## M018: one bullet's damage to the zone it strikes (about six to a level).
+const BULLET_BLOW := 0.05
 
 var car: Car
 ## The layered sedan drawn in place of the car's sprite.
@@ -32,11 +37,12 @@ var dead_time := 0.0
 var disabled := false
 
 
-func setup(p_car: Car, debris_parent: Node2D) -> void:
+func setup(p_car: Car, debris_parent: Node2D, paint := 0) -> void:
 	car = p_car
 	name = "Wreckage"
 	look = LayeredSedan.new()
 	look.name = "Layered"
+	look.paint = paint
 	look.display_length = LENGTH
 	look.debris_parent = debris_parent
 	car.add_child(look)
@@ -50,6 +56,10 @@ func setup(p_car: Car, debris_parent: Node2D) -> void:
 	car.wall_hit.connect(func(normal: Vector2, impact: float) -> void: blow(look.zone_towards(-normal), impact))
 	car.car_hit.connect(func(other: Car, closing: float) -> void:
 		blow(look.zone_towards(other.global_position - car.global_position), closing))
+	car.rammed.connect(func(by: Car, closing: float) -> void:  # M018: struck where it stands
+		blow(look.zone_towards(by.global_position - car.global_position), closing))
+	car.shot.connect(func(at: Vector2, _direction: Vector2) -> void:  # M018: the panel the bullet hit
+		shoot(look.zone_towards(at - car.global_position)))
 	look.totalled.connect(_check_failure)
 
 
@@ -60,6 +70,32 @@ func blow(zone: String, impact: float) -> void:
 	look.car_velocity = car.model.velocity
 	look.hit(zone, minf((impact - MIN_IMPACT) * DAMAGE_PER_SPEED + 0.08, MAX_BLOW))
 	_check_failure()
+
+
+## M018: a bullet into `zone`.
+func shoot(zone: String) -> void:
+	look.car_velocity = car.model.velocity if car.model != null else Vector2.ZERO
+	look.hit(zone, BULLET_BLOW)
+	_check_failure()
+
+
+## M018: the damage for the save (zone -> amount; {} when as new).
+func to_save() -> Dictionary:
+	if not look.damaged():
+		return {}
+	var out := {}
+	for z in look.damage:
+		out[z] = snappedf(float(look.damage[z]), 0.001)
+	return out
+
+
+## M018: put back as saved: a totalled car stands dead where it was left.
+func restore(saved: Dictionary) -> void:
+	look.set_damage(saved)
+	if look.stage == LayeredSedan.TOTALLED:
+		car.engine_dead = true
+		dead_time = 10.0
+		disabled = true
 
 
 ## Back to new; the engine runs again.
@@ -106,3 +142,6 @@ func _process(_delta: float) -> void:
 	if car.model != null:
 		look.wheel_angle = deg_to_rad(car.model.wheel_angle())
 		look.car_velocity = car.model.velocity
+	var lights := car.get_node_or_null("Lights") as VehicleLights
+	if lights != null:  # M018: a broken headlamp gives no light (the vehicle's lamps: left, then right)
+		lights.set_lamps([look.headlamp_working("l"), look.headlamp_working("r")], look.tail_lamps_working())
