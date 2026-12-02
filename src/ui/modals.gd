@@ -231,10 +231,17 @@ func overlay_root() -> Control:
 		_ui = Control.new()
 		_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_layer.add_child(_ui)
+		game.root.get_viewport().size_changed.connect(_fit_overlays)  # M020R: a window made wider (21:9, 32:9) while a page is open
+	_fit_overlays()
+	return _ui
+
+
+func _fit_overlays() -> void:
+	if _ui == null or not is_instance_valid(_ui):
+		return
 	var s := ui_scale()
 	_layer.scale = Vector2(s, s)
 	_ui.size = game.root.get_viewport().get_visible_rect().size / s
-	return _ui
 
 
 func ui_scale() -> float:

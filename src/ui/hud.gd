@@ -64,6 +64,8 @@ var crosshair: TextureRect
 var _notice_left := 0.0
 var _help_left := 12.0
 var _font: FontFile
+## M020R: the place and purse panel (top left of the frame).
+var top_left: PanelContainer
 
 
 func setup(p_resolver: AssetResolver, district_name: String) -> void:
@@ -71,7 +73,7 @@ func setup(p_resolver: AssetResolver, district_name: String) -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = load(FONT_PATH)
-	var top_left := _panel(Vector2(18, 16))
+	top_left = _panel(Vector2(18, 16))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", -2)
 	top_left.add_child(box)
@@ -356,9 +358,9 @@ func show_gun(gun: Gun) -> void:
 		gun_label.text = "%s   %d / %d" % [gun.rules.display_name, gun.ammo, gun.rules.magazine]
 		if gun.spare >= 0:
 			gun_label.text += "   +%d" % gun.spare if gun.spare > 0 else "   no spare rounds"
-	var screen := _screen()
+	var f := frame()
 	gun_panel.reset_size()
-	gun_panel.position = Vector2(screen.x - gun_panel.size.x - 18, screen.y - gun_panel.size.y - 18)
+	gun_panel.position = Vector2(f.end.x - gun_panel.size.x - 18, f.end.y - gun_panel.size.y - 18)
 
 
 ## The pursuit line at the top of the screen, from the officer's state.
@@ -389,6 +391,19 @@ func set_police_status(state: int, armed: bool = false) -> void:
 ## `scale` times larger, so it lays out on the screen divided by it).
 func _screen() -> Vector2:
 	return get_viewport().get_visible_rect().size / maxf(scale.x, 0.01)
+
+
+## M020R: the widest shape the HUD's corners spread to (21:9): on a wider
+## screen (32:9) the corner panels stay within a centred 21:9 frame instead of
+## the far edges, while the world (and full-screen pages) use the whole width.
+const FRAME_ASPECT := 21.0 / 9.0
+
+
+## M020R: where the corner panels go (in interface px).
+func frame() -> Rect2:
+	var screen := _screen()
+	var w := minf(screen.x, screen.y * FRAME_ASPECT)
+	return Rect2(Vector2((screen.x - w) * 0.5, 0.0), Vector2(w, screen.y))
 
 
 ## M020: the interface scale (75 - 150 %): the HUD, its panels, the menu and the maps.
@@ -430,7 +445,7 @@ func refresh(delta: float, place: String, prompt_text: String, driving: Car, mou
 		var mph := int(round(absf(driving.model.forward_speed()) * MPH_PER_PX))
 		car_label.text = "%s   %d mph" % [driving.vehicle.params.display_name, mph]
 		car_panel.reset_size()
-		car_panel.position = Vector2(screen.x - car_panel.size.x - 18, screen.y - car_panel.size.y - 18)
+		car_panel.position = Vector2(frame().end.x - car_panel.size.x - 18, screen.y - car_panel.size.y - 18)
 	_notice_left -= delta
 	notice_label.visible = _notice_left > 0.0
 	notice_label.modulate.a = clampf(_notice_left / 0.5, 0.0, 1.0)
@@ -449,11 +464,13 @@ func refresh(delta: float, place: String, prompt_text: String, driving: Car, mou
 			help_panel.visible = false
 			help_panel.modulate.a = 1.0
 	help_panel.reset_size()
-	help_panel.position = Vector2(screen.x - help_panel.size.x - 18, 16)
+	var f := frame()
+	help_panel.position = Vector2(f.end.x - help_panel.size.x - 18, 16)
+	top_left.position = Vector2(f.position.x + 18, 16)
 	if game_menu.visible and game_menu.size != screen:
 		game_menu.layout_for(screen)
 	if minimap != null:
-		minimap.position = Vector2(18, screen.y - Minimap.SIZE.y - 18)
+		minimap.position = Vector2(f.position.x + 18, screen.y - Minimap.SIZE.y - 18)
 	if city_map != null and city_map.visible:
 		city_map.layout_for(screen)
 	if poker_view != null and poker_view.visible and poker_view.size != screen:

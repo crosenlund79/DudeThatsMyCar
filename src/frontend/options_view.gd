@@ -256,7 +256,7 @@ func _display_page() -> void:
 	_row("Brightness", bright)
 	_row("Noir", _choice("prefs/noir_level", ["Off", "25 %", "50 %", "75 %", "100 %"], NOIR_STEPS))
 	_row("Screen shake", _choice("display/shake", ["Off", "Half", "Full"], DisplaySettings.SHAKES))
-	var note := MenuStyle.label("Fullscreen modes use the monitor's own resolution; the picture keeps its shape (bars where the shapes differ).",
+	var note := MenuStyle.label("Fullscreen modes use the monitor's own resolution. A wider screen (21:9, 32:9) shows more of the city to each side - nothing is stretched.",
 		14, MenuStyle.GILT_DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size = Vector2(760, 0)

@@ -12,6 +12,7 @@ const NIGHT := Color(0.26, 0.25, 0.34)
 const WARM := Color(1.0, 0.72, 0.38)
 
 var resolver: AssetResolver
+var _wash: TextureRect
 var _rng := RandomNumberGenerator.new()
 var _skyline: Array = []  # [Rect2 (fraction of the screen), lit windows: [Vector2]]
 var _drops: Array = []  # [Vector2 (fraction), speed, length]
@@ -58,7 +59,7 @@ func setup(p_resolver: AssetResolver) -> void:
 	add_child(_street)
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	for f in FACADES:
+	for f in FACADES + FACADES:  # M020R: twice over, so a 32:9 screen has no gaps at its ends
 		var base := TextureRect.new()
 		base.texture = resolver.get_texture("facades/" + f)
 		base.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -120,17 +121,25 @@ func setup(p_resolver: AssetResolver) -> void:
 	wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	wash.stretch_mode = TextureRect.STRETCH_SCALE
 	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wash.anchor_bottom = 1.0
-	wash.anchor_right = 0.6
+	_wash = wash
 	add_child(wash)
 	resized.connect(_layout)
 	_layout()
+
+
+## M020R: the menu's frame on a wide screen: at most 21:9, centred.
+static func frame_of(s: Vector2) -> Rect2:
+	var w := minf(s.x, s.y * 21.0 / 9.0)
+	return Rect2(Vector2((s.x - w) * 0.5, 0.0), Vector2(w, s.y))
 
 
 func _layout() -> void:
 	var s := size
 	if s.x <= 0.0:
 		return
+	var fr := frame_of(s)
+	_wash.position = Vector2.ZERO
+	_wash.size = Vector2(fr.position.x + fr.size.x * 0.6, s.y)  # dark down the left, as far as the menu's words
 	var h := s.y * 0.5  # the facades' height on screen (they stand on the far kerb)
 	var w := h * 256.0 / 192.0
 	var top := s.y * 0.72 - h
@@ -177,7 +186,7 @@ func _draw() -> void:
 	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(s.x, 0), Vector2(s.x, s.y * 0.62), Vector2(0, s.y * 0.62)]), sky)
 	for b in _skyline:
 		var r: Rect2 = b[0]
-		var rr := Rect2(r.position * s, r.size * s)
+		var rr := Rect2(r.position * s, Vector2(r.size.x * s.y * 16.0 / 9.0, r.size.y * s.y))  # (M020R: never stretched wide)
 		draw_rect(rr, Color(0.035, 0.035, 0.05))
 		for wpos in b[1]:
 			draw_rect(Rect2(rr.position + (wpos as Vector2) * rr.size, Vector2(2.5, 3.5)), Color(WARM, 0.55))

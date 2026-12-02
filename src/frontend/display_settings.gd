@@ -15,7 +15,7 @@ const SHAKES := [0.0, 0.5, 1.0]
 ## Sizes offered for the window (those that fit the monitor), besides the monitor's own.
 const SIZES := [Vector2i(1280, 720), Vector2i(1280, 800), Vector2i(1366, 768), Vector2i(1440, 900), Vector2i(1600, 900),
 	Vector2i(1680, 1050), Vector2i(1920, 1080), Vector2i(1920, 1200), Vector2i(2560, 1080), Vector2i(2560, 1440),
-	Vector2i(3440, 1440), Vector2i(3840, 2160)]
+	Vector2i(3440, 1440), Vector2i(3840, 1080), Vector2i(3840, 2160), Vector2i(5120, 1440)]  # (M020R: 32:9 too)
 const DEFAULTS := {"mode": "borderless", "width": 1280, "height": 720, "monitor": -1, "vsync": true, "fps": 0,
 	"ui_scale": 1.0, "brightness": 1.0, "shake": 1.0}
 const KEYS := ["mode", "width", "height", "monitor", "vsync", "fps", "ui_scale", "brightness", "shake"]

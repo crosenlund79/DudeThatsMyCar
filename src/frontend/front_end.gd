@@ -38,6 +38,7 @@ var _backdrop_layer: CanvasLayer
 var _menu_layer: CanvasLayer
 var _ui: Control
 var _menu: Control
+var _col: VBoxContainer
 var _buttons := {}
 var _notice: Label
 var _brightness: ColorRect
@@ -90,6 +91,7 @@ func _build() -> void:
 	col.add_theme_constant_override("separation", 2)
 	col.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	col.position = Vector2(90, 0)
+	_col = col
 	col.anchor_top = 0.16
 	col.anchor_bottom = 0.16
 	_menu.add_child(col)
@@ -141,6 +143,8 @@ func _build() -> void:
 func _on_resized() -> void:
 	var s := maxf(float(display.get_value("ui_scale")), 0.5)
 	_ui.size = get_viewport().get_visible_rect().size / s
+	if _col != null:  # M020R: the menu stays in a 21:9 frame on a wider screen
+		_col.position.x = StreetBackdrop.frame_of(_ui.size).position.x + 90.0
 	display.remember_window()
 
 
