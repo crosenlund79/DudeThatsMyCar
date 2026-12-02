@@ -1,0 +1,310 @@
+{
+ "canvas": [
+  216,
+  86
+ ],
+ "centre": [
+  108.0,
+  43.0
+ ],
+ "states": [
+  "intact",
+  "damaged",
+  "wrecked"
+ ],
+ "layers": [
+  {
+   "name": "shadow",
+   "states": [
+    "shadow",
+    "shadow",
+    "shadow"
+   ],
+   "shadow": true
+  },
+  {
+   "name": "chassis",
+   "states": [
+    "chassis",
+    "chassis",
+    "chassis"
+   ]
+  },
+  {
+   "name": "wheel_rl",
+   "wheel": true,
+   "at": [
+    42,
+    9.6
+   ],
+   "states": [
+    "wheel",
+    "wheel",
+    "wheel"
+   ]
+  },
+  {
+   "name": "wheel_rr",
+   "wheel": true,
+   "at": [
+    42,
+    76.4
+   ],
+   "states": [
+    "wheel",
+    "wheel",
+    "wheel"
+   ]
+  },
+  {
+   "name": "wheel_fl",
+   "wheel": true,
+   "steer": true,
+   "at": [
+    172,
+    9.2
+   ],
+   "states": [
+    "wheel",
+    "wheel",
+    null
+   ],
+   "detach": {
+    "at": 2,
+    "debris": "debris_wheel",
+    "rolling": "wheel",
+    "throw": [
+     0.6,
+     -1.0
+    ]
+   }
+  },
+  {
+   "name": "wheel_fr",
+   "wheel": true,
+   "steer": true,
+   "at": [
+    172,
+    76.8
+   ],
+   "states": [
+    "wheel",
+    "wheel",
+    "wheel"
+   ]
+  },
+  {
+   "name": "body",
+   "states": [
+    "body_0",
+    "body_1",
+    "body_2"
+   ]
+  },
+  {
+   "name": "glass_front",
+   "states": [
+    "glass_front_0",
+    "glass_front_1",
+    "glass_front_2"
+   ]
+  },
+  {
+   "name": "glass_rear",
+   "states": [
+    "glass_rear_0",
+    "glass_rear_0",
+    "glass_rear_1"
+   ]
+  },
+  {
+   "name": "door_opening_l",
+   "states": [
+    null,
+    null,
+    "door_opening_l"
+   ]
+  },
+  {
+   "name": "door_l",
+   "states": [
+    "door_l_0",
+    "door_l_1",
+    null
+   ],
+   "detach": {
+    "at": 2,
+    "debris": "debris_door",
+    "anchor": [
+     89,
+     13
+    ],
+    "throw": [
+     0.1,
+     -1.0
+    ]
+   }
+  },
+  {
+   "name": "door_r",
+   "states": [
+    "door_r_0",
+    "door_r_0",
+    "door_r_1"
+   ]
+  },
+  {
+   "name": "hood_l",
+   "states": [
+    "hood_l_0",
+    "hood_l_1",
+    null
+   ],
+   "detach": {
+    "at": 2,
+    "debris": "debris_hood",
+    "anchor": [
+     166,
+     34
+    ],
+    "throw": [
+     0.7,
+     -0.8
+    ]
+   }
+  },
+  {
+   "name": "hood_r",
+   "states": [
+    "hood_r_0",
+    "hood_r_0",
+    "hood_r_2"
+   ]
+  },
+  {
+   "name": "fender_rear_l",
+   "states": [
+    "fender_rear_l_0",
+    "fender_rear_l_1",
+    "fender_rear_l_2"
+   ]
+  },
+  {
+   "name": "fender_rear_r",
+   "states": [
+    "fender_rear_r_0",
+    "fender_rear_r_0",
+    "fender_rear_r_1"
+   ]
+  },
+  {
+   "name": "fender_front_l",
+   "states": [
+    "fender_front_l_0",
+    "fender_front_l_1",
+    "fender_front_l_2"
+   ]
+  },
+  {
+   "name": "fender_front_r",
+   "states": [
+    "fender_front_r_0",
+    "fender_front_r_0",
+    "fender_front_r_1"
+   ]
+  },
+  {
+   "name": "grille",
+   "states": [
+    "grille_0",
+    "grille_1",
+    "grille_2"
+   ]
+  },
+  {
+   "name": "headlamp_l",
+   "states": [
+    "headlamp_l_0",
+    "headlamp_l_1",
+    null
+   ],
+   "detach": {
+    "at": 2,
+    "debris": "debris_headlamp",
+    "anchor": [
+     198.5,
+     21.5
+    ],
+    "throw": [
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "headlamp_r",
+   "states": [
+    "headlamp_r_0",
+    "headlamp_r_0",
+    "headlamp_r_2"
+   ]
+  },
+  {
+   "name": "bumper_front",
+   "states": [
+    "bumper_front_0",
+    "bumper_front_1",
+    null
+   ],
+   "detach": {
+    "at": 2,
+    "debris": "debris_bumper",
+    "anchor": [
+     208,
+     43
+    ],
+    "throw": [
+     1.0,
+     -0.25
+    ],
+    "turn": 90
+   }
+  },
+  {
+   "name": "bumper_rear",
+   "states": [
+    "bumper_rear_0",
+    "bumper_rear_1",
+    "bumper_rear_2"
+   ]
+  },
+  {
+   "name": "wear",
+   "states": [
+    "wear_0",
+    "wear_1",
+    "wear_2"
+   ]
+  }
+ ],
+ "fx": {
+  "smoke": [
+   [
+    176,
+    40
+   ],
+   [
+    134,
+    36
+   ]
+  ],
+  "fire": [
+   172,
+   38
+  ],
+  "sparks_at": [
+   200,
+   30
+  ]
+ }
+}
