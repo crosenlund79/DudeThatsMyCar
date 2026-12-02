@@ -69,7 +69,7 @@ func danny_down() -> void:
 	walker.down = false
 	if walker.gun != null:
 		walker.gun.holster()
-	game.clock.set_time(minf(game.clock.minute + 60.0, float(game.night_rules.dawn_minute)))
+	game.night.pass_minutes(60.0)  # M018: an hour gone, the city's with it (the night may turn over)
 	var rival := game.rival
 	rival.brain.state = RivalBrain.State.IDLE if not rival.is_down() else rival.brain.state  # he thinks he got you
 	var fee := r.pay_doctor(COLLAPSE_FEE)
@@ -80,7 +80,7 @@ func danny_down() -> void:
 	game.interiors.snap()
 	game.camera.snap_to(walker)
 	game.hud.set_purse(r.money, r.bottles, r.held)
-	game.hud.wake_up(r.night, game.clock.text(), "You came to on Doc Pettibone's table.\nSomebody dragged you in. He took %s for his trouble." % Rackets.dollars(fee))
+	game.hud.wake_up(game.night.day_label(), game.clock.text(), "You came to on Doc Pettibone's table.\nSomebody dragged you in. He took %s for his trouble." % Rackets.dollars(fee))
 	game.save()
 
 

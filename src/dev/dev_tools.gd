@@ -118,8 +118,15 @@ func _time() -> Array:
 	return [
 		_tool("time_plus_30", "Half an hour later", func() -> Dictionary: return _later(30.0)),
 		_tool("time_plus_60", "An hour later", func() -> Dictionary: return _later(60.0)),
+		_tool("time_plus_180", "Three hours later", func() -> Dictionary: return _later(180.0)),
 		_tool("time_to_late", "On to half past three", func() -> Dictionary:
-			return _later(maxf(0.0, 27 * 60 + 30.0 - game.clock.minute))),
+			return _later(fposmod(27 * 60 + 30.0 - game.clock.minute, 1440.0))),
+		_tool("time_to_morning", "On to eight in the morning (awake)", func() -> Dictionary:
+			return _later(game.night.wake_minute("morning") - game.clock.minute)),
+		_tool("time_to_noon", "On to noon (awake)", func() -> Dictionary:
+			return _later(game.night.wake_minute("noon") - game.clock.minute)),
+		_tool("time_to_evening", "On to the evening (awake: the night turns over)", func() -> Dictionary:
+			return _later(game.night.wake_minute("evening") - game.clock.minute)),
 		_tool("time_new_night", "Sleep: the next night begins", func() -> Dictionary:
 			game.modals.open_menu(false)
 			game.night.sleep()

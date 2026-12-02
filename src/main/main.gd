@@ -256,7 +256,8 @@ func _ready() -> void:
 	club = game.make(&"club", Club)  # M014: the bandstand
 	armoury = game.make(&"armoury", Armoury)  # M014: Danny's guns
 	night = game.make(&"night", NightCycle)  # M014: the night and sleeping through the day
-	dialogue.on_sleep = night.sleep
+	dialogue.on_sleep = func(until: Variant) -> void: night.sleep(until if until is String else "evening")
+	night.on_minute = game.make(&"city_day", CityDay).minute  # M018: the city's day hears every minute
 	interactions = game.make(&"interactions", Interactions)  # M014: what E does
 	missions = game.make(&"missions", Missions)  # M014: every authored job the same way (clock order)
 	rourke_job = missions.add(game.make(&"rourke_job", RourkeJobDirector))
@@ -549,6 +550,7 @@ func _resume_place() -> void:
 	if id == "":
 		return
 	clock.set_time(float(place.get("minute", clock.minute)))
+	clock.awake = float(place.get("awake", clock.minute - night_rules.start_minute))  # M018 (older saves: up since dusk)
 	if id != layout.id:
 		world.load_now(id)
 	walker.place(at, float(place.get("facing", 0.0)))

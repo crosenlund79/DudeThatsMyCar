@@ -958,14 +958,27 @@ func _vet(step: String, context: Dictionary) -> Dictionary:
 func _bed(step: String, context: Dictionary) -> Dictionary:
 	match step:
 		"hello":
-			var line := "The sky's going grey over the El. Time to turn in." if context.get("late", false) \
-				else "Only %s. The night's still young out there." % context.get("time", "")
-			return _page("bed", line, [
-				{"id": "sleep", "text": "Sleep through the day."},
-				{"id": "bye", "text": "Not yet."},
-			])
-		"sleep":
-			return _page("bed", "You hang up your hat, pull the blind and sleep like the dead.", [], {"sleep": true})
+			var period := String(context.get("period", "evening"))
+			var line := "Only %s. The night's still young out there." % context.get("time", "")
+			if period == "dawn":
+				line = "The sky's going grey over the El. Time to turn in."
+			elif period == "morning" or period == "afternoon":
+				line = "Daylight round the edges of the blind. %s, and the city's at work." % context.get("time", "")
+			elif context.get("late", false):
+				line = "%s. Your eyes are full of sand." % context.get("time", "")
+			var options: Array = []
+			for c in context.get("sleep_choices", []):  # M018: till morning, noon or evening
+				options.append({"id": "sleep_" + String(c.until), "text": c.text})
+			if options.is_empty():
+				options.append({"id": "sleep", "text": "Sleep through the day."})
+			options.append({"id": "bye", "text": "Not yet."})
+			return _page("bed", line, options)
+		"sleep", "sleep_evening":
+			return _page("bed", "You hang up your hat, pull the blind and sleep like the dead.", [], {"sleep": "evening"})
+		"sleep_morning":
+			return _page("bed", "You set the alarm clock for eight and turn your face to the wall.", [], {"sleep": "morning"})
+		"sleep_noon":
+			return _page("bed", "You pull the blind and tell yourself noon. The El rattles you under.", [], {"sleep": "noon"})
 	return {}
 
 

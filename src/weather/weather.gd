@@ -24,6 +24,19 @@ const COURSES := {
 ## often a downpour has a chance of thunder (game minutes).
 const DOWNPOUR_RATE := 0.045
 const THUNDER_STEP := 14.0
+## M018: the day's weather, from dawn (minutes after the night's dawn, which
+## comes DAWN_AFTER_DUSK after dusk): mostly fair, a morning mist that burns
+## off, a shower in the afternoon, a wet morning, fog rolling in towards dusk.
+const DAWN_AFTER_DUSK := 600.0
+const DAY_PATTERNS := [
+	[[0, "fog"], [150, "clear"]],
+	[[0, "clear"]],
+	[[0, "clear"], [400, "rain"], [520, "clear"]],
+	[[0, "rain"], [210, "clear"]],
+	[[0, "clear"]],
+	[[0, "clear"], [690, "fog"]],
+	[[60, "clear"], [300, "rain"], [360, "rain_fog"], [480, "clear"]],
+]
 const PATTERNS := [
 	[[0, "clear"]],
 	[[0, "rain"], [240, "clear"]],
@@ -39,6 +52,7 @@ var minute := 0.0
 ## A state forced at once (tests, screenshots); "" follows the night's course.
 var forced := ""
 var _course: Array = []
+var _day_course: Array = []
 var _dusk := 0.0
 
 
@@ -50,12 +64,24 @@ static func course_of(n: int) -> Array:
 	return PATTERNS[rng.randi_range(0, PATTERNS.size() - 1)]
 
 
+## M018: the day after night `n`'s dawn.
+static func day_course_of(n: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1932777 + n * 7919
+	return DAY_PATTERNS[rng.randi_range(0, DAY_PATTERNS.size() - 1)]
+
+
 ## A new night: its course, and the weather it starts with (no change at dusk).
-func begin_night(n: int, dusk_minute: float) -> void:
+## M018: `keep` - the night turned over while Danny was out: the levels carry
+## on and change gradually to the new night's.
+func begin_night(n: int, dusk_minute: float, keep := false) -> void:
 	night = n
 	_dusk = dusk_minute
 	minute = dusk_minute
 	_course = course_of(n)
+	_day_course = day_course_of(n)
+	if keep:
+		return
 	var lv: Array = LEVELS[target_state()]
 	rain = lv[0]
 	fog = lv[1]
@@ -66,8 +92,14 @@ func target_state() -> String:
 	if forced != "":
 		return forced
 	var s := "clear"
+	var since := minute - _dusk
+	if since >= DAWN_AFTER_DUSK and not _day_course.is_empty():  # M018: the day's own weather
+		for step in _day_course:
+			if since - DAWN_AFTER_DUSK >= float(step[0]):
+				s = step[1]
+		return s
 	for step in _course:
-		if minute - _dusk >= float(step[0]):
+		if since >= float(step[0]):
 			s = step[1]
 	return s
 

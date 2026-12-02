@@ -75,6 +75,8 @@ var films: Films
 var club: Club
 var armoury: Armoury
 var night: NightCycle
+## M018: the city's day by the hour (src/day/).
+var city_day: CityDay
 var interactions: Interactions
 var missions: Missions
 var rourke_job: RourkeJobDirector

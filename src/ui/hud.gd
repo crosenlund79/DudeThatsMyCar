@@ -98,7 +98,7 @@ func setup(p_resolver: AssetResolver, district_name: String) -> void:
 	clock_panel.add_child(cb)
 	clock_label = _label("", 19, CREAM)
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	home_label = _label("GET HOME TO BED", 14, Color("ffb070"))
+	home_label = _label("TIRED - GET SOME SLEEP", 14, Color("ffb070"))
 	home_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	home_label.visible = false
 	cb.add_child(clock_label)
@@ -261,17 +261,22 @@ func show_map(on: bool, danny: Vector2 = Vector2.ZERO, district: Rect2 = Rect2()
 
 ## The clock at the top of the screen: "NIGHT 2   ·   11:40 PM", and a
 ## reminder to go home once it is late.
-func set_clock(night: int, time_text: String, late: bool) -> void:
-	clock_label.text = "NIGHT %d   \u00b7   %s" % [night, time_text]
+## M018: "FRIDAY EVENING   ·   7:30 PM" (the day and its part, then the time).
+func set_clock(day_text: String, time_text: String, late: bool) -> void:
+	clock_label.text = "%s   \u00b7   %s" % [day_text, time_text]
 	home_label.visible = late
 	var screen := get_viewport().get_visible_rect().size
 	clock_panel.reset_size()
 	clock_panel.position = Vector2((screen.x - clock_panel.size.x) * 0.5, 12)
 
 
-## Wakes up to a new night: a moment of black with its title, then the city.
-func wake_up(night: int, time_text: String, news: String = "") -> void:
-	black_card("NIGHT %d\n%s\n\n%s" % [night, time_text, news if news != "" else "The street lamps are coming on."], 3.0)
+## Wakes up: a moment of black with the day and the hour, then the city
+## (M018: "SATURDAY MORNING / 8:00 AM"; the evening's words if nothing else).
+func wake_up(day_text: String, time_text: String, news: String = "") -> void:
+	var words := news
+	if words == "":
+		words = "The street lamps are coming on." if day_text.ends_with("EVENING") else "The city's been up for hours."
+	black_card("%s\n%s\n\n%s" % [day_text, time_text, words], 3.0)
 
 
 ## M016: a moment of black with a few words on it (a cab ride), fading back to the city.

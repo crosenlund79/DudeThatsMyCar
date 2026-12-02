@@ -61,7 +61,8 @@ func context() -> Dictionary:
 	var rival := game.rival
 	var r := game.rackets
 	var out := {"gun_drawn": walker.gun != null and walker.gun.is_drawn(), "spare": walker.gun.spare if walker.gun != null else 0,
-		"time": clock.text(), "minute": clock.minute, "late": clock.is_late(), "done": game.stage.done,
+		"time": clock.text(), "minute": clock.minute, "late": clock.is_late(), "period": clock.period(),
+		"sleep_choices": game.night.bed_choices() if talking == "bed" else [], "done": game.stage.done,
 		"first_meeting": game.voice_lines.due(Conversations.greeting_line(talking)),
 		"treatment": walker.condition.treatment_price(), "lefty_dead": rival != null and rival.is_down(),
 		"lefty_hurt": rival != null and rival.body.condition.worst() >= BodyCondition.Level.WOUNDED,
@@ -125,7 +126,7 @@ func answer(i: int) -> void:
 	var bottles := r.bottles
 	var next := game.talk.choose(talking, page.options[i].id, context())
 	if next.get("effects", {}).get("sleep", false):
-		on_sleep.call()
+		on_sleep.call(next.effects.sleep)  # M018: "morning", "noon" or "evening"
 		return
 	game.soundscape.play_deal(talking, r.money - money, r.bottles - bottles)
 	apply(next.get("effects", {}))
