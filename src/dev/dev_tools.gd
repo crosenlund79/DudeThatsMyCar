@@ -36,6 +36,18 @@ func catalogue() -> Array:
 		{"name": "Films", "tools": _films()},
 		{"name": "The tables", "tools": _tables()},
 		{"name": "People", "tools": _people()},
+		# Soundscape Preparation: the Audio Debug (src/dev/audio_debug.gd)
+		{"name": "Sound: what is there", "tools": _sound_status()},
+		{"name": "Sound: mute a layer", "tools": _sound_layers()},
+		{"name": "Sound: hear one layer alone", "tools": _sound_solo()},
+		{"name": "Sound: the zones", "tools": _sound_zones()},
+		{"name": "Hear: music and voices", "tools": _hear(["music", "voices"])},
+		{"name": "Hear: street, weather and places", "tools": _hear(["ambience"])},
+		{"name": "Hear: the clubs and the tables", "tools": _hear(["clubs", "tables"])},
+		{"name": "Hear: cars, guns and events", "tools": _hear(["cars", "guns", "events"])},
+		{"name": "Hear: zone hooks", "tools": _hear(["zone_beds", "zone_oneshots", "cues"])},
+		{"name": "Hear: street voices", "tools": _hear(["street_voices"])},
+		{"name": "Hear: card players' taunts", "tools": _hear(["poker_taunts"])},
 		{"name": "Developer tools", "tools": [_tool("dev_off", "Switch the developer tools off", func() -> Dictionary:
 			game.prefs.set_pref("dev_tools", false)
 			game.hud.game_menu.dev_on = false
@@ -173,20 +185,23 @@ static func _words(pid: String) -> String:
 func go_to(pid: String) -> Dictionary:
 	if not game.locations.has(pid):
 		return _said("No such place: " + pid)
-	var at := game.locations.at(pid)
-	var d := CityLocations.district_of(pid)
-	if not game.world.is_ready(d):
-		game.world.load_now(d)
+	go_to_point(game.locations.at(pid), CityLocations.district_of(pid), game.locations.facing(pid))
+	return _said("Went to %s." % _words(pid), true)
+
+
+## Danny (on foot, or in his car) put down at `at` in `district` (built first), facing `facing`; the menu shut.
+func go_to_point(at: Vector2, district: String, facing: float = 0.0) -> void:
+	if not game.world.is_ready(district):
+		game.world.load_now(district)
 	var player := game.player
 	if player.car != null:
-		player.car.place(Transform2D(game.locations.facing(pid), at))
+		player.car.place(Transform2D(facing, at))
 	else:
-		game.walker.place(at, game.locations.facing(pid))
+		game.walker.place(at, facing)
 	game.interiors.update_player(at if player.car == null else Vector2.INF)
 	game.interiors.snap()
 	game.camera.snap_to(player.body())
 	game.modals.open_menu(false)
-	return _said("Went to %s." % _words(pid), true)
 
 
 # ------------------------------------------------------------------ cars
@@ -367,3 +382,78 @@ func _memories_text() -> String:
 		if not att.is_empty():
 			parts.append("%s: %s" % [who.capitalize(), str(att)])
 	return "Nobody remembers anything about him." if parts.is_empty() else "  ".join(parts)
+
+
+# ------------------------------------------------------------------ sound (Soundscape Preparation)
+
+func _sound_status() -> Array:
+	var ad := game.audio_debug
+	return [
+		_tool("audio_readout", ("Hide" if ad.readout_on() else "Show") + " the sound readout on the screen", func() -> Dictionary:
+			ad.show_readout(not ad.readout_on())
+			return _said("The readout is %s." % ("on: close the menu to see it at the left of the screen - the layers, what each plays and how loud" if ad.readout_on() else "off"))),
+		_tool("audio_normal", "Back to the normal mix", func() -> Dictionary: return _said(ad.normal())),
+		_tool("audio_stop", "Stop the preview", func() -> Dictionary: return _said(ad.stop_preview())),
+		_tool("audio_count", "Count every sound: what is there", func() -> Dictionary: return _said(ad.summary_text())),
+		_tool("audio_write", "Write the list of every sound to a file", func() -> Dictionary:
+			var path := ad.write_status()
+			return _said(("Written: %s (every sound, its file, what is there now)." % path) if path != "" else "Could not write the list.")),
+	]
+
+
+func _sound_layers() -> Array:
+	var ad := game.audio_debug
+	var out := [_tool("audio_normal_2", "Back to the normal mix", func() -> Dictionary: return _said(ad.normal()))]
+	for id in AudioLayers.ids():
+		var muted: bool = ad.layers.muted.has(id)
+		out.append(_tool("audio_mute_" + String(id), "%s: %s" % ["Unmute" if muted else "Mute", AudioLayers.name_of(id)]
+			+ ("   (muted)" if muted else ""), func() -> Dictionary: return _said(ad.toggle_mute(String(id)))))
+	return out
+
+
+func _sound_solo() -> Array:
+	var ad := game.audio_debug
+	var out := [_tool("audio_normal_3", "Back to the normal mix", func() -> Dictionary: return _said(ad.normal()))]
+	for id in AudioLayers.ids():
+		var alone: bool = ad.layers.solo.has(id)
+		out.append(_tool("audio_solo_" + String(id), ("Everything again (now alone: %s)" if alone else "Hear only: %s") % AudioLayers.name_of(id),
+			func() -> Dictionary: return _said(ad.toggle_solo(String(id)))))
+	return out
+
+
+func _sound_zones() -> Array:
+	var ad := game.audio_debug
+	var out := []
+	for k in AudioZones.KINDS:
+		out.append(_tool("audio_zone_" + String(k), "Hear the %s zone here" % k, func() -> Dictionary:
+			game.modals.open_menu(false)
+			return _said(ad.force_zone(String(k)), true)))
+	for k in AudioZones.ROOMS:
+		out.append(_tool("audio_zone_" + String(k), "Hear a %s's room bed here" % ("home" if k == "apartment" else "business"),
+			func() -> Dictionary:
+				game.modals.open_menu(false)
+				return _said(ad.force_zone(String(k)), true)))
+	out.append(_tool("audio_zone_off", "The zones as they are", func() -> Dictionary: return _said(ad.force_zone(""))))
+	for k in AudioZones.KINDS:
+		out.append(_tool("audio_go_" + String(k), "Go where the %s zone is strongest" % k, func() -> Dictionary:
+			var spot := ad.zone_spot(String(k))
+			if spot.is_empty():
+				return _said("Nowhere in the city is %s." % k)
+			ad.force_zone("")
+			go_to_point(spot.pos, spot.district)
+			return _said("Where the %s zone is strongest (%s): listen." % [k, (game.world.layouts[spot.district] as DistrictLayout).name], true)))
+	return out
+
+
+## Every sound of the groups as a tool that plays it, with what is there.
+func _hear(groups: Array) -> Array:
+	var ad := game.audio_debug
+	var words := ad.status_words()
+	var out := []
+	for e in AudioCatalogue.entries():
+		if not groups.has(e.group):
+			continue
+		var name := String(e.name)
+		var word := String(words.get(name, ""))
+		out.append(_tool("audio_hear_" + name, "%s   - %s" % [name, word], func() -> Dictionary: return _said(ad.preview(name))))
+	return out

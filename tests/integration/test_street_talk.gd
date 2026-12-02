@@ -153,6 +153,32 @@ func test_a_recorded_line_plays_and_a_missing_one_does_not_matter() -> void:
 	assert_eq(S().stats.voiced, 1, "the recording played")
 
 
+## Soundscape Preparation: a recorded line longer than the usual pause is said to the end before the next.
+func test_a_long_recording_is_never_cut_off() -> void:
+	main.clock.set_time(21 * 60.0)
+	walker().place(Vector2(1900, 600), 0.0)
+	_away_from_everyone_else(walker().global_position)
+	var pair := _two_beside_him()
+	await wait_physics_frames(2)
+	_tmp = OS.get_user_data_dir().path_join("street_voices_%d" % Time.get_ticks_usec())
+	DirAccess.make_dir_recursive_absolute(_tmp.path_join("audio/voice/street"))
+	var f := FileAccess.open(_tmp.path_join("audio/voice/street/about_curious_1_1.wav"), FileAccess.WRITE)
+	f.store_buffer(_wav_bytes(22050 * 4))  # four seconds
+	f.close()
+	main.resolver.override_root = _tmp
+	main.resolver._audio_cache.erase("voice/street/about_curious_1_1")
+	var e: Dictionary = ExchangeBook.EXCHANGES.filter(func(x: Dictionary) -> bool: return x.id == "about.curious.1")[0]
+	S().play(e, pair[0].body, pair[1].body, main.clock.minute)
+	assert_eq(S().stats.voiced, 1)
+	var voice: AudioStreamPlayer2D = S().layer_players()[0][1]
+	assert_eq(voice.bus, "Voice")
+	assert_eq(voice.process_mode, Node.PROCESS_MODE_PAUSABLE, "waits under the menu")
+	S().clock(main.clock.minute, StreetTalk.LINE_GAP + 0.1)
+	assert_eq(S().stats.lines, 1, "the usual pause: the recording is still being said")
+	S().clock(main.clock.minute, 4.0 + StreetTalk.AFTER_VOICE - StreetTalk.LINE_GAP)
+	assert_eq(S().stats.lines, 2, "said to the end, then the answer")
+
+
 func test_shopkeepers_greet_him_by_what_the_ward_has_heard() -> void:
 	var talk: Conversations = main.talk
 	var shop := {}

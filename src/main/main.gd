@@ -412,6 +412,12 @@ func _ready() -> void:
 	voice = VoicePlayer.new()
 	add_child(voice)
 	voice.setup(resolver, voice_lines)
+	# Soundscape Preparation: the layers for listening tests, the street's one-shot rules shared with the zones
+	soundscape.layers = game.audio_layers
+	voice.layers = game.audio_layers
+	game.zone_audio.layers = game.audio_layers
+	game.zone_audio.gate = soundscape.gate
+	add_child(game.make(&"audio_debug", AudioDebug))  # the developer tools' Audio Debug
 	var bird := interiors.person("copper_owl", "bird")
 	if bird != null:
 		bird_show = BirdPerformance.new()
@@ -656,7 +662,9 @@ func _zone_listen(at: Vector2, delta: float) -> void:
 	var template := ""
 	if room != null and room.id.begins_with("bld/") and buildings != null:
 		template = String(buildings.directory.record(BuildingDirectory.building_of(room.id)).get("template", ""))
+	za.duck_db = SoundscapeMix.DUCK_DB * soundscape.duck  # (under speech with the rest)
 	za.update(at, here, template, room != null, clock.minute, weather.rain_strength(), delta)
+	soundscape.river_cover = za.cover()  # a supplied waterfront bed takes over from the river's
 
 
 func _update_view(delta: float) -> void:

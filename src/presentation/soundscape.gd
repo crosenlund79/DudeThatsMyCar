@@ -89,6 +89,17 @@ var _room: InteriorPlan = null
 var _room_timer := 3.0
 var _room_pool: Array[AudioStreamPlayer2D] = []
 var _loops := {}
+## Soundscape Preparation: the layers for listening tests (AudioLayers, the
+## developer tools' Audio Debug; null: the normal mix); the rules for the
+## street's occasional sounds, shared with the zones' one-shots (OneShotGate);
+## and how much of the river's bed a supplied waterfront zone bed has taken
+## over where Danny is (0..1, set every frame - the two never double up).
+var layers: AudioLayers
+var gate := OneShotGate.new()
+var river_cover := 0.0
+## Which layer each bed belongs to.
+const BED_LAYER := {"street": "street_beds", "alley": "street_beds", "river": "street_beds", "rain": "weather",
+	"downpour": "weather"}
 
 
 ## Creates the internal buses once: ClubMusic (to Music) and ClubRoom (to
@@ -128,6 +139,7 @@ func setup(resolver: AssetResolver, p_layout: DistrictLayout, club: InteriorPlan
 	scratch = AudioStreamPlayer.new()
 	scratch.stream = _sound("music/record_scratch")
 	scratch.bus = BUS_CLUB_MUSIC
+	scratch.set_meta("sound", "music/record_scratch")
 	add_child(scratch)
 	crowd = _loop(CROWD, BUS_CLUB_ROOM)
 	for k in BEDS:
@@ -139,6 +151,7 @@ func setup(resolver: AssetResolver, p_layout: DistrictLayout, club: InteriorPlan
 	for k in DISTANT:
 		var p := AudioStreamPlayer2D.new()
 		p.stream = _sound(DISTANT[k])
+		p.set_meta("sound", DISTANT[k])
 		p.bus = BUS_STREET
 		p.max_distance = 2400.0
 		p.attenuation = 0.8
@@ -175,6 +188,7 @@ func setup(resolver: AssetResolver, p_layout: DistrictLayout, club: InteriorPlan
 func _loop(logical: String, bus: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = _resolver.get_audio(logical, true)
+	p.set_meta("sound", logical)
 	p.bus = bus
 	add_child(p)
 	return p
@@ -192,6 +206,7 @@ func track_traffic(cars: Array[Car]) -> void:
 		var p := AudioStreamPlayer2D.new()
 		p.name = "EngineSound"
 		p.stream = _engine
+		p.set_meta("sound", "vehicles/engine_loop")
 		p.bus = BUS_STREET
 		p.max_distance = TRAFFIC_REACH
 		p.attenuation = 1.6
@@ -208,7 +223,7 @@ func interrupt_music() -> bool:
 	scratches += 1
 	if scratch.stream != null:
 		scratch.bus = music.bus
-		scratch.volume_db = _quiet(level.get("music_db", 0.0)) + 2.0
+		scratch.volume_db = _quiet(level.get("music_db", 0.0)) + 2.0 + _g("music")
 		scratch.play()
 	music.stop()
 	return true
@@ -254,6 +269,7 @@ var thunder_heard: Array = []
 
 
 func update_listener(p: Vector2, room: InteriorPlan, driving: bool, activity: float, delta: float) -> void:
+	gate.tick(delta)
 	listening = SoundscapeMix.listen(layout, club_plan, p, room, driving, activity)
 	listening["rain"] = rain
 	listening["downpour"] = downpour
@@ -277,11 +293,12 @@ func update_listener(p: Vector2, room: InteriorPlan, driving: bool, activity: fl
 
 func _apply() -> void:
 	var back := SoundscapeMix.DUCK_DB * duck
-	music.volume_db = _quiet(level.music_db + back)
-	crowd.volume_db = _quiet(level.crowd_db + back)
+	music.volume_db = _quiet(level.music_db + back + _g("music"))
+	crowd.volume_db = _quiet(level.crowd_db + back + _g("club_room"))
 	for k in beds:
-		(beds[k] as AudioStreamPlayer).volume_db = _quiet(level[k + "_db"] + back)
-	gaming_bed.volume_db = _quiet(float(level.get("gaming_db", SoundscapeMix.SILENT_DB)) + back)
+		(beds[k] as AudioStreamPlayer).volume_db = _quiet(level[k + "_db"] + back + _g(BED_LAYER[k])
+			+ (_cover_db() if k == "river" else 0.0))
+	gaming_bed.volume_db = _quiet(float(level.get("gaming_db", SoundscapeMix.SILENT_DB)) + back + _g("back_rooms"))
 	var open: bool = level.club_cutoff >= SoundscapeMix.OPEN * 0.9
 	_route(music, "Music" if open else BUS_CLUB_MUSIC)
 	_route(crowd, "Ambience" if open else BUS_CLUB_ROOM)
@@ -292,6 +309,17 @@ func _apply() -> void:
 
 static func _quiet(db: float) -> float:
 	return db if db > SoundscapeMix.AUDIBLE_DB else SoundscapeMix.SILENT_DB
+
+
+## What a layer adds to its players' level now (0 dB in the normal mix).
+func _g(layer: String) -> float:
+	return AudioLayers.gain(layers, layer)
+
+
+## The river's bed where a supplied waterfront zone bed has taken over (0 dB with none).
+func _cover_db() -> float:
+	var c := clampf(river_cover, 0.0, 1.0)
+	return SoundscapeMix.SILENT_DB if c >= 0.999 else linear_to_db(1.0 - c)
 
 
 func _route(p: AudioStreamPlayer, bus: String) -> void:
@@ -332,7 +360,7 @@ func _update_traffic() -> void:
 		if on:
 			var frac := clampf(c.speed() / maxf(c.model.params.max_speed, 1.0), 0.0, 1.0)
 			p.pitch_scale = 0.62 + frac * 0.55
-			p.volume_db = TRAFFIC_DB + frac * 6.0 + back
+			p.volume_db = TRAFFIC_DB + frac * 6.0 + back + _g("traffic")
 
 
 func _distant_sounds(p: Vector2, delta: float) -> void:
@@ -345,8 +373,10 @@ func _distant_sounds(p: Vector2, delta: float) -> void:
 		if player.stream == null or not SoundscapeMix.can_hear(kind, listening):
 			continue
 		player.global_position = _distant_spot(kind, p)
-		player.volume_db = DISTANT_DB[kind] + _rng.randf_range(-3.0, 1.0) + SoundscapeMix.DUCK_DB * duck
+		player.volume_db = DISTANT_DB[kind] + _rng.randf_range(-3.0, 1.0) + SoundscapeMix.DUCK_DB * duck + _g("distant")
 		player.pitch_scale = _rng.randf_range(0.9, 1.1)
+		if not gate.try_start(DISTANT[kind], player.stream.get_length() / player.pitch_scale):
+			continue  # another of the street's sounds just now: this one is let go
 		player.play()
 
 
@@ -369,15 +399,20 @@ func thunder(near: bool) -> void:
 	var indoors := _room != null
 	var db := (-4.0 if near else -9.0) + (-6.0 if indoors else 0.0)
 	thunder_player.stream = _sound("weather/thunder_near" if near else "weather/thunder_far")
-	thunder_player.volume_db = db + _rng.randf_range(-1.5, 1.0)
+	thunder_player.volume_db = db + _rng.randf_range(-1.5, 1.0) + _g("weather")
 	thunder_player.pitch_scale = _rng.randf_range(0.9, 1.05)
+	thunder_player.set_meta("sound", "weather/thunder_near" if near else "weather/thunder_far")
+	if thunder_player.stream != null:
+		gate.note(String(thunder_player.get_meta("sound")), thunder_player.stream.get_length())  # (the others wait)
 	thunder_player.play()
 	thunder_heard.append({"near": near, "indoors": indoors, "db": db})
 	sound_played.emit("weather/thunder_near" if near else "weather/thunder_far")
 
 
-## One of Danny's own sounds (a door, a till, a car door), close by.
-func play(logical: String, volume_db: float = 0.0) -> void:
+## One of Danny's own sounds (a door, a till, a car door), close by - on the
+## Effects level, or another (`bus`: a card player's recorded taunt is a voice);
+## `layer` names its layer for listening tests ("" - the bus's own).
+func play(logical: String, volume_db: float = 0.0, bus: String = "Effects", layer: String = "") -> void:
 	var s := _sound(logical)
 	if s == null:
 		return
@@ -387,7 +422,10 @@ func play(logical: String, volume_db: float = 0.0) -> void:
 			p = q
 			break
 	p.stream = s
-	p.volume_db = volume_db + _rng.randf_range(-1.5, 0.5)
+	p.bus = bus
+	p.set_meta("sound", logical)
+	p.set_meta("layer", layer if layer != "" else "effects")
+	p.volume_db = volume_db + _rng.randf_range(-1.5, 0.5) + (_g(layer) if layer != "" else 0.0)
 	p.pitch_scale = _rng.randf_range(0.96, 1.04)
 	p.play()
 	played.append(logical)
@@ -419,7 +457,8 @@ func _room_events(delta: float) -> void:
 	var r := _room.room.grow(-24.0)
 	player.global_position = Vector2(_rng.randf_range(r.position.x, r.end.x), _rng.randf_range(r.position.y, r.end.y))
 	player.stream = s
-	player.volume_db = SoundscapeMix.ROOM_EVENT_DB + _rng.randf_range(-4.0, 1.0) + SoundscapeMix.DUCK_DB * duck
+	player.set_meta("sound", logical)
+	player.volume_db = SoundscapeMix.ROOM_EVENT_DB + _rng.randf_range(-4.0, 1.0) + SoundscapeMix.DUCK_DB * duck + _g("back_rooms")
 	player.pitch_scale = _rng.randf_range(0.92, 1.08)
 	player.play()
 	room_played.append(logical)
@@ -442,6 +481,7 @@ func start_loop(id: String, logical: String, volume_db: float = 0.0) -> bool:
 	p.stream = _resolver.get_audio(logical, true)
 	if p.stream == null:
 		return false
+	p.set_meta("sound", logical)
 	p.volume_db = volume_db
 	p.play()
 	played.append(logical)
@@ -472,7 +512,8 @@ func play_at(logical: String, at: Vector2, volume_db: float = 0.0) -> void:
 			break
 	player.global_position = at
 	player.stream = s
-	player.volume_db = volume_db + SoundscapeMix.DUCK_DB * duck
+	player.set_meta("sound", logical)
+	player.volume_db = volume_db + SoundscapeMix.DUCK_DB * duck + _g("back_rooms")
 	player.pitch_scale = 1.0
 	player.play()
 	played.append(logical)
@@ -493,3 +534,25 @@ func play_deal(keeper: String, money_change: int, bottle_change: int) -> void:
 		play("places/bottles", -4.0)
 	if money_change != 0 and keeper in TILLS:
 		play("places/register", -6.0)
+
+
+## Soundscape Preparation: every player of the soundscape with its layer
+## (AudioLayers), for the Audio Debug's readout: [[layer, player]].
+func layer_players() -> Array:
+	var out := [["music", music], ["music", scratch], ["club_room", crowd]]
+	for k in beds:
+		out.append([BED_LAYER[k], beds[k]])
+	out.append(["weather", thunder_player])
+	out.append(["back_rooms", gaming_bed])
+	for p in _room_pool:
+		out.append(["back_rooms", p])
+	for k in _distant:
+		out.append(["distant", _distant[k]])
+	for t in _traffic:
+		if is_instance_valid(t.player):
+			out.append(["traffic", t.player])
+	for p in _pool:
+		out.append([String(p.get_meta("layer", "effects")), p])
+	for id in _loops:
+		out.append(["effects", _loops[id]])
+	return out

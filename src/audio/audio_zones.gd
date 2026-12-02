@@ -20,7 +20,9 @@ extends RefCounted
 ## one-shots per zone heard now and then near the listener, and cues for
 ## events. The names, the triggers and the contexts are listed here and in
 ## docs/AUDIO_HOOKS.md (generated). The existing soundscape (the street's,
-## alley's and river's beds, the rain, the clubs, the rooms) is unchanged.
+## alley's and river's beds, the rain, the clubs, the rooms) is unchanged,
+## except that a supplied waterfront bed takes over from the river's bed
+## where it is strong (the two never double up).
 
 const KINDS := ["residential", "commercial", "industrial", "waterfront", "nightlife", "railway"]
 const ROOMS := ["business", "apartment"]
@@ -63,6 +65,9 @@ const CUES := {
 	"journal_follow": ["cues/journal_follow", "a pencil mark: a job followed in the Journal (Casework)"],
 	"arrived": ["cues/arrived", "the followed job's door reached (RouteGuide)"],
 }
+## Indoors the zones' beds drop this much (dB) and go dull with the street's
+## bed behind the room's walls (the Street bus's low-pass, glided at the door).
+const INDOOR_DB := 12.0
 ## Emitters: now and then (s), this far from the listener (px).
 const EMIT_EVERY := Vector2(14.0, 32.0)
 const EMIT_FROM := Vector2(180.0, 520.0)
@@ -139,7 +144,7 @@ static func level_db(weight: float, minute: float, indoors: bool, rain: float) -
 	if minute >= 27 * 60:
 		db -= 3.0
 	if indoors:
-		db -= 16.0
+		db -= INDOOR_DB  # (and the street's low-pass: the beds play through the Street bus)
 	return db - 5.0 * clampf(rain, 0.0, 1.0)
 
 

@@ -93,6 +93,8 @@ var route_guide: RouteGuide  ## M016: the dotted way to the job Danny follows (s
 var travel: Travel  ## M016: the cab stands and the rides (src/travel/)
 var street_talk: StreetTalk  ## M016: the street's short exchanges, by how people see Danny (src/social/)
 var zone_audio: ZoneAudio  ## M016: the zones' optional sounds and the event cues (src/presentation/, src/audio/)
+var audio_layers := AudioLayers.new()  ## Soundscape Preparation: the sound's layers for listening tests (src/audio/)
+var audio_debug: AudioDebug  ## Soundscape Preparation: the developer tools' Audio Debug (src/dev/)
 var modals: Modals
 var saves: Saves
 

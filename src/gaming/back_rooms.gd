@@ -260,7 +260,7 @@ func poker_taunt(beat: Dictionary) -> void:
 		var recorded := game.resolver.has_audio_override(audio) or AssetResolver.audio_fallback_path(audio) != ""
 		last_taunt = {"player": want.player, "situation": want.situation, "line": line, "recorded": recorded}
 		if recorded and not game.voice.speaking():
-			game.soundscape.play(audio, -2.0)
+			game.soundscape.play(audio, -2.0, "Voice", "voices")  # (a voice: the Voice level)
 		return  # one at a time
 
 

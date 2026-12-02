@@ -44,6 +44,7 @@ func setup(line: PackedVector2Array, resolver: AssetResolver) -> void:
 	rumble.stream = resolver.get_audio("fx/el_train")
 	rumble.bus = "Ambience" if AudioServer.get_bus_index("Ambience") >= 0 else "Master"
 	rumble.max_distance = 1800.0
+	rumble.set_meta("sound", "fx/el_train")
 	rumble.volume_db = -6.0
 	add_child(rumble)
 

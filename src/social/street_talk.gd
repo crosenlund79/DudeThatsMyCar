@@ -25,6 +25,9 @@ const PAIR := 120.0
 ## Too fast to listen (px/s at the wheel).
 const FAST := 120.0
 const VOICE_DB := -6.0
+## Soundscape Preparation: after a recorded line, the next waits until it has
+## been said and this much more (s) - a longer recording is never cut off.
+const AFTER_VOICE := 0.35
 
 var game: Game
 var enabled := true
@@ -190,11 +193,14 @@ func _next_line() -> void:
 			_player.name = "StreetVoice"
 			_player.bus = "Voice"
 			_player.max_distance = 900.0
+			_player.process_mode = Node.PROCESS_MODE_PAUSABLE  # (waits under the menu like every other voice)
 			game.root.add_child(_player)
 		_player.global_position = who.global_position
 		_player.stream = stream
-		_player.volume_db = VOICE_DB
+		_player.set_meta("sound", String(line.voice))
+		_player.volume_db = VOICE_DB + AudioLayers.gain(game.audio_layers, "street_voices")
 		_player.play()
+		_line_left = maxf(LINE_GAP, stream.get_length() + AFTER_VOICE)
 		stats.voiced += 1
 
 
@@ -249,6 +255,11 @@ func _shuffle(a: Array) -> void:
 		var t: Variant = a[i]
 		a[i] = a[j]
 		a[j] = t
+
+
+## Soundscape Preparation: the voice's player with its layer, for the Audio Debug's readout.
+func layer_players() -> Array:
+	return [["street_voices", _player]] if _player != null and is_instance_valid(_player) else []
 
 
 func release() -> void:

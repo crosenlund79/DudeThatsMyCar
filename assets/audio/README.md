@@ -4,6 +4,15 @@ The full catalogue (logical names, override paths, loops, buses) is generated in
 the override rules are in `assets/README.md`. Your own sounds go in `custom/audio/<logical name>.ogg`
 (or `.wav` / `.mp3`), in the project or next to the exported game, and replace these after a restart.
 
+**Every sound the game knows** - these templates, the user's recordings and the hooks that ship with no file
+(the zones' beds and one-shots, the event cues, the street's voice lines, the card players' taunts) - is
+listed with its file name, how it plays, its volume level, what ships and what it overlaps in
+`docs/AUDIO_MANIFEST.md` (generated). To audition and isolate sounds in the running game, switch the
+developer tools on (Esc > Developer tools): the *Hear:* pages play any sound as its file is on disk now
+(a replacement is heard without restarting), *Sound: the zones* puts a zone around Danny, *Sound: mute a
+layer* / *hear one layer alone* and the on-screen readout (each layer, what it plays, its level and how
+loud it comes out) isolate what is being worked on, and *Back to the normal mix* undoes it all.
+
 ## The user's recordings
 
 The originals in `_inbox/` are never modified, and `_inbox/` is ignored by Godot (`.gdignore`), so the

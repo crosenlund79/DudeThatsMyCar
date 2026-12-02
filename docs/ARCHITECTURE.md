@@ -208,6 +208,21 @@ Dependencies keep to the M014 rules: the pure models know no scene; main makes t
 soundscape's listener in the frame; `Interactions` asks `Travel` for a stand's spot after an
 incident and before a door.
 
+**Soundscape Preparation (after M016): listening tools.** `src/audio/audio_layers.gd` (`AudioLayers`,
+pure: the sound's layers muted or heard alone; `Game.audio_layers`, always there, the normal mix by
+default), `one_shot_gate.gd` (`OneShotGate`, pure: the street's occasional sounds never pile up; owned
+by the soundscape, shared with `ZoneAudio`), `audio_catalogue.gd` (`AudioCatalogue`: every sound by
+name - `AssetCatalog.AUDIO`, the zone hooks, `ExchangeBook`, `PokerTaunts` - and its state through
+`AssetResolver.audio_status`), `audio_manifest.gd` (`AudioManifest`: the list as Markdown). The players
+add `AudioLayers.gain(layers, layer)` to their own level (`Soundscape`, `ZoneAudio`, `VoicePlayer`,
+`StreetTalk`, `QuarterLife`'s band) and expose `layer_players()`; the Effects and Engine layers are
+whole buses. `src/dev/audio_debug.gd` (`AudioDebug`, a node made by `game.make`: previews on its own
+player, the buses of the whole-level layers with the player's settings, a zone forced through
+`ZoneAudio.force`, the readout `src/ui/audio_debug_view.gd`) is reached only from `DevTools`' sound
+pages. `ZoneAudio`'s beds and one-shot play through the street's bus, pause with the game and step back
+under speech (`duck_db`, set by main with the soundscape's duck); a supplied waterfront bed sets the
+soundscape's `river_cover`.
+
 ## 8. The save
 
 - One JSON file (`user://chicago1932_save.json`); written after deals, hands, films, on sleeping and

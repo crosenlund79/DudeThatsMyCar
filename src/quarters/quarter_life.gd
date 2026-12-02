@@ -100,6 +100,7 @@ func district_ready(district: String, layout: DistrictLayout, node: Node2D) -> v
 	band.name = "ParadiseBand"
 	band.stream = game.resolver.get_audio("music/paradise_band", true)
 	band.bus = Soundscape.BUS_ROOM_MUSIC
+	band.set_meta("sound", "music/paradise_band")
 	band.max_distance = 1100.0
 	band.attenuation = 1.4
 	band.volume_db = OUTSIDE_DB
@@ -170,7 +171,7 @@ func clock(minute: float, delta: float) -> void:
 	var k := 1.0 - exp(-maxf(delta, 0.0) / DOOR_TAU) if delta > 0.0 else 1.0
 	level_db = lerpf(level_db, INSIDE_DB if inside else OUTSIDE_DB, k)
 	cutoff = lerpf(cutoff, SoundscapeMix.OPEN if inside else OUTSIDE_CUTOFF, k)
-	band.volume_db = level_db + SoundscapeMix.DUCK_DB * game.soundscape.duck
+	band.volume_db = level_db + SoundscapeMix.DUCK_DB * game.soundscape.duck + AudioLayers.gain(game.audio_layers, "music")
 	Soundscape._filter(Soundscape.BUS_ROOM_MUSIC, cutoff, 0.0)
 	_dance(delta)
 

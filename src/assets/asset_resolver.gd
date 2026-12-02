@@ -152,6 +152,51 @@ func audio_override_path(logical_name: String, extension: String) -> String:
 	return override_root.path_join(AUDIO_DIR).path_join(logical_name + "." + extension)
 
 
+## Soundscape Preparation: where an audio name stands, for the developer
+## tools' Audio Debug and the manifest: {custom: the user's file in
+## custom/audio/ ("" none - the first of ogg, wav, mp3 wins), readable: whether
+## that file can be played, packaged: the file shipped with the game ("" none),
+## heard: what the game uses - "custom", "packaged" or "" (nothing: a hook
+## waiting for a file), pending: a custom file that arrived (or changed from
+## none) after the game had looked - heard from the next start}.
+func audio_status(logical_name: String) -> Dictionary:
+	var custom := ""
+	for extension in AUDIO_EXTENSIONS:
+		var path := audio_override_path(logical_name, extension)
+		if FileAccess.file_exists(path):
+			custom = path
+			break
+	var readable := custom != "" and _stream_from_bytes(FileAccess.get_file_as_bytes(custom), custom.get_extension()) != null
+	var packaged := audio_fallback_path(logical_name)
+	var heard := "custom" if readable else ("packaged" if packaged != "" else "")
+	var pending := false
+	if readable and _audio_cache.has(logical_name):
+		var had: AudioStream = _audio_cache[logical_name]
+		pending = had == null or had.resource_path != ""  # (nothing, or the shipped file, was loaded at the start)
+	return {"custom": custom, "readable": readable, "packaged": packaged, "heard": heard, "pending": pending}
+
+
+## Soundscape Preparation: the sound read from disk now - the user's file, or
+## the one shipped - as a fresh copy (looping over its whole length when
+## `loop`), or null quietly: for listening to a file just put in custom/audio/
+## without restarting (the game itself keeps what it loaded at the start).
+func fresh_audio(logical_name: String, loop: bool = false) -> AudioStream:
+	var stream := _load_audio_override(logical_name)
+	if stream == null:
+		var path := audio_fallback_path(logical_name)
+		if path != "":
+			stream = load(path) as AudioStream
+			if stream != null:
+				stream = stream.duplicate()
+	if stream != null and loop:
+		set_looping(stream)
+	elif stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
+		stream.loop = false
+	elif stream is AudioStreamWAV:
+		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+	return stream
+
+
 ## Packaged sound for an audio name, whichever supported format it uses ("" if
 ## none): the Claude-made template_<name>, or else a recording the user supplied
 ## that ships with the game under its own name (the Copper Owl's song, Danny's

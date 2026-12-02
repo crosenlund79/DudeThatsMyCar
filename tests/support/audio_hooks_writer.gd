@@ -40,6 +40,13 @@ static func render() -> String:
 	out.append("(`.ogg`, `.wav` or `.mp3`) - next to the exported game or in the project. It is picked up at the next")
 	out.append("start; a bed loops over its whole length. A file that cannot be read is skipped with a warning.")
 	out.append("")
+	out.append("How they sit in the mix: the zone beds and one-shots play through the street's bus, so a room's walls and a")
+	out.append("car's body dull them like the street's own bed (glided at the door); they step back under speech with the")
+	out.append("rest; a supplied waterfront bed takes over from the river's bed where it is strong; the one-shots keep to the")
+	out.append("street's traffic rules (never two starting together, two at most at once, the same one not again within")
+	out.append("12 s); the cues play from a small pool. To audition them, see the developer tools' Audio Debug")
+	out.append("(`docs/AUDIO_MANIFEST.md`, which lists every sound in the game with what ships and what is a hook).")
+	out.append("")
 	out.append("The street's short exchanges have their own list of lines to record: `docs/STREET_VOICES.md`.")
 	out.append("")
 	for kind in ["bed", "room", "emitter", "cue"]:

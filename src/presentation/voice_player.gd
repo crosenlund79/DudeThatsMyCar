@@ -21,6 +21,8 @@ var time := 0.0
 var queue: Array[String] = []
 var _resolver: AssetResolver
 var _fading := false
+## Soundscape Preparation: the layers for listening tests (null: the normal mix).
+var layers: AudioLayers
 
 
 func setup(resolver: AssetResolver, p_lines: VoiceLines) -> void:
@@ -74,7 +76,8 @@ func _next() -> void:
 		time = 0.0
 		_fading = false
 		player.stream = stream
-		player.volume_db = float(VoiceLines.LINES[id].gain_db)
+		player.volume_db = float(VoiceLines.LINES[id].gain_db) + AudioLayers.gain(layers, "voices")
+		player.set_meta("sound", logical)
 		player.play()
 		line_started.emit(id)
 		return
