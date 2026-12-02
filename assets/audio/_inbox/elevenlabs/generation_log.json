@@ -1,6 +1,6 @@
 {
  "generated_by": "ElevenLabs sound-generation API (default sound-effects model)",
- "total_credits": 458,
+ "total_credits": 1041,
  "sounds": [
   {
    "hook": "zone/commercial_shutter",
@@ -153,6 +153,90 @@
    "format": "mp3_44100_192",
    "note": "candidate 2 (the first was unusable)",
    "generated": "2026-12-02 02:20 UTC"
+  },
+  {
+   "hook": "house/room_1",
+   "duration_s": 10.0,
+   "prompt": "Muffled through the closed door of an old hotel room: an iron bed frame creaking slowly and rhythmically, a woman's soft muffled moans and a man's low muffled grunts, quiet, distant and indistinct, no music",
+   "credits": 110,
+   "bytes": 241414,
+   "file": "house__room_1.mp3",
+   "format": "mp3_44100_192",
+   "request_id": "",
+   "generated": "2026-12-02 16:02 UTC",
+   "milestone": "M019"
+  },
+  {
+   "hook": "house/room_2",
+   "duration_s": 10.0,
+   "prompt": "Heard through a thin hotel wall: old bed springs creaking, a man and a woman breathing heavily and murmuring, muffled, indistinct and quiet",
+   "credits": 110,
+   "bytes": 241414,
+   "file": "house__room_2.mp3",
+   "format": "mp3_44100_192",
+   "request_id": "",
+   "generated": "2026-12-02 16:02 UTC",
+   "milestone": "M019"
+  },
+  {
+   "hook": "house/room_3",
+   "duration_s": 10.0,
+   "prompt": "Muffled through a closed door upstairs: a woman laughing softly and a man murmuring, then the slow creak of an old bed, quiet and indistinct",
+   "credits": 110,
+   "bytes": 241414,
+   "file": "house__room_3.mp3",
+   "format": "mp3_44100_192",
+   "request_id": "",
+   "generated": "2026-12-02 16:02 UTC",
+   "milestone": "M019"
+  },
+  {
+   "hook": "house/murmur",
+   "duration_s": 12.0,
+   "prompt": "Quiet indistinct conversation and soft laughter of a few men and women in a small parlor, glasses clinking, low and relaxed, no music",
+   "credits": 132,
+   "bytes": 289688,
+   "file": "house__murmur.mp3",
+   "format": "mp3_44100_192",
+   "request_id": "",
+   "generated": "2026-12-02 16:02 UTC",
+   "milestone": "M019"
+  },
+  {
+   "hook": "house/telephone",
+   "duration_s": 4.0,
+   "prompt": "An old 1930s candlestick telephone bell ringing twice in a small office",
+   "credits": 44,
+   "bytes": 97845,
+   "file": "house__telephone.mp3",
+   "format": "mp3_44100_192",
+   "request_id": "",
+   "generated": "2026-12-02 16:02 UTC",
+   "milestone": "M019"
+  },
+  {
+   "hook": "house/door_upstairs",
+   "duration_s": 3.0,
+   "prompt": "An old wooden door opening and closing upstairs in a hotel corridor, slightly muffled",
+   "credits": 33,
+   "bytes": 73394,
+   "file": "house__door_upstairs.mp3",
+   "format": "mp3_44100_192",
+   "request_id": "",
+   "generated": "2026-12-02 16:02 UTC",
+   "milestone": "M019"
+  },
+  {
+   "hook": "house/footsteps",
+   "duration_s": 4.0,
+   "prompt": "High-heeled footsteps going up creaking wooden stairs, heard from below",
+   "credits": 44,
+   "bytes": 97845,
+   "file": "house__footsteps.mp3",
+   "format": "mp3_44100_192",
+   "request_id": "",
+   "generated": "2026-12-02 16:02 UTC",
+   "milestone": "M019"
   }
  ]
 }

@@ -14,6 +14,50 @@ const NAMES := {"odette": "Madame Lavigne", "lottie": "Lottie Sayers", "mae": "M
 const PEOPLE := ["odette", "lottie", "mae", "gus", "clara", "malloy", "nell"]
 const READS := {"bohemia_stairs": "The stairs go up into lamplight and closed doors. Gus watches you look at them."}
 
+## Provisional casting (for the user's review; existing voices of the account,
+## none created): who -> [voice id, voice name]. Madame Lavigne speaks with the
+## saved "Ada" voice; the rest with townsfolk voices of the right age and sex.
+## Mae stays text (no woman's voice is spare).
+const VOICES := {
+	"odette": ["ral6VzPRIbrGHUj22BzM", "Ada"],
+	"lottie": ["cgSgspJ2msm6clMCkdW9", "Jessica"],
+	"nell": ["XrExE9yKIg1WjnnlVkGX", "Matilda"],
+	"clara": ["EXAVITQu4vr4xnSDxMaL", "Sarah"],
+	"gus": ["N2lVS1w4EtoT3dr4eOWO", "Callum"],
+	"malloy": ["pqHfZKP75CvOlQylNhV4", "Bill"],
+}
+## The pages recorded (their spoken words only): who -> steps.
+const VOICED := {
+	"gus": ["hello", "upstairs"],
+	"odette": ["hello", "house", "take_job", "done"],
+	"lottie": ["hello", "how", "stay", "free"],
+	"clara": ["hello", "selling"],
+	"malloy": ["hello"],
+	"nell": ["hello", "road", "bohemia"],
+}
+## Madame's voice through the office door, now and then (UnderworldLife's house sounds).
+const MADAM_LINES := ["Gus! Room three wants fresh towels, and tell the gentleman in two that his hour is up.",
+	"Bohemia Hotel. No, Mr. Quilty is not here. Nobody is ever here."]
+
+
+## The words spoken in a page: what is inside its quotation marks (the rest is told, not said).
+static func spoken(text: String) -> String:
+	var parts: Array[String] = []
+	var i := text.find("\"")
+	while i >= 0:
+		var j := text.find("\"", i + 1)
+		if j < 0:
+			break
+		parts.append(text.substr(i + 1, j - i - 1))
+		i = text.find("\"", j + 1)
+	return " ".join(parts).strip_edges()
+
+
+## Where `who`'s recording of a page with `text` lives.
+static func voice_file(who: String, text: String) -> String:
+	return "voice/underworld/%s_%s" % [who, VoiceCast.slug(spoken(text))]
+
+
 var _conv: WeakRef
 var rackets: Rackets
 

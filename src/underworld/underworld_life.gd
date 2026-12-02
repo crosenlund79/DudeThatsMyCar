@@ -283,12 +283,15 @@ func _sounds(minute: float, delta: float) -> void:
 	if _sound_left <= 0.0 and inside and open:
 		_sound_left = _rng.randf_range(18.0, 40.0)
 		var one: AudioStreamPlayer2D = _house.get("one")
-		var pick: String = ["house/telephone", "house/door_upstairs", "house/footsteps", "house/madam_staff"][_rng.randi() % 4]
+		var picks := ["house/telephone", "house/door_upstairs", "house/footsteps"]
+		for t in UnderworldTalk.MADAM_LINES:
+			picks.append("house/madam_" + VoiceCast.slug(t).substr(0, 24))
+		var pick: String = picks[_rng.randi() % picks.size()]
 		var s := game.resolver.find_audio(pick)
 		if one != null and s != null:
 			one.stream = s
 			one.volume_db = -10.0
 			one.set_meta("sound", pick)
 			var r := _plan.room
-			one.position = Vector2(r.end.x - 50.0, r.end.y - 30.0) if pick in ["house/telephone", "house/madam_staff"] else Vector2(r.position.x + 30.0, r.end.y - 20.0)
+			one.position = Vector2(r.end.x - 50.0, r.end.y - 30.0) if pick == "house/telephone" or pick.begins_with("house/madam_") else Vector2(r.position.x + 30.0, r.end.y - 20.0)
 			one.play()
