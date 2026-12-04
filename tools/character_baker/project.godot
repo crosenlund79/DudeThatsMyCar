@@ -1,0 +1,9 @@
+; The character baker's own tiny Godot project (tools/ is ignored by the game).
+config_version=5
+
+[application]
+config/name="Character baker"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

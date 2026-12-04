@@ -6,7 +6,7 @@ name: Windows build
 
 on:
   push:
-    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything, claude/chicago-m020-proper-game, claude/chicago-m020r-playtest-refinement]
+    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything, claude/chicago-m020-proper-game, claude/chicago-m020r-playtest-refinement, claude/vigilant-rubin-n34kc6]
   workflow_dispatch:
 
 env:
@@ -54,6 +54,14 @@ jobs:
           reads at start-up. Put your own replacement sounds or pictures there too
           (custom/audio/..., custom/graphics/...; see the project's assets/README.md) and
           restart the game to hear or see them.
+
+          CHARACTER PILOT (a visual experiment): Esc -> switch the developer tools on ->
+          Developer tools -> "Character pilot". Danny: 3D-baked / painted; Everybody else:
+          3D-baked stand-ins / painted; Size 100 / 115 / 130 %; View: tilted 30 degrees or
+          straight down; "Line up the cast here" (painted, 3D flat, 3D 100 / 115 / 130 % for
+          Mercer, a working man, a patrolman and a woman, side by side); "Line-up: ... (next)"
+          (turning, walking, the gun held out, facing the camera, or all in turn). Nothing is
+          saved: restart the game and everything is as before.
 
           M020R "Playtest Refinement": shoot at a car and its driver reacts (bolts, freezes,
           gets out and runs, comes at you with his fists, or - now and then - draws); E at the

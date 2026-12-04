@@ -50,6 +50,10 @@ var _layer := 0
 ## the road after a car knocked them off their feet (s).
 var last_cause := "gun"
 var knocked := 0.0
+## Character pilot: the look this person was made with, and the baked 3D look drawn in its
+## place while the pilot is switched on (null: the usual sprite). See PilotLook.
+var look := ""
+var pilot: PilotLook = null
 
 
 ## options: "glow" (bool, a faint light round the person, default true),
@@ -58,6 +62,7 @@ var knocked := 0.0
 static func create(resolver: AssetResolver, logical: String = "characters/gangster", options: Dictionary = {}) -> Walker:
 	var w := Walker.new()
 	w.name = "Walker"
+	w.look = logical
 	w.collision_layer = Layers.PEOPLE
 	w.collision_mask = Layers.WORLD | Layers.CARS
 	w.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -107,6 +112,7 @@ static func create(resolver: AssetResolver, logical: String = "characters/gangst
 		glow.range_item_cull_mask = Layers.LIGHT_STREET
 		w.add_child(glow)
 		DayLight.register_light(glow, glow.energy)  # M018: not by day
+	PilotLook.on_created(w)  # character pilot
 	return w
 
 
@@ -171,6 +177,8 @@ func hit_by_car(car_velocity: Vector2, impact: float, car_at: Vector2, driver: N
 		return
 	knocked = 1.3 if impact < 150.0 else 3.2
 	_sprawl()
+	if pilot != null:
+		pilot.lying(self)
 
 
 ## M015: lying in the road after a knock (they get up again).
@@ -188,6 +196,9 @@ func _get_up() -> void:
 	sprite.scale = base_scale
 	sprite.position = Vector2.ZERO
 	sprite.rotation = model.facing
+	if pilot != null:
+		pilot.standing(self)
+		pilot.show(sprite, model.facing, -1.0, false)
 
 
 ## A brief red flush where the round went in (no gore).
@@ -217,6 +228,8 @@ func lie_down() -> void:
 	sprite.modulate = Color(0.6, 0.56, 0.54)
 	if pistol != null:
 		pistol.visible = false
+	if pilot != null:
+		pilot.lying(self)
 	if Blood.instance != null:
 		# M019: a pool of blood spreading on the ground (it stays when the body is carried off)
 		if _pool == null or not is_instance_valid(_pool):
@@ -275,6 +288,9 @@ func revive() -> void:
 	if _blot_sprite != null:
 		_blot_sprite.visible = false
 	last_shooter = null
+	if pilot != null:
+		pilot.standing(self)
+		pilot.show(sprite, model.facing, -1.0, false)
 
 
 ## M010: takes another gun in hand (the one he had goes back under the coat):
@@ -291,6 +307,10 @@ func equip(p_gun: Gun, look: Texture2D) -> void:
 ## Shows the drawn pistol (or puts it away) to match the gun.
 func _pose() -> void:
 	var drawn := gun != null and gun.is_drawn()
+	if pilot != null:
+		if pistol != null:
+			pistol.visible = false  # in the baked figure's hand
+		return
 	if _armed_sheet != null:
 		sprite.texture = _armed_sheet if drawn else _sheet
 	if pistol != null:
@@ -310,6 +330,8 @@ func place(p: Vector2, facing: float) -> void:
 	sprite.frame = 0
 	if sprite.texture != null:
 		_pose()
+	if pilot != null and not down:
+		pilot.show(sprite, facing, -1.0, gun != null and gun.is_drawn())
 
 
 func _physics_process(delta: float) -> void:
@@ -329,9 +351,18 @@ func _physics_process(delta: float) -> void:
 	model.velocity = velocity
 	if not animate:
 		return
+	var moved := global_position.distance_to(before)
+	if pilot != null:
+		_pose()
+		if model.speed() > 8.0:
+			_walked += moved
+		else:
+			_walked = 0.0
+		pilot.show(sprite, model.facing, _walked if model.speed() > 8.0 else -1.0,
+			gun != null and gun.is_drawn(), model.running)
+		return
 	sprite.rotation = model.facing
 	_pose()
-	var moved := global_position.distance_to(before)
 	if model.speed() > 8.0:
 		_walked += moved
 		# M010: running, the stride is longer (the steps still keep pace with the ground covered)

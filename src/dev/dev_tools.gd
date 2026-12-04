@@ -32,6 +32,7 @@ func catalogue() -> Array:
 		{"name": "Go into a room", "tools": _rooms()},
 		{"name": "Cars", "tools": _cars()},
 		{"name": "Danny", "tools": _danny()},
+		{"name": "Character pilot", "tools": _pilot()},  # the 3D-baked people experiment
 		{"name": "Police", "tools": _police()},
 		{"name": "Jobs and errands", "tools": _jobs()},
 		{"name": "Films", "tools": _films()},
@@ -293,6 +294,65 @@ func _danny() -> Array:
 						g.spare = maxi(g.spare, g.rules.magazine * 3)
 			return _said("A full magazine, and rounds to spare%s." % (" - the Thompson's too" if a.thompson != null else ""))),
 	]
+
+
+# ------------------------------------------------------------------ character pilot
+
+## The character pilot (src/pilot/): people baked from 3D models, compared in the street.
+## Nothing here is saved; restarting the game puts everything back as it was.
+var lineup: PilotLineup
+
+
+func _pilot() -> Array:
+	var out := [
+		_tool("pilot_danny", "Danny: %s (switch)" % ("3D-baked" if PilotLook.on_danny else "painted"), func() -> Dictionary:
+			PilotLook.on_danny = not PilotLook.on_danny
+			_pilot_refresh()
+			return _said("Danny is drawn %s." % ("from the 3D model" if PilotLook.on_danny else "as before"), true)),
+		_tool("pilot_everyone", "Everybody else: %s (switch)" % ("3D-baked stand-ins" if PilotLook.on_everyone else "painted"), func() -> Dictionary:
+			PilotLook.on_everyone = not PilotLook.on_everyone
+			_pilot_refresh()
+			return _said(("Passers-by, coppers and everyone else are drawn as the pilot's working man, woman and patrolman (stand-ins: named people too)."
+				if PilotLook.on_everyone else "Everybody else as before."), true)),
+	]
+	for pct in [100, 115, 130]:
+		out.append(_tool("pilot_size_%d" % pct, "Size %d%%%s" % [pct, "  (now)" if is_equal_approx(PilotLook.size, pct / 100.0) else ""], func() -> Dictionary:
+			PilotLook.size = pct / 100.0
+			_pilot_refresh()
+			return _said("The 3D-baked people at %d%%." % pct, true)))
+	out.append_array([
+		_tool("pilot_tilt", "View: %s (switch)" % ("tilted 30 degrees, 16 directions" if PilotLook.tilted else "straight down, turned"), func() -> Dictionary:
+			PilotLook.tilted = not PilotLook.tilted
+			_pilot_refresh()
+			return _said("The 3D-baked people %s." % ("seen a little from the front, a drawing for each of 16 directions" if PilotLook.tilted
+				else "seen straight down and turned, like the painted sprites"), true)),
+		_tool("pilot_lineup", "Line up the cast here", func() -> Dictionary:
+			pilot_lineup_at(game.walker.global_position + Vector2(-PilotLineup.GROUP * 2.0 + PilotLineup.DX * 0.5, -70))
+			return _said("The cast is lined up just north of Danny, a group a person: painted, 3D flat, 3D 100 / 115 / 130 %.", true)),
+		_tool("pilot_lineup_mode", "Line-up: %s (next)" % (lineup.mode if is_instance_valid(lineup) else "cycle"), func() -> Dictionary:
+			if not is_instance_valid(lineup):
+				return _said("No line-up yet.")
+			return _said("The line-up: %s." % lineup.next_mode())),
+		_tool("pilot_lineup_clear", "Clear the line-up", func() -> Dictionary:
+			if is_instance_valid(lineup):
+				lineup.queue_free()
+			lineup = null
+			return _said("Line-up cleared.")),
+	])
+	return out
+
+
+func pilot_lineup_at(at: Vector2) -> PilotLineup:
+	if is_instance_valid(lineup):
+		lineup.queue_free()
+	lineup = PilotLineup.make(game.resolver)
+	lineup.position = at
+	game.root.add_child(lineup)
+	return lineup
+
+
+func _pilot_refresh() -> void:
+	PilotLook.refresh(game.root, game.walker)
 
 
 # ------------------------------------------------------------------ police

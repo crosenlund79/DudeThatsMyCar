@@ -88,6 +88,9 @@ M014 moved the game-side behaviour out of `main.gd` into directors (one part of 
 
 ## Current approved development objective
 
+**Character pilot (user, 2026-12-04; a contained visual experiment, not a milestone):** "Investigate a better look for characters/NPCs" - 3D-modelled people rendered into 2D sprites, slightly tilted for the characters only (the game camera unchanged), Mercer, an ordinary man, a cop and a woman, idle / walk / aim, compared at 100 / 115 / 130 % in the real city (night, rain, fog, day); a separate prototype branch, screenshots, a recommendation, a Windows build if practical; minimal checks only; no merge to `main`. Delivered on `claude/vigilant-rubin-n34kc6` (from the M020R branch): `tools/character_baker/`, `src/pilot/`, Developer tools -> Character pilot, `docs/CHARACTER_PILOT.md`, `docs/screenshots/character_pilot/`, smoke test `test_character_pilot`. Nothing in it is approved for the game proper.
+
+
 **Status: Delivered for user review: M020R - Playtest Refinement** (on top of M020, below).
 
 - **Approval:** User, 2026-12-02, "CHICAGO, 1932 M020R — PLAYTEST REFINEMENT": drivers reacting to gunfire; Never Sleepy in the developer tools; ultrawide and super-ultrawide support; universal vehicle theft and carjacking; the Doc's head-wound bug; the Hotel Bohemia's stairs and upper floor; no new ElevenLabs generation or casting; focused tests only; a Windows build; no merge to `main`.

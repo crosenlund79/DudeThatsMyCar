@@ -176,7 +176,7 @@ func _mirror(s: Dictionary, view: Rect2) -> void:
 			var size: Vector2 = n.get_meta(&"noir_size", Vector2(40, 40))
 			m.texture = _blob
 			m.offset = Vector2.ZERO
-			m.global_transform = Transform2D(0.0, at)
+			m.global_transform = Transform2D(0.0, at + n.get_meta(&"noir_offset", Vector2.ZERO))  # pilot: a standing figure's middle
 			m.scale = size * 1.4 / Vector2(_blob.get_size())
 			m.modulate = Color(0.0, 0.0, KEEP, 1.0)
 	elif kind == NOIR_BLOOD:

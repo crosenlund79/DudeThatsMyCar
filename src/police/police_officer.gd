@@ -291,7 +291,7 @@ func _set_icon(kind: String) -> void:
 
 
 func _process(delta: float) -> void:
-	torch.rotation = body.sprite.rotation
+	torch.rotation = body.model.facing if body.pilot != null else body.sprite.rotation
 	if icon.visible:
 		_icon_pop = maxf(0.0, _icon_pop - delta)
 		var size := AssetCatalog.display_size("ui/" + _icon_kind)
