@@ -33,6 +33,13 @@ const WOMEN_LOOKS := ["characters/lady", "characters/patron_woman", "characters/
 ## The pilot's switches (developer tools).
 static var size := 1.0
 static var tilted := true
+## Tilted sheets baked 20 degrees off straight down instead of 30 (the scale-and-coherence check:
+## less of a person's height shows, the width and everything else the same).
+static var low_tilt := false
+## The scale check's stand-in for a world enlarged by this factor: the camera zooms in by it
+## (DevTools.pilot_world) and the people are drawn smaller by it - on screen exactly a bigger
+## world with people unchanged. Visual only: collision, coordinates and speeds are untouched.
+static var world := 1.0
 ## Danny drawn in the pilot look.
 static var on_danny := false
 ## Everybody else in the street drawn in the pilot look too (stand-ins by kind).
@@ -44,11 +51,13 @@ var who := "mercer"
 var flat := false
 ## A fixed size for this figure (the line-up); 0 = follow PilotLook.size.
 var fixed_size := 0.0
+## Drawn from the 20-degree sheet (PilotLook.low_tilt when made).
+var low := false
 var _walker_restore := {}
 
 
-static func sheet(p_who: String, p_flat: bool) -> Texture2D:
-	var key := p_who + ("_flat" if p_flat else "")
+static func sheet(p_who: String, p_flat: bool, p_low := false) -> Texture2D:
+	var key := p_who + ("_flat" if p_flat else ("_t20" if p_low else ""))
 	if not _sheets.has(key):
 		_sheets[key] = load("res://assets/graphics/pilot/template_pilot_%s.png" % key)
 	return _sheets[key]
@@ -70,10 +79,11 @@ func _init(p_who := "mercer", p_flat := false, p_fixed_size := 0.0) -> void:
 	who = p_who
 	flat = p_flat
 	fixed_size = p_fixed_size
+	low = PilotLook.low_tilt
 
 
 func scale_now() -> float:
-	return fixed_size if fixed_size > 0.0 else PilotLook.size
+	return (fixed_size if fixed_size > 0.0 else PilotLook.size) / PilotLook.world
 
 
 ## How much of the noir's colour mask a figure of this look needs (NoirView), and where its
@@ -86,7 +96,7 @@ func noir_keep(n: Node) -> void:
 
 ## Sets up `s` (a Sprite2D) to draw this look.
 func setup_sprite(s: Sprite2D) -> void:
-	s.texture = sheet(who, flat)
+	s.texture = sheet(who, flat, low)
 	s.hframes = COLS
 	s.vframes = 1 if flat else DIRS
 	s.scale = Vector2.ONE * BASE_WORLD / CELL * scale_now()
@@ -126,6 +136,7 @@ func dress(w: Walker) -> void:
 	_walker_restore["noir_size"] = w.get_meta(&"noir_size", Vector2(30, 30))
 	noir_keep(w)
 	w.base_scale = w.sprite.scale
+	_shadow_scaled(w, scale_now())
 	if w.pistol != null:
 		w.pistol.visible = false  # the gun is in the baked figure's hand
 	w.sprite.position = Vector2.ZERO
@@ -149,6 +160,16 @@ func take_off(w: Walker) -> void:
 	w.sprite.offset = Vector2.ZERO
 	w.sprite.frame = 0
 	w.sprite.rotation = w.model.facing
+	_shadow_scaled(w, 1.0)
+
+
+## The soft shadow at the feet (Walker.create: 42 x 28, 6 px down the light) sized with the figure.
+static func _shadow_scaled(w: Walker, k: float) -> void:
+	for c in w.get_children():
+		if c is Sprite2D and c != w.sprite and (c as Sprite2D).texture == SoftShadow.texture():
+			var sh := c as Sprite2D
+			sh.scale = Vector2(42, 28) / Vector2(sh.texture.get_size()) * k
+			sh.position = Shadows.DIR * 6.0 * k
 
 
 ## Lying in the road: the flat figure, on its side (Walker.lie_down / _sprawl).

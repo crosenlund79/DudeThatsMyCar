@@ -10,6 +10,8 @@ func after_each() -> void:
 	PilotLook.on_everyone = false
 	PilotLook.size = 1.0
 	PilotLook.tilted = true
+	PilotLook.low_tilt = false
+	PilotLook.world = 1.0
 
 
 func test_danny_in_the_pilot_look_and_back() -> void:
@@ -64,3 +66,32 @@ func test_everybody_and_the_line_up() -> void:
 	assert_false(is_instance_valid(l), "gone")
 	main.dev.run("pilot_everyone")
 	assert_null(cop.body.pilot, "back to the painted copper")
+
+
+## The scale check's switches: 90 %, the world drawn larger (the camera closer, the people smaller
+## by as much, nothing else moved) and the 20-degree sheets.
+func test_scale_check_switches() -> void:
+	await at_the_streetcar_stop()
+	main.dev.run("pilot_danny")
+	var unit := PilotLook.BASE_WORLD / PilotLook.CELL
+	main.dev.run("pilot_size_90")
+	assert_almost_eq(walker().sprite.scale.x, unit * 0.9, 0.001)
+	main.dev.run("pilot_size_100")
+	var zoom: float = main.camera.foot_zoom
+	var at := walker().global_position
+	main.dev.run("pilot_world_115")
+	assert_almost_eq(main.camera.foot_zoom, zoom * 1.15, 0.001, "the camera closer")
+	assert_almost_eq(walker().sprite.scale.x, unit / 1.15, 0.001, "the people smaller by as much")
+	assert_eq(walker().global_position, at, "nobody moved")
+	var shape: CollisionShape2D = walker().get_children().filter(func(c: Node) -> bool: return c is CollisionShape2D)[0]
+	assert_eq((shape.shape as CircleShape2D).radius, Walker.RADIUS, "the same footprint")
+	main.dev.run("pilot_world_100")
+	assert_almost_eq(main.camera.foot_zoom, zoom, 0.001, "the camera's own zoom back")
+	assert_almost_eq(walker().sprite.scale.x, unit, 0.001)
+	main.dev.run("pilot_tilt")  # 30 -> straight down
+	main.dev.run("pilot_tilt")  # -> 20 degrees
+	assert_true(PilotLook.low_tilt)
+	assert_eq(walker().sprite.texture, PilotLook.sheet("mercer", false, true), "the 20-degree sheet")
+	assert_eq(walker().sprite.vframes, PilotLook.DIRS)
+	main.dev.run("pilot_tilt")  # -> 30 degrees
+	assert_eq(walker().sprite.texture, PilotLook.sheet("mercer", false), "the 30-degree sheet back")

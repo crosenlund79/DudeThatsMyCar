@@ -1,7 +1,7 @@
 extends SceneTree
 ## Character pilot: bakes low-poly 3D people of 1932 into 2D sprite sheets for the game.
 ##
-##   xvfb-run -a godot --path tools/character_baker --rendering-driver opengl3 -s bake.gd -- <out_dir>
+##   xvfb-run -a godot --path tools/character_baker --rendering-driver opengl3 -s bake.gd -- <out_dir> [--tilt=30]
 ##
 ## Each person is built from simple shapes (hat, coat, limbs on joints), posed frame by frame
 ## (idle, an eight-frame walk, the gun held out, the gun held out while walking) and rendered
@@ -26,11 +26,17 @@ var vp: SubViewport
 var cam: Camera3D
 var stage: Node3D
 var out_dir := ""
+## The tilt this bake uses (--tilt=N; the scale-and-coherence check baked 20 as well).
+var tilt := TILT
 
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
-	out_dir = args[0] if args.size() > 0 else "user://bake"
+	out_dir = "user://bake"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tilt="):
+			tilt = a.trim_prefix("--tilt=").to_float()
+		else:
+			out_dir = a
 	_run.call_deferred()
 
 
@@ -84,19 +90,19 @@ func _build_stage() -> void:
 	cam.current = true
 
 
-## Points the camera: `tilt` degrees from straight down, from the south (the bottom of the screen).
-func _aim_camera(tilt: float) -> void:
-	var t := deg_to_rad(tilt)
+## Points the camera: `degrees` from straight down, from the south (the bottom of the screen).
+func _aim_camera(degrees: float) -> void:
+	var t := deg_to_rad(degrees)
 	# the screen's up, in the world; the camera looks at a point that far above the feet
 	var up := Vector3(0.0, sin(t), -cos(t))
-	var target := up * (FEET_DROP if tilt > 0.0 else 0.0)
+	var target := up * (FEET_DROP if degrees > 0.0 else 0.0)
 	var from := target + Vector3(0.0, cos(t), sin(t)) * 10.0
-	cam.look_at_from_position(from, target, Vector3(0, 0, -1) if tilt < 89.0 else Vector3.UP)
+	cam.look_at_from_position(from, target, Vector3(0, 0, -1) if degrees < 89.0 else Vector3.UP)
 
 
 func _bake(rig: Rig, who: String) -> void:
 	var sheet := Image.create(RAW * COLS, RAW * DIRS, false, Image.FORMAT_RGBA8)
-	_aim_camera(TILT)
+	_aim_camera(tilt)
 	for d in DIRS:
 		var facing := TAU * d / DIRS  # the game's angle: 0 east, clockwise on screen
 		for c in COLS:
