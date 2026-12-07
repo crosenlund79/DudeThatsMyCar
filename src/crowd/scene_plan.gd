@@ -166,9 +166,11 @@ const HEADLINES := [
 	"CUBS WIN IN TENTH - CROWD OF 30,000",
 	"HUNGER MARCHERS AT CITY HALL",
 ]
-const NEWSBOY_CALLS := ["Extra! Extra!", "Paper, mister? Two cents!", "Read all about it!", "Getcha Trib! Getcha Daily News!"]
-const CART_CALLS := ["Red hots! Get 'em hot!", "Hot chestnuts! Nickel a bag!", "Hot dogs, mustard and onions!"]
-const STALL_CALLS := ["Apples, three cents!", "Fresh eggs, fresh this morning!", "Cabbages, lady, cabbages!"]
+## (Written as the M017 / M018 recordings are, so the newsboy and the carts are heard where a recording fits.)
+const NEWSBOY_CALLS := ["Paper, mister? Two cents!", "Extra! Extra! Council fight at City Hall!", "Late edition! Read all about it!",
+	"Cubs drop another one! Paper, mister?", "Getcha Trib! Getcha Daily News!"]
+const CART_CALLS := ["Red hots! Get 'em hot!", "Hot chestnuts! A nickel a bag!", "Chestnuts, roasted! Warm your hands, mister!", "Hot dogs, mustard and onions!"]
+const STALL_CALLS := ["Apples, three cents!", "Fresh eggs, fresh this morning!", "Last of the cabbages, cheap, cheap!"]
 const PREACHER_LINES := [
 	"Repent! The wages of sin is death, and Chicago pays on time!",
 	"You men with your hip flasks - the Lord sees the bottom of every glass!",

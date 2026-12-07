@@ -21,9 +21,9 @@ extends Node2D
 ## Off unless switched on (scene tests, like the street's own quiet_streets).
 static var enabled := true
 ## The most people one district's crowd keeps out at once.
-const MAX_PEOPLE := 46
+const MAX_PEOPLE := 34
 ## Kept within the view grown by SIM; gone (out of sight) beyond GONE.
-const SIM := 380.0
+const SIM := 300.0
 const GONE := 780.0
 ## Never come out within this much of the view's edge (unless filling a jumped view).
 const HIDE := 90.0

@@ -18,7 +18,7 @@ tools write the same list with what is in the `custom/audio/` folder the game is
   counts as one more.
 - Night and day: `ambience/zone_residential_night.wav` and `ambience/zone_residential_day.wav` (each may be numbered
   too). A file with neither is for any time; with only one of them, it is heard at both. The beds cross-fade
-  with the daylight (`AudioZones.daylight`); the game's nights (19:30 - 05:30) are all night.
+  with the daylight (`AudioZones.daylight`): M018's clock runs the whole day, so the day's beds play from dawn to dusk.
 - Other names: a few hooks also take the names recordings were made under (`AudioVariants.ALIASES`), shown as
   *Also* below - e.g. `zone/dog_barking_1.wav` serves `zone/residential_dog`.
 - Your files in `custom/audio/` always come first: when any of them supplies a sound, nothing that ships is used
@@ -43,11 +43,11 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 
 ## Summary
 
-327 sounds in 14 groups:
-- template: 64
+367 sounds in 14 groups:
+- template: 67
 - user's recording: 8
-- generated (ElevenLabs): 211
-- hook - no file: 33
+- generated (ElevenLabs): 241
+- hook - no file: 40
 - custom file: 11
 
 ## Music
@@ -151,6 +151,9 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 
 | File (`custom/audio/<name>.ogg`) | Plays | Level | Status | What it is |
 | --- | --- | --- | --- | --- |
+| `street/accordion` | loop | Ambience | template | Streets Alive: a street musician's accordion, an original musette waltz (a seamless loop, about 19 s), heard from where he plays; it stops when he runs. |
+| `street/wings` | one-shot | Ambience | template | Streets Alive: pigeons taking off together (about 1 s). |
+| `street/squeak` | one-shot | Ambience | template | Streets Alive: a rat's squeak as it bolts for cover (under 1 s). |
 | `fx/blast` | one-shot | Effects | template | M010: the parcel going off under a parked car: crack, a rolling boom, glass and debris falling (about 4.5 s). |
 | `fx/fire` | loop, from a place | Effects | template | M010: a car burning at the kerb: flame roar and crackle (seamless loop). |
 | `emergency/siren` | one-shot, from a place (mono) | Effects | template | M010: a police car's hand-cranked siren rising and falling (one-shot, about 3.6 s). |
@@ -162,6 +165,13 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 | `places/register` | one-shot | Effects | template | A shop's till when money changes hands. |
 | `places/bottles` | one-shot | Effects | template | Bottles of rye changing hands. |
 | `places/crate_down` | one-shot, from a place (mono) | Ambience | generated (ElevenLabs) | M017: a delivery man sets a crate down at a door (heard where it happens). |
+| `radio/news` | one-shot, from a place (mono) | Ambience | **hook - no file** | Streets Alive: the radio's news on the hour (a room's set; numbered variations; until supplied the user's radio_playing recordings play). |
+| `radio/music` | one-shot, from a place (mono) | Ambience | **hook - no file** | Streets Alive: the radio's dance music (a room's set; numbered variations). |
+| `radio/commercial` | one-shot, from a place (mono) | Ambience | **hook - no file** | Streets Alive: a sponsor's word on the radio (a room's set; numbered variations). |
+| `radio/sports` | one-shot, from a place (mono) | Ambience | **hook - no file** | Streets Alive: the ball scores, afternoons (a room's set; numbered variations). |
+| `radio/serial` | one-shot, from a place (mono) | Ambience | **hook - no file** | Streets Alive: the evening serial (a room's set; numbered variations). |
+| `radio/weather` | one-shot, from a place (mono) | Ambience | **hook - no file** | Streets Alive: the weather at a quarter to (a room's set; numbered variations). |
+| `radio/signoff` | one-shot, from a place (mono) | Ambience | **hook - no file** | Streets Alive: the station signing off at one (a room's set). |
 
 ## Zone and room beds (hooks)
 
@@ -321,6 +331,30 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 | `voice/town/careful_with_that_one_it_clinks` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside delivery, worker (Callum): "Careful with that one - it clinks." |
 | `voice/town/ginger_ale_forty_cases_of_it_sure` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside delivery, worker (Callum): "Ginger ale. Forty cases of it. Sure." |
 | `voice/town/closing_time_folks_home_you_go` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside police post, cop (Brian): "Closing time, folks. Home you go." |
+| `voice/town/late_again_the_foreman_ll_have_my_hide` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, worker (Callum): "Late again. The foreman'll have my hide." |
+| `voice/town/mornin` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, worker (Callum): "Mornin'." |
+| `voice/town/another_day_another_dollar` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, worker (Callum): "Another day, another dollar." |
+| `voice/town/heard_they_re_laying_off_at_the_stockyards` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, worker (Callum): "Heard they're laying off at the stockyards." |
+| `voice/town/home_at_last_and_the_stew_not_on` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, older_woman (Matilda): "Home at last, and the stew not on." |
+| `voice/town/my_feet_eight_hours_behind_the_counter` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, older_woman (Matilda): "My feet! Eight hours behind the counter." |
+| `voice/town/they_ve_put_the_price_of_bread_up_again` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, older_woman (Matilda): "They've put the price of bread up again." |
+| `voice/town/two_pounds_of_potatoes_and_he_wants_change` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, older_woman (Matilda): "Two pounds of potatoes, and he wants change!" |
+| `voice/town/have_you_seen_the_hats_at_field_s` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, older_woman (Matilda): "Have you seen the hats at Field's?" |
+| `voice/town/i_ll_be_late_for_the_matinee` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, older_woman (Matilda): "I'll be late for the matinee." |
+| `voice/town/coffee_and_a_sinker_that_s_lunch` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, man (Chris): "Coffee and a sinker, that's lunch." |
+| `voice/town/hot_one_today` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, man (Chris): "Hot one today." |
+| `voice/town/the_cubs_ll_take_it_this_year_you_ll_see` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, man (Chris): "The Cubs'll take it this year, you'll see." |
+| `voice/town/mind_your_feet_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, worker (Callum): "Mind your feet, mister." |
+| `voice/town/look_at_this_mess_every_night_the_same` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, worker (Callum): "Look at this mess. Every night the same." |
+| `voice/town/extra_morning_edition_read_all_about_it` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, young_man (Will): "Extra! Morning edition! Read all about it!" |
+| `voice/town/paper_mister_two_cents` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, young_man (Will): "Paper, mister? Two cents!" |
+| `voice/town/afternoon_edition_trouble_at_city_hall` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, young_man (Will): "Afternoon edition! Trouble at City Hall!" |
+| `voice/town/seen_any_work_going` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, man (Chris): "Seen any work going?" |
+| `voice/town/nice_day_for_it` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, man (Chris): "Nice day for it." |
+| `voice/town/brother_can_you_spare_a_dime` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside regular by day, man (Chris): "Brother, can you spare a dime?" |
+| `voice/town/morning_delivery` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside morning delivery, worker (Callum): "Morning delivery!" |
+| `voice/town/sign_here_pal` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside morning delivery, worker (Callum): "Sign here, pal." |
+| `voice/town/keep_it_moving_keep_it_moving` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | riverside point duty, cop (Brian): "Keep it moving. Keep it moving." |
 | `voice/town/union_says_we_hold_out_for_the_six_dollars` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Union says we hold out for the six dollars." |
 | `voice/town/dutch_s_coffee_would_strip_paint_off_a_boxcar` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Dutch's coffee would strip paint off a boxcar." |
 | `voice/town/the_company_ll_dock_you_for_breathing` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "The company'll dock you for breathing." |
@@ -329,6 +363,8 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 | `voice/town/yard_s_closed_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Yard's closed, mister." |
 | `voice/town/nothing_to_see_here_but_boxcars` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular, worker (Callum): "Nothing to see here but boxcars." |
 | `voice/town/shift_s_changing_keep_clear_of_the_gate` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards police post, cop (Brian): "Shift's changing. Keep clear of the gate." |
+| `voice/town/six_o_clock_whistle_here_we_go` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular by day, worker (Callum): "Six o'clock whistle. Here we go." |
+| `voice/town/another_day_on_the_line` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | yards regular by day, worker (Callum): "Another day on the line." |
 | `voice/town/is_it_the_one_with_the_gangsters_in_it` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Is it the one with the gangsters in it?" |
 | `voice/town/two_bits_a_ticket_robbery` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Two bits a ticket. Robbery." |
 | `voice/town/shake_a_leg_mabel` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | halloran regular, man (Chris): "Shake a leg, Mabel." |
@@ -406,6 +442,10 @@ tools write the same list with what is in the `custom/audio/` folder the game is
 | `voice/town/you_crazy_slow_down` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (near_miss), worker (Callum): "You crazy? Slow down!" |
 | `voice/town/watch_it_mister` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (near_miss), woman (Sarah): "Watch it, mister!" |
 | `voice/town/you_ll_kill_somebody` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (near_miss), older_woman (Matilda): "You'll kill somebody!" |
+| `voice/town/hey_that_s_not_your_car` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (theft), man (Chris): "Hey! That's not your car!" |
+| `voice/town/stop_him_he_s_stealing_that_car` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (theft), worker (Callum): "Stop him! He's stealing that car!" |
+| `voice/town/thief_somebody_get_a_cop` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (theft), woman (Sarah): "Thief! Somebody get a cop!" |
+| `voice/town/help_he_s_taking_that_car` | one-shot, from a place (mono) | Voice | generated (ElevenLabs) | reaction (theft), older_woman (Matilda): "Help! He's taking that car!" |
 | `voice/augie/evening_keep_it_down_the_swells_are_dancing` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Evening. Keep it down, the swells are dancing." |
 | `voice/augie/dimes_last_time_you_leaned_on_me_in_my_own_club` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Dimes. Last time you leaned on me in my own club. I ain't forgot." |
 | `voice/augie/rourke_s_orders_dimes_not_one_more_bottle_from_y` | one-shot | Voice | generated (ElevenLabs) | Augie's hello, augie (Augie): "Rourke's orders, Dimes: not one more bottle from you till you're square with him." |
@@ -471,8 +511,15 @@ trimmed, under `assets/audio/zone/` and `assets/audio/cues/`. Credits are as Ele
 | cues/light_switch | 0.5 s | 6 | A single click of an old 1930s toggle light switch | `cues__light_switch.mp3` | candidate 1: near-silent (peak -57 dBFS), technically unusable - not used |
 | cues/journal_follow | 1.0 s | 11 | A pencil making a quick check mark on paper | `cues__journal_follow.mp3` | used |
 | cues/light_switch | 1.0 s | 11 | A sharp, clear mechanical click of an old toggle light switch being flipped, close up, single click | `cues__light_switch_candidate2.mp3` | candidate 2 (the first was unusable) |
+| house/room_1 | 10.0 s | 110 | Muffled through the closed door of an old hotel room: an iron bed frame creaking slowly and rhythmically, a woman's soft muffled moans and a man's low muffled grunts, quiet, distant and indistinct, no music | `house__room_1.mp3` | used |
+| house/room_2 | 10.0 s | 110 | Heard through a thin hotel wall: old bed springs creaking, a man and a woman breathing heavily and murmuring, muffled, indistinct and quiet | `house__room_2.mp3` | used |
+| house/room_3 | 10.0 s | 110 | Muffled through a closed door upstairs: a woman laughing softly and a man murmuring, then the slow creak of an old bed, quiet and indistinct | `house__room_3.mp3` | used |
+| house/murmur | 12.0 s | 132 | Quiet indistinct conversation and soft laughter of a few men and women in a small parlor, glasses clinking, low and relaxed, no music | `house__murmur.mp3` | used |
+| house/telephone | 4.0 s | 44 | An old 1930s candlestick telephone bell ringing twice in a small office | `house__telephone.mp3` | used |
+| house/door_upstairs | 3.0 s | 33 | An old wooden door opening and closing upstairs in a hotel corridor, slightly muffled | `house__door_upstairs.mp3` | used |
+| house/footsteps | 4.0 s | 44 | High-heeled footsteps going up creaking wooden stairs, heard from below | `house__footsteps.mp3` | used |
 
-Total: 458 credits.
+Total: 1041 credits.
 
 ## Known limitations
 
@@ -482,7 +529,7 @@ Total: 458 credits.
 - The user's recordings in `custom/audio/` are overrides: an exported game hears them only with its `custom/`
   folder copied next to the executable (as every override). Packaging them into the game is a separate step.
 - The zone beds are WAV files kept in memory once read (about 5 MB each; the day's only when daylight first comes).
-- The game is night only: the day's beds and the daylight cross-fade are heard only with the developer tools' time
-  of day (Sound: the zones) until daylight play exists.
+- M018: the day's beds and the daylight cross-fade are heard as the game's own day comes round (or with the developer
+  tools' time of day, Sound: the zones).
 - `cues/arrived` (the followed job's door reached) has no recording: no sound was clearly right for it; it stays a
   silent hook. No zone has a day-only one-shot, and the nightlife zone has no day bed (the night's is heard).

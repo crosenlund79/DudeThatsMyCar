@@ -31,7 +31,7 @@ const HOURS := {
 ## An alley's own life: nearly nobody by day, a few after dark, the odd one late.
 const ALLEY_HOURS := [1.4, 1.4, 1.2, 0.8, 0.5, 0.3, 0.3, 0.4, 0.4, 0.4, 0.4, 0.5, 0.6, 0.5, 0.4, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.4, 1.5, 1.5]
 ## People on 1000 px of pavement at busy-ness 10.
-const PER_1000 := 5.0
+const PER_1000 := 4.0
 ## How far apart the lane points are, and how far from the curb the pavement's middle is (px).
 const STEP := 24.0
 const INSET := 23.0

@@ -34,7 +34,14 @@ const GROUPS := [
 	["poker_taunts", "Card players' taunts (hooks)"],
 ]
 ## M017: sounds of things happening that are not in the asset catalogue (generated where none existed).
-const EVENTS := {"places/crate_down": "M017: a delivery man sets a crate down at a door (heard where it happens)."}
+const EVENTS := {"places/crate_down": "M017: a delivery man sets a crate down at a door (heard where it happens).",
+	"radio/news": "Streets Alive: the radio's news on the hour (a room's set; numbered variations; until supplied the user's radio_playing recordings play).",
+	"radio/music": "Streets Alive: the radio's dance music (a room's set; numbered variations).",
+	"radio/commercial": "Streets Alive: a sponsor's word on the radio (a room's set; numbered variations).",
+	"radio/sports": "Streets Alive: the ball scores, afternoons (a room's set; numbered variations).",
+	"radio/serial": "Streets Alive: the evening serial (a room's set; numbered variations).",
+	"radio/weather": "Streets Alive: the weather at a quarter to (a room's set; numbered variations).",
+	"radio/signoff": "Streets Alive: the station signing off at one (a room's set)."}
 
 ## The sounds heard from a place in the world (a positional player): the
 ## game places them itself, so a one-shot among them is best delivered mono.

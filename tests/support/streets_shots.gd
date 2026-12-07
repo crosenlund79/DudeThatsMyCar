@@ -11,6 +11,7 @@ const KINDS := {"newsboy": 10.0, "food_cart": 13.0, "stall": 11.0, "musician": 1
 
 
 func _initialize() -> void:
+	NightClock.never_sleepy = true  # (no heavy eyes over the pictures)
 	main = load("res://src/main/main.tscn").instantiate()
 	main.save_path = ""
 	main.settings_path = ""

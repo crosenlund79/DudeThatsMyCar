@@ -592,6 +592,10 @@ const AUDIO := {
 	"fight/punch_taken": {"loop": false, "bus": "Effects", "notes": "M007: Danny takes a punch (under 0.5 s; no voice)."},
 	"poker/chips": {"loop": false, "bus": "Effects", "notes": "M010: chips pushed into the pot at the back-room card table (under 0.5 s)."},
 	"poker/cards": {"loop": false, "bus": "Effects", "notes": "M010: a card dealt across the baize (a flick and a slide)."},
+	# Streets Alive: the street's scenes (synthesised originals, tools/template_audio/make_street.py)
+	"street/accordion": {"loop": true, "bus": "Ambience", "notes": "Streets Alive: a street musician's accordion, an original musette waltz (a seamless loop, about 19 s), heard from where he plays; it stops when he runs."},
+	"street/wings": {"loop": false, "bus": "Ambience", "notes": "Streets Alive: pigeons taking off together (about 1 s)."},
+	"street/squeak": {"loop": false, "bus": "Ambience", "notes": "Streets Alive: a rat's squeak as it bolts for cover (under 1 s)."},
 	# M011: the Copper Owl's back rooms (synthesised originals, tools/template_audio/make_gaming.py)
 	"ambience/gaming_room": {"loop": true, "bus": "Ambience", "notes": "M011: the back rooms' bed (the card room and the gaming room): smoky room tone, a few quiet voices talking over each other (no words), a chip or a card now and then. A seamless loop, about 24 s; keep it low and even (the game's sounds sit over it)."},
 	"gaming/laugh": {"loop": false, "bus": "Ambience", "notes": "M011: a short laugh across the back room, muffled (about 1 s; no words). Played now and then at a spot in the room."},
