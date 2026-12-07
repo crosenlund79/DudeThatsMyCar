@@ -285,3 +285,127 @@ leave the rooms bigger than the people they were built for. It is not recommende
   - later, as art, taller painted street doorways where people use them.
 - If the people should still be a touch smaller after that, 95 % at 20° is the next step. Do not
   go below 90 %: the rooms start to look too big.
+
+## Character art: adopted (user, 2026-12-07)
+
+The 3D-baked people are now how everybody in Chicago looks. Approved settings: 20 degrees off
+straight down, 90 % size, the world at 100 % and the camera unchanged. New games and loaded saves
+show them at once; nothing about them is saved. The earlier pilot's sheets (`assets/graphics/pilot/`),
+its probes and its 30-degree / flat / world-scale switches are gone; the findings above are kept
+as the record of how the choice was made.
+
+### The art (`tools/character_baker/`)
+
+- **Thinner, softer outline.** The outline is worked out at the render's own resolution, so it is
+  about half a sheet pixel wide, blurred a little and 78 % opaque, and its colour is the figure's
+  own darkened (a third) mixed with a warm umber - no black cartoon border. A little darkening
+  just inside the edge keeps the silhouette readable on wet asphalt and in the night's shadows.
+- **More detail where it shows at play distance.** Collars and lapels (lapels on coats and
+  jackets, collars turned up, fur and velvet collars), seams and yokes, belts and buckles, buttons (single and double-breasted,
+  brass on the police), pockets and flaps, hat crowns, dents, bands and brims (fedora, homburg,
+  bowler, flat cap, newsboy, watch cap, police cap with badge and cord, cloche, small hat, beret,
+  headband, eyeshade, fire helmet), coat and trouser folds, cuffs separating hands from sleeves,
+  oxfords, boots, heels and spectators, woven cloth (herringbone, tweed, pinstripe, chalk stripe,
+  check, knit) and a slight warm / cool drift in the shading. Faces stay simple: a nose, brows,
+  hair and moustaches, nothing that would vanish at play distance.
+- **25 appearances** (`docs/screenshots/character_art/00_appearances.png`):
+  - Mercer: a brown fedora a size larger than most, a belted, double-breasted slate herringbone
+    overcoat with the collar up, a cream scarf. His silhouette (hat, raised collar, coat to the
+    knee) is his own.
+  - The patrolman: peaked cap, navy greatcoat with brass buttons, star, Sam Browne belt, nightstick
+    and holster.
+  - Lefty Moran: chalk-stripe brown double-breasted suit, pearl fedora, mustard tie, spectators.
+  - Two hoods for the armed strangers (never Lefty's suit): a stocky one in a black overcoat and
+    white scarf, one in a charcoal pinstripe with a red tie.
+  - Working men: flat cap and tweed; watch cap and peacoat; an older, stouter man in a newsboy cap
+    and corduroy.
+  - Gentlemen: grey suit and fedora; camel overcoat and homburg (stout, moustache); navy
+    double-breasted suit, bowler and bow tie.
+  - Clerks: waistcoat and sleeve garters; an older, bald man in a cardigan.
+  - Women: a wine coat dress with a stole and feathered hat; a green coat with fur collar and cuffs
+    and a cloche; an older, plumper woman in navy with a beret; two in evening dress (silver gown,
+    gloves and pearls; emerald gown, bolero and headband).
+  - The trades and named roles: the bartender (apron, bow tie), the boss (Rourke: heavy, a
+    chalk-stripe three-piece, homburg, watch chain), a white coat (barbers, the vet, attendants),
+    the shopkeeper (cardigan, apron), the croupier (eyeshade), the politician (velvet-collared
+    overcoat, homburg, carnation), the fireman (helmet, rubber coat).
+
+  Builds vary (height and girth), so a street of people does not look like one man repeated.
+
+### In the game (`src/pilot/`)
+
+- `Appearances` maps people to appearances: named people by their id (Rourke, Augie, Gus, Eddie,
+  Lindqvist, Sal, Moe, Doc Pettibone, Novak, Hrabal, Feld, Leon, Walt, Red, Leo, Quilty, Kaz,
+  Malloy, Lucky Pete, Nell, Madame Lavigne, Lottie, Clara, Mrs. Dvorak, Ruby, Mae; Lefty), everybody
+  else by the painted look they were made with, one of that look's variants picked steadily per
+  person (working men from three, gentlemen from three, women from three, evening wear from three,
+  clerks from two, armed strangers from the two hoods). Every painted look has a stand-in.
+- `PilotLook` draws a `Walker` from its appearance's sheets, loaded through the `AssetResolver`
+  (`people/<id>`, `_aim`, `_tommy`, `_down`: replaceable from `custom/graphics/people/`, any
+  resolution - the cell is scaled to the same size). The row follows the facing, the column the
+  pose: idle, the walk at the painted sprites' cadence (longer strides running), seated on a bench,
+  a chair or at the table, the .45 held out (standing or walking), the Thompson at the hip, and
+  lying on the back when knocked down or struck down (turned by the game, the head away from where
+  he faced). The figure is dressed when the person enters the scene, once their name and seed are
+  known.
+- **The Bird keeps her painted act** (her performance poses the old sheet frame by frame). Nobody
+  else keeps a painted sprite.
+- `FigureDepth` fixes what the standing figures got wrong:
+  - **In front:** furniture and street objects register their height (`HEIGHTS`). When the middle
+    of one lies south of a person's feet and it overlaps the figure, the part of it below its own
+    height is drawn again just above the figure, cropped to the figure's area. Someone behind a
+    table, desk, counter, mailbox or crate has their legs behind it. Their soft shadow goes under
+    the furniture meanwhile. Rugs, floors, stairs, wall pictures, awnings and lamps never cover
+    anyone; nor does the seat under someone sitting.
+  - **Behind:** a person standing in front of a building's south face in the upper half of the
+    view (where those faces turn to the camera) is lifted above its walls and roof. Before, a
+    figure at the Copper Owl's door vanished into its front.
+  - Cars needed nothing: a car's body is solid, so a figure never stands inside it, and figures
+    south of a car already draw over it.
+  - Drawing only: the world's order, collision, movement and everything else are as they were.
+- **Developer tools → Character art:**
+  - Danny: 3D-baked / painted.
+  - Everybody else: 3D-baked / painted.
+  - Size 90 % (the game's) / 100 % / 115 %.
+  - Line up every appearance here (with four painted sprites for comparison).
+  - The line-up's modes.
+  - Clear the line-up.
+
+  Nothing is saved.
+- Review shots: `tests/support/people_review_shots.gd`; `--painted` draws the old sprites,
+  `--no-depth` switches `FigureDepth` off.
+
+### Screenshots (`docs/screenshots/character_art/`)
+
+- `01`-`10`: before (the pilot's four stand-ins at 90 %, 20 degrees) against after, from the same
+  camera, light and weather.
+  - Mercer by his sedan.
+  - People walking together.
+  - Mercer aiming.
+  - A patrolman by his car.
+  - Under a lamp.
+  - In the rain.
+  - Heavy noir at night.
+  - Noon.
+  - Inside the Copper Owl.
+  - The Hotel Bohemia's furniture and stairs.
+- `11_doorway_depth`, `13_tables_depth`: depth sorting off and on.
+- `00_closeup_sedan`: Mercer, before and after, three times the size.
+- `00_appearances`: every appearance, facing the camera and walking.
+
+### Limitations
+
+- The 25 appearances are a set of variants, not individuals. Several named people share an
+  appearance with a variant of their trade: Augie and Gus are both the bartender, Sal, Moe and the
+  vet are all a white coat, Leon and the clerks share a clerk, and Kaz wears the second hood's suit.
+  More can be baked when a person needs their own.
+- The Bird is still the painted sprite (her act needs its own baked performance).
+- Gestures beyond walking, aiming and sitting are not baked: talking, a punch in the fistfight, the
+  croupier's spin, the poker players' hands. People keep the idle pose for these. The fistfight
+  itself, its dial and its outcomes are unchanged.
+- Knocked down and getting up cut straight from the lying image to standing (no fall or rise).
+- The in-front copy is square to the street: furniture turned at an odd angle does not cover
+  anyone. A person under an awning or marquee at a door in the upper half of the view is drawn over
+  it, because they are lifted over the building's front.
+- Emergency crews, café patrons and the incidents' people use the mapped variants; none was
+  checked one by one.

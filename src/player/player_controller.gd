@@ -102,6 +102,7 @@ func sit(p_seat: Dictionary) -> void:
 	if walker.gun != null:
 		walker.gun.holster()
 	_set_walker_solid(false)
+	walker.seated = true
 	walker.place(seat.pos, seat.facing)
 	walker.aim_point = seat.pos + Vector2.from_angle(seat.facing) * 40.0
 
@@ -114,6 +115,7 @@ func stand() -> void:
 	var face: float = seat.facing
 	seat = {}
 	passing_time = false
+	walker.seated = false
 	walker.place(at, face)
 	_set_walker_solid(true)
 

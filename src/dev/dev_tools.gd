@@ -32,7 +32,7 @@ func catalogue() -> Array:
 		{"name": "Go into a room", "tools": _rooms()},
 		{"name": "Cars", "tools": _cars()},
 		{"name": "Danny", "tools": _danny()},
-		{"name": "Character pilot", "tools": _pilot()},  # the 3D-baked people experiment
+		{"name": "Character art", "tools": _pilot()},  # the 3D-baked people against the painted ones
 		{"name": "Police", "tools": _police()},
 		{"name": "Jobs and errands", "tools": _jobs()},
 		{"name": "Films", "tools": _films()},
@@ -296,13 +296,12 @@ func _danny() -> Array:
 	]
 
 
-# ------------------------------------------------------------------ character pilot
+# ------------------------------------------------------------------ character art
 
-## The character pilot (src/pilot/): people baked from 3D models, compared in the street.
-## Nothing here is saved; restarting the game puts everything back as it was.
+## The character art (src/pilot/): the 3D-baked people are how everybody looks; here they can be
+## compared with the painted sprites they replaced. Nothing here is saved; restarting the game
+## puts everything back as it was.
 var lineup: PilotLineup
-## The camera's own zooms, kept while the pilot's world scale is not 100 %.
-var _pilot_zooms := {}
 
 
 func _pilot() -> Array:
@@ -310,38 +309,24 @@ func _pilot() -> Array:
 		_tool("pilot_danny", "Danny: %s (switch)" % ("3D-baked" if PilotLook.on_danny else "painted"), func() -> Dictionary:
 			PilotLook.on_danny = not PilotLook.on_danny
 			_pilot_refresh()
-			return _said("Danny is drawn %s." % ("from the 3D model" if PilotLook.on_danny else "as before"), true)),
-		_tool("pilot_everyone", "Everybody else: %s (switch)" % ("3D-baked stand-ins" if PilotLook.on_everyone else "painted"), func() -> Dictionary:
+			return _said("Danny is drawn %s." % ("from the 3D model" if PilotLook.on_danny else "in the old painted sprite"), true)),
+		_tool("pilot_everyone", "Everybody else: %s (switch)" % ("3D-baked" if PilotLook.on_everyone else "painted"), func() -> Dictionary:
 			PilotLook.on_everyone = not PilotLook.on_everyone
 			_pilot_refresh()
-			return _said(("Passers-by, coppers and everyone else are drawn as the pilot's working man, woman and patrolman (stand-ins: named people too)."
-				if PilotLook.on_everyone else "Everybody else as before."), true)),
+			return _said(("Everybody else is drawn from the 3D models." if PilotLook.on_everyone
+				else "Everybody else in the old painted sprites."), true)),
 	]
-	for pct in [90, 100, 115, 130]:
-		out.append(_tool("pilot_size_%d" % pct, "Size %d%%%s" % [pct, "  (now)" if is_equal_approx(PilotLook.size, pct / 100.0) else ""], func() -> Dictionary:
+	for i in PilotLook.SIZES.size():
+		var pct := int(roundf(PilotLook.SIZES[i] * 100.0))
+		out.append(_tool("pilot_size_%d" % pct, "Size %d%%%s%s" % [pct, " (the game's)" if i == 0 else "",
+				"  (now)" if is_equal_approx(PilotLook.size, pct / 100.0) else ""], func() -> Dictionary:
 			PilotLook.size = pct / 100.0
 			_pilot_refresh()
 			return _said("The 3D-baked people at %d%%." % pct, true)))
-	for pct in [100, 110, 115]:
-		out.append(_tool("pilot_world_%d" % pct, "World scale %d%% (visual only)%s" % [pct, "  (now)" if is_equal_approx(PilotLook.world, pct / 100.0) else ""], func() -> Dictionary:
-			pilot_world(pct / 100.0)
-			return _said(("The world drawn %d%% larger around the people (the camera closer, the people smaller by as much; nothing else changes)." % pct)
-				if pct != 100 else "The world at its own scale.", true)))
 	out.append_array([
-		_tool("pilot_tilt", "View: %s (next)" % _tilt_words(), func() -> Dictionary:
-			# 30 degrees -> straight down -> 20 degrees -> 30 degrees
-			if PilotLook.tilted and not PilotLook.low_tilt:
-				PilotLook.tilted = false
-			elif not PilotLook.tilted:
-				PilotLook.tilted = true
-				PilotLook.low_tilt = true
-			else:
-				PilotLook.low_tilt = false
-			_pilot_refresh()
-			return _said("The 3D-baked people: %s." % _tilt_words(), true)),
-		_tool("pilot_lineup", "Line up the cast here", func() -> Dictionary:
-			pilot_lineup_at(game.walker.global_position + Vector2(-PilotLineup.GROUP * 2.0 + PilotLineup.DX * 0.5, -70))
-			return _said("The cast is lined up just north of Danny, a group a person: painted, 3D flat, 3D 100 / 115 / 130 %.", true)),
+		_tool("pilot_lineup", "Line up every appearance here", func() -> Dictionary:
+			pilot_lineup_at(game.walker.global_position + Vector2(-PilotLineup.width() * 0.5, -70))
+			return _said("Every appearance is lined up just north of Danny (the painted sprites for comparison at the end).", true)),
 		_tool("pilot_lineup_mode", "Line-up: %s (next)" % (lineup.mode if is_instance_valid(lineup) else "cycle"), func() -> Dictionary:
 			if not is_instance_valid(lineup):
 				return _said("No line-up yet.")
@@ -365,28 +350,7 @@ func pilot_lineup_at(at: Vector2) -> PilotLineup:
 
 
 func _pilot_refresh() -> void:
-	PilotLook.refresh(game.root, game.walker)
-
-
-static func _tilt_words() -> String:
-	if not PilotLook.tilted:
-		return "straight down, turned"
-	return "tilted %d degrees, 16 directions" % (20 if PilotLook.low_tilt else 30)
-
-
-## The scale check: the world drawn `k` times larger around unchanged people - the camera's
-## zooms times k, the people divided by k (PilotLook.world). Nothing saved, nothing else moved.
-func pilot_world(k: float) -> void:
-	var cam := game.camera
-	if _pilot_zooms.is_empty():
-		_pilot_zooms = {"foot_zoom": cam.foot_zoom, "car_zoom_slow": cam.car_zoom_slow, "car_zoom_fast": cam.car_zoom_fast}
-	for key in _pilot_zooms:
-		cam.set(key, float(_pilot_zooms[key]) * k)
-	PilotLook.world = k
-	_pilot_refresh()
-	if is_instance_valid(lineup):
-		var at := lineup.position
-		pilot_lineup_at(at)
+	PilotLook.refresh(game.root)
 
 
 # ------------------------------------------------------------------ police

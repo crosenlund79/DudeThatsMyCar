@@ -26,7 +26,7 @@ var danny: Node
 
 
 func setup(resolver: AssetResolver, gun_rules: GunRules, post: Array[Vector2], p_navigator: CityNavigator,
-		p_bullets: BulletWorld, p_target_source: Callable, look := "characters/rival", seed_value := 1932007) -> void:
+		p_bullets: BulletWorld, p_target_source: Callable, look := "characters/rival", seed_value := 1932007, person := "") -> void:
 	name = "Rival"
 	navigator = p_navigator
 	bullets = p_bullets
@@ -37,6 +37,7 @@ func setup(resolver: AssetResolver, gun_rules: GunRules, post: Array[Vector2], p
 	rules.spread_degrees = gun_rules.spread_degrees + 3.0  # and he is no marksman
 	body = Walker.create(resolver, look, {"armed_sheet": "characters/rival_armed", "gun": rules, "glow": false})
 	body.name = "Body"
+	body.person = person  # "lefty": his own suit (armed drivers are hoods)
 	body.rng.seed = seed_value  # M020R: Lefty's own, or an armed driver's (Motorists)
 	add_child(body)
 	body.place(post[0] if not post.is_empty() else Vector2.ZERO, PI * 0.5)

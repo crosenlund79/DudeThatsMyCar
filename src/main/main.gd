@@ -422,7 +422,7 @@ func _ready() -> void:
 	street.view = camera.view_rect()
 	rival = Rival.new()
 	add_child(rival)
-	rival.setup(resolver, gun_rules, rourke_job.post(), navigator, bullets, player.body)
+	rival.setup(resolver, gun_rules, rourke_job.post(), navigator, bullets, player.body, "characters/rival", 1932007, "lefty")
 	rival.danny = walker
 	rival.fired.connect(gunfire.on_fired)
 	rival.fired.connect(func(muzzle: Vector2, _dir: Vector2) -> void:

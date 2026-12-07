@@ -50,10 +50,16 @@ var _layer := 0
 ## the road after a car knocked them off their feet (s).
 var last_cause := "gun"
 var knocked := 0.0
-## Character pilot: the look this person was made with, and the baked 3D look drawn in its
-## place while the pilot is switched on (null: the usual sprite). See PilotLook.
+## Character art: the painted look this person was made with, who they are (a named person's id,
+## or ""), the baked appearance drawn in its place (Appearances) and its look (null: the painted
+## sprite, as for the Bird). See PilotLook.
 var look := ""
+var person := ""
+var appearance := ""
 var pilot: PilotLook = null
+var resolver: AssetResolver
+## Sitting (on a bench, at a table): the baked figure's seated pose. Set by whoever seats them.
+var seated := false
 
 
 ## options: "glow" (bool, a faint light round the person, default true),
@@ -63,6 +69,7 @@ static func create(resolver: AssetResolver, logical: String = "characters/gangst
 	var w := Walker.new()
 	w.name = "Walker"
 	w.look = logical
+	w.resolver = resolver
 	w.collision_layer = Layers.PEOPLE
 	w.collision_mask = Layers.WORLD | Layers.CARS
 	w.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -112,8 +119,21 @@ static func create(resolver: AssetResolver, logical: String = "characters/gangst
 		glow.range_item_cull_mask = Layers.LIGHT_STREET
 		w.add_child(glow)
 		DayLight.register_light(glow, glow.energy)  # M018: not by day
-	PilotLook.on_created(w)  # character pilot
 	return w
+
+
+func _ready() -> void:
+	PilotLook.on_ready(self)  # the 3D-baked look, once its person and seed are known
+
+
+## Back in the painted sprite (the developer tools' comparison).
+func restyle() -> void:
+	if down:
+		sprite.rotation = model.facing + PI * 0.5
+		sprite.scale = base_scale * Vector2(1.4, 0.78)
+		return
+	sprite.rotation = model.facing
+	_pose()
 
 
 ## Where the bullet leaves the gun, in the world.
@@ -198,7 +218,6 @@ func _get_up() -> void:
 	sprite.rotation = model.facing
 	if pilot != null:
 		pilot.standing(self)
-		pilot.show(sprite, model.facing, -1.0, false)
 
 
 ## A brief red flush where the round went in (no gore).
@@ -290,7 +309,6 @@ func revive() -> void:
 	last_shooter = null
 	if pilot != null:
 		pilot.standing(self)
-		pilot.show(sprite, model.facing, -1.0, false)
 
 
 ## M010: takes another gun in hand (the one he had goes back under the coat):
@@ -331,7 +349,7 @@ func place(p: Vector2, facing: float) -> void:
 	if sprite.texture != null:
 		_pose()
 	if pilot != null and not down:
-		pilot.show(sprite, facing, -1.0, gun != null and gun.is_drawn())
+		pilot.pose(self, -1.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -358,8 +376,7 @@ func _physics_process(delta: float) -> void:
 			_walked += moved
 		else:
 			_walked = 0.0
-		pilot.show(sprite, model.facing, _walked if model.speed() > 8.0 else -1.0,
-			gun != null and gun.is_drawn(), model.running)
+		pilot.pose(self, _walked if model.speed() > 8.0 else -1.0)
 		return
 	sprite.rotation = model.facing
 	_pose()

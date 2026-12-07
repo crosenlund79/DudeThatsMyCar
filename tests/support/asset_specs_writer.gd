@@ -12,6 +12,7 @@ const KIND_TEXT := {
 	"facade": "seamless left-right wall: top half one upper storey, bottom half the ground storey",
 	"light": "additive night light; transparent where dark",
 	"fence": "seamless left-right fence face, drawn upright along a fence line (ground at the bottom edge)",
+	"people": "3D-baked character: 16 rows of directions (east first, clockwise), equal columns of poses",
 }
 
 
@@ -58,6 +59,8 @@ static func render() -> String:
 				world = "%d px per repeat, %d px high" % [int(s.fence_repeat), int(s.fence_height)]
 			"sheet":
 				world = "%d frames, each %dx%d" % [s.frames, int(s.display_size.x), int(s.display_size.y)]
+			"people":
+				world = "%d columns, 16 rows" % s.cols if s.cols > 1 else "one image"
 			_:
 				if s.has("display_size"):
 					world = "%dx%d" % [int(s.display_size.x), int(s.display_size.y)]

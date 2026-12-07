@@ -92,5 +92,5 @@ func test_the_gangster_faces_the_mouse_while_walking_elsewhere() -> void:
 		await wait_physics_frames(1)
 	cmd = PlayerCommand.new()
 	assert_gt(w.velocity.x, 50.0, "walking right")
-	assert_almost_eq(w.sprite.rotation, (aim - w.global_position).angle(), 0.15, "while facing the aim point")
+	assert_almost_eq(w.model.facing, (aim - w.global_position).angle(), 0.15, "while facing the aim point")
 	assert_true(main.hud.crosshair.visible, "the reticle shows on foot")

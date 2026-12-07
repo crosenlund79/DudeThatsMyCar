@@ -38,6 +38,9 @@ var _doors: Array = []  # {node: Sprite2D, hinge_open: float, at: Vector2}
 var _energy: Array[float] = []
 
 
+## Furniture a person standing on is sitting on (the character art's seated pose).
+const SEATS: Array[String] = ["chair", "armchair", "barber_chair", "bench", "booth", "couch", "pew", "stool"]
+
 func setup(p_plan: InteriorPlan, p_host: BuildingView, resolver: AssetResolver) -> void:
 	plan = p_plan
 	host = p_host
@@ -50,6 +53,7 @@ func setup(p_plan: InteriorPlan, p_host: BuildingView, resolver: AssetResolver) 
 	for f in plan.furniture:
 		var s := _sprite(resolver, f.kind, f.pos, f.get("rot", 0.0), Layers.Z_PROP + int(f.get("z", 0)))
 		s.name = String(f.kind).get_file()
+		FigureDepth.add_object(s, f.kind)  # in front of the people behind it
 	add_child(DrawLayer.new(_draw_walls, Layers.Z_PROP + 4))
 	var door_tex := resolver.get_texture("interiors/door")
 	for i in plan.doors.size():
@@ -87,10 +91,14 @@ func setup(p_plan: InteriorPlan, p_host: BuildingView, resolver: AssetResolver) 
 	for p in plan.people:
 		var w := Walker.create(resolver, p.look, {"glow": false})
 		w.name = String(p.id).capitalize().replace(" ", "")
+		w.person = String(p.id)  # the character art: a named person's own appearance
+		w.rng.seed = hash(plan.id + String(p.id))
+		for f in plan.furniture:  # someone standing on a chair's spot is sitting on it
+			if String(f.kind).get_file() in SEATS and (f.pos as Vector2).distance_to(p.pos) < 10.0:
+				w.seated = true
 		add_child(w)
 		w.place(p.pos, p.facing)
 		w.aim_point = p.pos + Vector2.from_angle(p.facing) * 50.0
-		w.rng.seed = hash(plan.id + String(p.id))
 		var named := String(p.get("name", "")) != ""
 		w.struck_down.connect(_on_struck_down.bind(String(p.id), named))
 		people[p.id] = w

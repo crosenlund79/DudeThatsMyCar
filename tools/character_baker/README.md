@@ -1,18 +1,25 @@
-# Character baker (character pilot)
+# Character baker
 
-Bakes the pilot's low-poly 3D people into the game's 2D sheets. See `docs/CHARACTER_PILOT.md`.
+Bakes Chicago's people from low-poly 3D models into the game's 2D sheets (`assets/graphics/people/`).
+How they are used: `src/pilot/` and `docs/CHARACTER_PILOT.md` ("Character art").
 
 ```bash
-xvfb-run -a godot --path tools/character_baker --rendering-driver opengl3 -s bake.gd -- <raw_dir>
-python3 tools/character_baker/paint.py <raw_dir> assets/graphics/pilot
+xvfb-run -a godot --path tools/character_baker --rendering-driver opengl3 -s bake.gd -- <raw_dir> [--only=mercer,cop]
+python3 tools/character_baker/paint.py <raw_dir> assets/graphics/people
 godot --headless --path . --import
 ```
 
-- `bake.gd` builds each person from shapes on joints (`Rig`), poses the 18 columns (0 idle, 1-8 walk,
-  9 gun out, 10-17 gun out walking) and renders 16 directions with a camera tilted 30 degrees off
-  straight down, plus a flat straight-down row. 256 px raw cells.
-- `paint.py` brings them to 128 px cells with an outline, a light mottle and a little more colour.
-- `--tilt=20` bakes the tilted sheets at another angle (the scale check's `template_pilot_<who>_t20.png`:
-  bake to a folder of its own, paint, and copy the four tilted sheets in under that name).
-- `scale_sheets.py` lays out the scale check's shots (`tests/support/pilot_scale_shots.gd`) side by side.
-- Its own Godot project: `tools/` is ignored by the game. Takes about 15 s.
+- `bake.gd` builds each appearance in `APPEARANCES` (25: Mercer, the patrolman, Lefty, two hoods,
+  working men, gentlemen, clerks, women by day and in evening dress, and the trades) from shapes on
+  joints (`Rig`): build, skin, hair, hat, coat or suit (cut, length, belt, buttons, collar, lapels,
+  pockets, pattern woven by `Weave`), shirt and tie, trousers or skirt, shoes, extras. It poses idle,
+  an eight-frame walk and seated (10 columns), the .45 held out and the Thompson at the hip (9 columns,
+  for those who carry them) and lying on the back, and renders 16 directions with an orthographic
+  camera 20 degrees off straight down. 256 px raw cells. About a minute for all of them.
+- `paint.py` finishes them at the render's resolution - a thin, soft outline tinted by the figure's
+  own colour, a little darkening inside the edge, a light warm / cool mottle - halves them to 128 px
+  cells and crops them (`CROP`: the feet stay where `PilotLook.SHEETS` expects them). `--measure`
+  reports how far the figures reach in their cells.
+- A new appearance: add it to `APPEARANCES`, bake and paint it, list it in `Appearances.ALL` (and in
+  `BY_LOOK` / `BY_PERSON` where it should be used) and add its `people/` entries to `AssetCatalog`.
+- Its own Godot project: `tools/` is ignored by the game.

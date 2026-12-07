@@ -505,6 +505,7 @@ func _build_building(i: int) -> void:
 		var shade := 0.9 + 0.2 * float((i * 53) % 11) / 10.0
 		view.roof_tint = Color(shade, shade * (0.97 + 0.03 * float(i % 3)), shade * (0.95 + 0.05 * float(i % 2)))
 		holder.add_child(view)
+		FigureDepth.add_building(view, r)  # the people in front of its walls drawn over them
 		buildings.append(view)
 		_building_order.append(i)
 
@@ -622,6 +623,8 @@ func _build_props_range(from: int, to: int) -> void:
 		var p: Dictionary = layout.props[idx]
 		var raised: bool = p.height > 0.0
 		var s := _sprite(p.kind, p.pos, p.rot, Layers.Z_RAISED if raised else Layers.Z_PROP, _props)
+		if not raised:
+			FigureDepth.add_object(s, p.kind)  # in front of the people behind it
 		if raised:
 			_raise(s, p.pos, p.height)
 			var lit_name: String = p.kind + "_lit"
