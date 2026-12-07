@@ -20,6 +20,9 @@ var meet_people := false
 var callouts := false
 ## M016: whether the street's short exchanges are heard (tests about them set it).
 var street_talk := false
+## Streets Alive: whether the ordinary crowd (Crowd) and the extra traffic
+## (CrowdPlan.extra_traffic) are out (tests about them set it).
+var crowd := false
 
 
 func _source(_c: PlayerController) -> PlayerCommand:
@@ -58,6 +61,8 @@ func before_each() -> void:
 	main.callouts_enabled = callouts  # M012: nobody calls out unless the test is about it
 	main.street_talk_enabled = street_talk  # M016: nor do the street's exchanges start
 	main.quiet_streets = quiet_streets  # M008: the neighbouring districts' street life too
+	Crowd.enabled = crowd  # Streets Alive: the crowd and the extra traffic only in tests about them
+	StreetLife.more_traffic = crowd
 	# City Has a Voice: the game as it ships, whatever is in the project's custom/ folder (the user's recordings)
 	main.override_root = OS.get_user_data_dir().path_join("tests_without_overrides/custom")
 	add_child_autofree(main)

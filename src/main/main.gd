@@ -420,6 +420,7 @@ func _ready() -> void:
 	street.setup(layout, resolver, clock, Fleet.CAR_SCENE, Fleet.VEHICLES, fleet.cars, [walker, officer.body] as Array[Walker])
 	street.gun_shown = armoury.shown  # M015: a gun in his hand where passers-by can see it
 	street.view = camera.view_rect()
+	districts.give_crowd(street, layout)  # Streets Alive
 	rival = Rival.new()
 	add_child(rival)
 	rival.setup(resolver, gun_rules, rourke_job.post(), navigator, bullets, player.body, "characters/rival", 1932007, "lefty")

@@ -80,6 +80,25 @@ func _district_street(l: DistrictLayout, node: Node2D) -> void:
 	s.view = game.camera.view_rect()
 	game.soundscape.track_traffic(s.traffic)
 	_street[l.id] = s
+	give_crowd(s, l)
+
+
+## Streets Alive: a district's ordinary crowd (Crowd) - its lanes from the
+## district's walking grid (once made), its zones from the soundscape's places,
+## its open doors from the building records; thinned by the rain.
+func give_crowd(s: StreetLife, l: DistrictLayout) -> void:
+	var c := Crowd.new()
+	s.add_child(c)
+	var id := l.id
+	var nav := func() -> CityNavigator:
+		var n: CityNavigator = game.world.navigator_of(id) if game.world != null else null
+		return n if n != null else (game.navigator if id == game.layout.id else null)
+	var records := func() -> Array:
+		return game.buildings.directory.by_district.get(id, []) if game.buildings != null and game.buildings.directory != null else []
+	c.setup(s, l, game.resolver, nav, records)
+	c.rain = func() -> float: return game.weather.rain_strength() if game.weather != null else 0.0
+	c.opens = BuildingCatalog.opens
+	s.crowd = c
 
 
 ## A district is complete: the camera may show it, the cars parked in it come

@@ -64,6 +64,10 @@ var _override := {}
 var on_foot: Array[Pedestrian] = []
 var _resolver: AssetResolver
 var _resets := 0
+## Streets Alive: the district's ordinary crowd round the camera (made by the game: Districts.give_crowd).
+var crowd: Crowd
+## Streets Alive: the extra traffic written by CrowdPlan (off for the golden master's recordings).
+static var more_traffic := true
 
 
 func setup(p_layout: DistrictLayout, resolver: AssetResolver, p_clock: NightClock, car_scene: PackedScene,
@@ -88,7 +92,8 @@ func setup(p_layout: DistrictLayout, resolver: AssetResolver, p_clock: NightCloc
 	var slot := 0
 	var temper := RandomNumberGenerator.new()
 	temper.seed = hash(layout.id) + 2020
-	for spec in layout.traffic + DayStreet.traffic(layout):  # M018: and the day's own vehicles
+	var extra: Array = CrowdPlan.extra_traffic(layout) if more_traffic else []
+	for spec in layout.traffic + DayStreet.traffic(layout) + extra:  # M018: and the day's own vehicles; Streets Alive: and more
 		_slot.append("t%d" % slot)
 		slot += 1
 		motorists.append(Motorist.make(temper.randf(), temper.randf()))  # M020R: the same driver each time
@@ -178,6 +183,8 @@ func everyone() -> Array[Pedestrian]:
 	var out: Array[Pedestrian] = pedestrians.duplicate()
 	out.append_array(locals)
 	out.append_array(on_foot)  # M020R
+	if crowd != null:
+		out.append_array(crowd.people)  # Streets Alive
 	return out
 
 
@@ -238,6 +245,8 @@ func scare(at: Vector2, radius: float) -> void:
 ## Empties the streets: everyone indoors, every car off the road.
 func clear() -> void:
 	enabled = false
+	if crowd != null:
+		crowd.release_all()
 	for p in everyone():
 		p.set_active(false)
 	for i in traffic.size():
@@ -253,6 +262,8 @@ func reset() -> void:
 	for p in on_foot:  # M020R: the drivers who got out have gone home
 		p.queue_free()
 	on_foot.clear()
+	if crowd != null:
+		crowd.release_all()  # Streets Alive: (filled again at the next look)
 	_override.clear()
 	var temper := RandomNumberGenerator.new()
 	_resets += 1
@@ -339,6 +350,8 @@ func recount() -> void:
 			_set_traffic(i, true)
 			have_t += 1
 	recount_locals()
+	if crowd != null:
+		crowd.update(view, clock.minute, others[0].global_position if not others.is_empty() and others[0] != null else view.get_center())
 	for p in on_foot.duplicate():  # M020R: a driver who ran off is gone once out of sight
 		if not p.has_meta("held") and not p.body.down and _out_of_sight(p.body.global_position) \
 				and p.brain.state != PedestrianBrain.State.FLEE:
@@ -363,6 +376,10 @@ func _physics_process(dt: float) -> void:
 	for p in on_foot:
 		if not p.has_meta("held"):
 			_tick(p, dt, movers, danny)
+	if crowd != null:
+		for p in crowd.people:
+			_tick(p, dt, movers, danny)
+		crowd.tick()
 	_chatter(dt)
 	var obstacles := _obstacles()
 	for i in traffic.size():
@@ -533,6 +550,8 @@ func _chatter(dt: float) -> void:
 		if p.active and not p.body.down and not p.lines.is_empty() and near.has_point(p.body.global_position) \
 				and p.brain.state != PedestrianBrain.State.FLEE:
 			talkers.append(p)
+	if crowd != null:
+		talkers.append_array(crowd.talkers(near))
 	if talkers.is_empty():
 		return
 	var who: Pedestrian = talkers[_rng.randi() % talkers.size()]

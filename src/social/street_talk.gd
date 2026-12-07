@@ -217,11 +217,13 @@ func _next_line() -> void:
 	if queue.is_empty():
 		return
 	var line: Dictionary = queue.pop_front()
-	var who: Node2D = line.who
+	var said: Variant = line.get("who")
 	_line_left = LINE_GAP
-	if who == null or not is_instance_valid(who) or (who is Walker and (who as Walker).down):
-		queue.clear()  # the speaker is gone: the exchange ends there
+	if said == null or not is_instance_valid(said) or not said is Node2D or not (said as Node2D).is_inside_tree() \
+			or (said is Walker and (said as Walker).down):
+		queue.clear()  # the speaker is gone (Streets Alive: or freed with a district, or sent home by the crowd): the exchange ends there
 		return
+	var who: Node2D = said
 	if game.street_lines != null:
 		game.street_lines.say(who, String(line.text))
 	stats.lines += 1
