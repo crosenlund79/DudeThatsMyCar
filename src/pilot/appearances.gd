@@ -14,6 +14,7 @@ const ALL := {
 	"lady_a": [], "lady_b": [], "lady_c": [],
 	"evening_a": [], "evening_b": [],
 	"bartender": [], "boss": [], "whitecoat": [], "grocer": [], "croupier": [], "politician": [], "fireman": [],
+	"boy_a": [], "boy_b": [], "girl_a": [],  # Streets Alive: children
 }
 
 ## A painted look -> the appearances that may stand in for it (one picked per person).

@@ -66,6 +66,8 @@ var _resolver: AssetResolver
 var _resets := 0
 ## Streets Alive: the district's ordinary crowd round the camera (made by the game: Districts.give_crowd).
 var crowd: Crowd
+## Streets Alive: the district's small scenes, critters and pickpocket (made with the crowd).
+var scenes: StreetScenes
 ## Streets Alive: the extra traffic written by CrowdPlan (off for the golden master's recordings).
 static var more_traffic := true
 
@@ -185,6 +187,8 @@ func everyone() -> Array[Pedestrian]:
 	out.append_array(on_foot)  # M020R
 	if crowd != null:
 		out.append_array(crowd.people)  # Streets Alive
+	if scenes != null:
+		out.append_array(scenes.people)
 	return out
 
 
@@ -232,6 +236,8 @@ func active_traffic() -> int:
 func hear_gunshot(at: Vector2) -> void:
 	for p in everyone():
 		p.hear_gunshot(at)
+	if scenes != null:
+		scenes.hear_gunshot(at)
 
 
 ## M015: a car knocked somebody down at `at`: the people near enough to see
@@ -247,6 +253,8 @@ func clear() -> void:
 	enabled = false
 	if crowd != null:
 		crowd.release_all()
+	if scenes != null:
+		scenes.release_all()
 	for p in everyone():
 		p.set_active(false)
 	for i in traffic.size():
@@ -264,6 +272,8 @@ func reset() -> void:
 	on_foot.clear()
 	if crowd != null:
 		crowd.release_all()  # Streets Alive: (filled again at the next look)
+	if scenes != null:
+		scenes.release_all()
 	_override.clear()
 	var temper := RandomNumberGenerator.new()
 	_resets += 1
@@ -352,6 +362,8 @@ func recount() -> void:
 	recount_locals()
 	if crowd != null:
 		crowd.update(view, clock.minute, others[0].global_position if not others.is_empty() and others[0] != null else view.get_center())
+	if scenes != null:
+		scenes.update(view, clock.minute)
 	for p in on_foot.duplicate():  # M020R: a driver who ran off is gone once out of sight
 		if not p.has_meta("held") and not p.body.down and _out_of_sight(p.body.global_position) \
 				and p.brain.state != PedestrianBrain.State.FLEE:
@@ -380,6 +392,8 @@ func _physics_process(dt: float) -> void:
 		for p in crowd.people:
 			_tick(p, dt, movers, danny)
 		crowd.tick()
+	if scenes != null:
+		scenes.tick(dt, movers, danny)
 	_chatter(dt)
 	var obstacles := _obstacles()
 	for i in traffic.size():

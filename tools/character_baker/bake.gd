@@ -162,6 +162,22 @@ const APPEARANCES := {
 		"hat": ["fire_helmet", "1b1a1a", "c9a24a"],
 		"top": {"kind": "rubbercoat", "color": "2e2c29", "length": 0.55, "clasps": true},
 		"shirt": "3a3a3a", "legs": "2e2c29", "shoes": ["boot", "0e0d0d"]},
+	# --- Streets Alive: children ("child": small, the head larger for the body) - a newsboy in a
+	# too-big cap and a patched jacket, the canvas bag of papers ...
+	"boy_a": {"child": true, "build": [0.66, 0.95], "skin": "e0ae8e", "hair": ["5a3a20", "short"],
+		"hat": ["newsboy", "6a6150"],
+		"top": {"kind": "jacket", "color": "5d5a52", "length": 0.16, "pattern": "tweed"},
+		"shirt": "cfc6ae", "legs": "4a4640", "shoes": ["boot", "2a1c14"], "extras": [["scarf", "7a3a2a"]]},
+	# ... a boy in a flat cap, a thick jumper, short trousers ...
+	"boy_b": {"child": true, "build": [0.62, 1.0], "skin": "c99474", "hair": ["1e1610", "short"],
+		"hat": ["flat_cap", "3c3a36"],
+		"top": {"kind": "cardigan", "color": "6a4232", "pattern": "knit"},
+		"shirt": "d8cfb4", "legs": "3a3a40", "shoes": ["boot", "1f1712"]},
+	# ... a girl in a plaid coat to the knee and a knitted tam
+	"girl_a": {"child": true, "woman": true, "build": [0.63, 0.92], "skin": "eebda4", "hair": ["7a4a24", "bob"],
+		"hat": ["beret", "2f4a6a"],
+		"top": {"kind": "coatdress", "color": "8a3a2c", "length": 0.5, "double": true},
+		"legs": "d2b8a6", "shoes": ["oxford", "2a1a12"]},
 }
 
 var vp: SubViewport
@@ -306,6 +322,8 @@ class Rig:
 		var build: Array = spec.get("build", [1.0, 1.0])
 		root.scale = Vector3(build[0], build[0], build[0])
 		_build(float(build[1]))
+		if spec.get("child", false):  # Streets Alive: a child's head is large for the body
+			head.scale = Vector3.ONE * 1.3
 
 	# ------------------------------------------------------------ materials and shapes
 

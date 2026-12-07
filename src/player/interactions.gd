@@ -80,6 +80,12 @@ func spot() -> Dictionary:
 		var cab := game.travel.spot_at(at)
 		if not cab.is_empty():
 			return cab
+	# Streets Alive: a street scene's person (a newsboy, a cart, a musician, a stranger) or the pickpocket
+	for st in game.districts.streets():
+		if st.scenes != null:
+			var sc: Dictionary = st.scenes.spot_at(at)
+			if not sc.is_empty():
+				return sc
 	var door := interiors.door_at(at)
 	if not door.is_empty():
 		door["id"] = "door"
@@ -143,6 +149,8 @@ func use(_at: Vector2) -> bool:
 		player.stand()
 	elif s.id == "taxi":
 		game.travel.hail(s)  # M016
+	elif s.id == "street":
+		(s.scenes as StreetScenes).use(s)  # Streets Alive
 	elif game.buildings != null and game.buildings.handles_spot(String(s.id)):
 		game.buildings.use_spot(s)  # M016: the lights
 	elif s.get("routine", false):
@@ -224,6 +232,8 @@ func highlight_for(s: Dictionary, c: Car) -> Dictionary:
 			return {}
 		"plant":
 			return {"kind": "ring", "pos": game.cafe.scene.car_pos, "radius": 30.0}
+		"street":
+			return {"kind": "ring", "pos": s.pos, "radius": PERSON_RING}  # Streets Alive
 	if s.get("kind", "") == "contact":
 		var w := game.errands.views.contact(id)
 		return {"kind": "ring", "pos": w.global_position, "radius": PERSON_RING} if w != null else {}

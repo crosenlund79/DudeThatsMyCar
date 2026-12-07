@@ -99,6 +99,10 @@ func give_crowd(s: StreetLife, l: DistrictLayout) -> void:
 	c.rain = func() -> float: return game.weather.rain_strength() if game.weather != null else 0.0
 	c.opens = BuildingCatalog.opens
 	s.crowd = c
+	var sc := StreetScenes.new()
+	s.add_child(sc)
+	sc.setup(s, c, game)
+	s.scenes = sc
 
 
 ## A district is complete: the camera may show it, the cars parked in it come

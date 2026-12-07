@@ -18,6 +18,8 @@ var group := ""
 var crate: Sprite2D = null
 ## M016: the character sheet they wear (who they look like: a worker, a lady...).
 var look := ""
+## Streets Alive: set before setup to draw them in a particular baked appearance (a child).
+var appearance := ""
 
 
 func setup(resolver: AssetResolver, look_name: String, route: PackedVector2Array, at: Vector2, seed: int) -> void:
@@ -29,6 +31,7 @@ func setup(resolver: AssetResolver, look_name: String, route: PackedVector2Array
 	body = Walker.create(resolver, look_name, {"glow": false})
 	body.name = "Body"
 	body.rng.seed = seed
+	body.appearance = appearance  # Streets Alive: a baked appearance chosen for them ("" = by their look)
 	add_child(body)
 	body.place(at, 0.0)
 	body.shot_at.connect(func(hit: Vector2, direction: Vector2) -> void: brain.hear_gunshot(body.global_position, hit - direction * 200.0))
