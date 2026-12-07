@@ -261,6 +261,7 @@ func choose(i: int) -> String:
 ## G the route guidance's next setting ("guidance").
 func _notebook_key(event: InputEvent) -> String:
 	var n := cases.size()
+	_trace(event.as_text())
 	if event.is_action("ui_accept") or event.is_action(CityInput.INTERACT) or event.is_action(CityInput.HANDBRAKE):
 		return "markers"
 	if event.is_action(CityInput.SWITCH):
@@ -296,6 +297,16 @@ func _notebook_key(event: InputEvent) -> String:
 		return "?"
 	_refresh()
 	return ""
+
+
+## Streets Alive: a line in the game's log (user://logs/godot.log, kept by
+## exported builds too) for every key and click on the Journal - what was
+## pressed and where the page stood - so a crash a playtest meets there can be
+## followed to its last step.
+func _trace(what: String) -> void:
+	var id := String(cases[clampi(case_index, 0, cases.size() - 1)].get("id", "")) if not cases.is_empty() else ""
+	print("[journal] %s | cases %d, on %d (%s), word %s, scroll %d, rows %d, tracked '%s'" % [what, cases.size(), case_index,
+		id, on_standing, case_scroll, standing.size(), tracked])
 
 
 ## M016: what T asks of the game for the case on show: follow it, or stop following it.
@@ -559,6 +570,7 @@ func _sections() -> void:
 
 func _on_section_input(event: InputEvent, sec: String) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_trace("click " + sec)
 		on_standing = sec == "word"
 		case_scroll = 0
 		if on_standing:
@@ -574,6 +586,7 @@ func _on_section_input(event: InputEvent, sec: String) -> void:
 
 func _on_track_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_trace("click follow")
 		var what := track_key()
 		if what != "?":
 			action.emit(what)
@@ -587,6 +600,12 @@ const GROUP_NAMES := {"civilians": "People in the street", "shopkeepers": "Shopk
 func _standing_page() -> void:
 	var rows := []
 	for d in standing:
+		if d is Array:  # Streets Alive: the M019 underworld's own rows ([kind, text]) after the districts
+			if (d as Array).size() >= 2:
+				rows.append([String(d[0]), String(d[1]).to_upper() if String(d[0]) == "h" else String(d[1])])
+			continue
+		if not d is Dictionary:
+			continue
 		rows.append(["h", String(d.name).to_upper()])
 		for g in Standing.GROUPS:
 			if g == "acquaintances" and String(d.name) != "Riverside Ward":

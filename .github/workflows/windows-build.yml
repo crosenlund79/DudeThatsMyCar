@@ -6,7 +6,7 @@ name: Windows build
 
 on:
   push:
-    branches: [claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything, claude/chicago-m020-proper-game, claude/chicago-m020r-playtest-refinement, claude/vigilant-rubin-n34kc6]
+    branches: [claude/chicago-streets-alive, claude/m014-under-the-hood, claude/chicago-consolidation-audio-cars, claude/chicago-m018-never-sleeps, claude/chicago-m019-price-of-everything, claude/chicago-m020-proper-game, claude/chicago-m020r-playtest-refinement, claude/vigilant-rubin-n34kc6]
   workflow_dispatch:
 
 env:

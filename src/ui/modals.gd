@@ -182,6 +182,7 @@ func menu_action(what: String) -> void:
 		_:
 			if what.begins_with("track:"):  # M016: follow a job from the Journal, or stop
 				var id := what.substr(6)
+				print("[journal] follow '%s'" % id)  # Streets Alive: a breadcrumb in the log
 				var title := ""
 				for c in game.casework.sheets:
 					if c.id == id:
