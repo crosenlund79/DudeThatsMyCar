@@ -89,6 +89,8 @@ func district_unloading(district: String) -> void:
 ## near their doors, rooms far behind let go.
 func clock(minute: float, delta: float) -> void:
 	_now += delta
+	if game.interiors.current != _life_for:  # (a game begun or loaded in a room: no change was heard)
+		_room_life(game.interiors.current)
 	_left -= delta
 	_plates_left -= delta
 	if _plates_left <= 0.0:
@@ -241,7 +243,13 @@ func _apply_state(r: Dictionary, view: InteriorView) -> void:
 			s.prompt = "Switch the lights off" if on else "Switch the lights on"
 
 
+## Streets Alive: the room Danny is in, inhabited (RoomLife), or null.
+var life: RoomLife
+var _life_for: InteriorPlan
+
+
 func _room_changed(plan: InteriorPlan) -> void:
+	_room_life(plan)
 	if plan == null or not plan.id.begins_with("bld/"):
 		return
 	var rid := BuildingDirectory.building_of(plan.id)
@@ -254,6 +262,32 @@ func _room_changed(plan: InteriorPlan) -> void:
 		if v != null and not v.people.is_empty() and game.street_lines != null:
 			var who: Walker = v.people.values()[0]
 			game.street_lines.say(who, ["Staff only, mister.", "Hey - you can't be in here.", "Help you? This ain't a public place."][int(r.seed) % 3])
+
+
+## Streets Alive: people, a radio, a rat in the room Danny walked into; the last room's go as he leaves.
+func _room_life(plan: InteriorPlan) -> void:
+	_life_for = plan
+	if life != null and is_instance_valid(life):
+		if plan != null and life.plan == plan and not life._leaving:
+			return
+		if plan == null:
+			life.leave()
+		else:
+			life.queue_free()  # (straight into another room: no overlap)
+	life = null
+	if plan == null or not RoomLife.enabled:
+		return
+	var r := {}
+	if plan.id.begins_with("bld/"):
+		r = directory.record(BuildingDirectory.building_of(plan.id))
+	if not RoomLife.wanted(plan, r):
+		return
+	var v := game.interiors.view_of(plan.id)
+	if v == null:
+		return
+	life = RoomLife.new()
+	v.add_child(life)
+	life.setup(plan, r, game)
 
 
 ## The street door of a building that does not open now, within reach of p: a spot to try it.

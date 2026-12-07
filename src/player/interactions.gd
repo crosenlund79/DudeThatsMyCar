@@ -43,6 +43,10 @@ func spot() -> Dictionary:
 			return s  # M020R: the Bohemia's stairs and the doors upstairs
 		if not s.is_empty() and (s.id == "roulette" or String(s.id).begins_with("slot_")):
 			return s  # M011: the wheel (whether Leo is there to spin it is said when you step up), the machines
+	if game.buildings != null and game.buildings.life != null and is_instance_valid(game.buildings.life):
+		var radio := game.buildings.life.radio_spot(at)  # Streets Alive: Danny's own radio
+		if not radio.is_empty():
+			return radio
 	var lefty := game.rourke_job.spot(at)
 	if not lefty.is_empty():
 		return lefty
@@ -151,6 +155,8 @@ func use(_at: Vector2) -> bool:
 		game.travel.hail(s)  # M016
 	elif s.id == "street":
 		(s.scenes as StreetScenes).use(s)  # Streets Alive
+	elif s.id == "radio":
+		game.buildings.life.toggle_radio()  # Streets Alive: Danny's own set
 	elif game.buildings != null and game.buildings.handles_spot(String(s.id)):
 		game.buildings.use_spot(s)  # M016: the lights
 	elif s.get("routine", false):
@@ -234,6 +240,8 @@ func highlight_for(s: Dictionary, c: Car) -> Dictionary:
 			return {"kind": "ring", "pos": game.cafe.scene.car_pos, "radius": 30.0}
 		"street":
 			return {"kind": "ring", "pos": s.pos, "radius": PERSON_RING}  # Streets Alive
+		"radio":
+			return {"kind": "ring", "pos": s.pos, "radius": 14.0}
 	if s.get("kind", "") == "contact":
 		var w := game.errands.views.contact(id)
 		return {"kind": "ring", "pos": w.global_position, "radius": PERSON_RING} if w != null else {}
