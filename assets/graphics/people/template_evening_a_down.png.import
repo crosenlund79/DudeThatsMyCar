@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhmtal2byo8n5"
-path="res://.godot/imported/template_evening_a_down.png-b2b11fa28025b5cfe1d1ff1f322d77aa.ctex"
+path.bptc="res://.godot/imported/template_evening_a_down.png-b2b11fa28025b5cfe1d1ff1f322d77aa.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/graphics/people/template_evening_a_down.png"
-dest_files=["res://.godot/imported/template_evening_a_down.png-b2b11fa28025b5cfe1d1ff1f322d77aa.ctex"]
+dest_files=["res://.godot/imported/template_evening_a_down.png-b2b11fa28025b5cfe1d1ff1f322d77aa.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

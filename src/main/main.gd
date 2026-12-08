@@ -701,6 +701,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
+	elif what == NOTIFICATION_EXIT_TREE:
+		FigureDepth.view = Rect2()  # (no stale view for the next scene)
 	elif what == NOTIFICATION_PREDELETE:
 		if route_guide != null:
 			route_guide.release()  # M016: no car grid left building on a thread
@@ -787,6 +789,7 @@ func _update_view(delta: float) -> void:
 		interiors.update_player(walker.global_position if player.on_foot() else Vector2.INF)
 	for s in districts.streets():
 		s.view = camera.view_rect()
+	FigureDepth.view = camera.view_rect()  # (Good Night: depth worked out for the figures on screen only)
 	# M010: the weather over the built districts
 	var cities := [city]
 	for id in world.ready_ids():

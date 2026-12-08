@@ -16,6 +16,8 @@ const PANEL := Color("1b1611", 0.96)
 const INK := Color("f1e4c6")
 const DIM := Color("f1e4c6", 0.6)
 const COPPER := Color("d8a060")
+## Good Night: the job Danny follows (the red pencil of the screen's arrow).
+const TRACK := Color(0.78, 0.22, 0.17)
 const LANDMARK := Color("e8d6b0")
 const BORDER := Color("d8a060", 0.55)
 const DISTRICT := Color("f1e4c6", 0.22)
@@ -342,13 +344,21 @@ func _draw() -> void:
 			jp -= Vector2(0, ICON * 0.4)
 		draw_arc(jp, 21.0, 0.0, TAU, 40, Color(COPPER, 0.9), 2.0)
 		draw_arc(jp, 25.0, 0.0, TAU, 40, Color(COPPER, 0.35), 1.0)
-	for wm in work:  # M015; M016 the painted marks, the job he follows ringed and always named
+	# M015; M016 the painted marks, the job he follows ringed and always named. Good Night: the followed
+	# job drawn last, in the red pencil of the screen's arrow, its name on a dark slip.
+	var ordered := work.filter(func(m: Dictionary) -> bool: return not bool(m.get("tracked", false)))
+	ordered.append_array(work.filter(func(m: Dictionary) -> bool: return bool(m.get("tracked", false))))
+	for wm in ordered:
 		var wp := to_screen(wm.pos)
 		if not map_rect.has_point(wp):
 			continue
 		var tracked := bool(wm.get("tracked", false))
-		if bool(wm.sure) or tracked:
-			draw_arc(wp, 15.0 if tracked else 13.0, 0.0, TAU, 32, Color(COPPER, 0.95), 2.0)
+		if tracked:
+			draw_circle(wp, 17.0, Color(TRACK, 0.22))
+			draw_arc(wp, 17.0, 0.0, TAU, 40, Color(TRACK, 0.95), 2.5)
+			draw_arc(wp, 22.0, 0.0, TAU, 40, Color(TRACK, 0.45), 1.2)
+		elif bool(wm.sure):
+			draw_arc(wp, 13.0, 0.0, TAU, 32, Color(COPPER, 0.95), 2.0)
 		else:
 			for k in 10:
 				draw_arc(wp, 13.0, k * TAU / 10.0, k * TAU / 10.0 + TAU / 20.0, 4, Color(COPPER, 0.75), 1.5)
@@ -359,7 +369,13 @@ func _draw() -> void:
 		else:
 			draw_circle(wp, 3.0, COPPER)
 		if tracked:
-			_label(wp + Vector2(0, -20), String(wm.label), 11, COPPER)
+			var text := String(wm.label)
+			if _font != null:
+				var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+				var slip := Rect2(wp + Vector2(-w * 0.5 - 5.0, -42.0), Vector2(w + 10.0, 18.0))
+				draw_rect(slip, Color("1b1611", 0.85))
+				draw_rect(slip, Color(TRACK, 0.9), false, 1.0)
+			_label(wp + Vector2(0, -28), text, 12, Color("f2c9a0"))
 		elif scale_px < LANDMARKS_BELOW:
 			_label_free(wp + Vector2(0, -20), String(wm.label), 11, COPPER, taken)
 	for i in fares.size():  # M016: where the cab could take him
@@ -521,8 +537,10 @@ func _draw_key() -> void:
 	if not work.is_empty() and minimap != null and not minimap.work_icons.is_empty():  # M016: the kinds of mark
 		for row in [["available", "Work on offer"], ["hunch", "A hunch"], ["active", "Work under way"], ["tracked", "The job you follow"]]:
 			if work.any(func(m: Dictionary) -> bool: return WorkMarkers.icon_kind(m) == row[0]):
+				if row[0] == "tracked":
+					draw_arc(Vector2(x + 10.0, y + 9.0), 11.0, 0.0, TAU, 28, Color(TRACK, 0.95), 2.0)
 				draw_texture_rect(minimap.work_icons[row[0]], Rect2(Vector2(x + 1.0, y), Vector2(18, 18)), false)
-				_text(Vector2(x + 28.0, y + 15.0), String(row[1]), 13, INK)
+				_text(Vector2(x + 28.0, y + 15.0), String(row[1]), 13, Color("f2c9a0") if row[0] == "tracked" else INK)
 				y += 22.0
 	if not work_cases.is_empty():  # M015
 		if minimap == null or minimap.work_icons.is_empty():
@@ -530,7 +548,7 @@ func _draw_key() -> void:
 			_text(Vector2(x + 28.0, y + 15.0), "Work (dashed: a hunch)", 13, INK)
 			y += 22.0
 		for t in work_cases.slice(0, 4):
-			_text(Vector2(x + 8.0, y + 12.0), ("» " if String(t) == tracked_title else "- ") + String(t), 12, COPPER if String(t) == tracked_title else INK)
+			_text(Vector2(x + 8.0, y + 12.0), ("» " if String(t) == tracked_title else "- ") + String(t), 12, Color("f2c9a0") if String(t) == tracked_title else INK)
 			y += 16.0
 		y += 10.0
 	if job_text != "":

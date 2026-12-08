@@ -743,15 +743,18 @@ func update_view(p_eye: Vector2, p_eye_height: float, view: Rect2) -> void:
 	for r in _raised:
 		var node: Sprite2D = r.node
 		if not near.has_point(r.pos):
-			node.visible = false
+			if node.visible:
+				node.visible = false
 			continue
-		node.visible = true
+		if not node.visible:
+			node.visible = true
 		node.position = Perspective.project(r.pos, r.height, eye, eye_height)
 		node.scale = r.scale * Perspective.scale_at(r.height, eye_height)
 	for r in _reflections:
 		var node2: Sprite2D = r.node
 		if not near.has_point(r.pos):
-			node2.visible = false
+			if node2.visible:
+				node2.visible = false
 			continue
 		# the mirror image of the lamp lies towards the screen centre; the wet
 		# street smears it into a streak from the lamp's foot towards it

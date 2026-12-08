@@ -24,7 +24,12 @@ ui/work_tracked      - the job he has chosen to follow: the brass lozenge ringed
 
 The cab stands (M016.7):
 props/taxi_sign      - a round enamel sign on a post at the kerb: TAXI on cream inside a black-and-amber checker ring
-                       (raised; seen from above it floats over its post)."""
+                       (raised; seen from above it floats over its post).
+
+The Good Night Build:
+interiors/stair_flight - a narrow flight of stairs going up (the top at the top): treads darkening as they climb into
+                         the stairwell, a red runner with brass rods, a banister down the open side, a newel post at
+                         the foot. Turned over (rot PI), the same flight seen from the landing going down."""
 import math
 import random
 
@@ -289,6 +294,39 @@ def taxi_sign(seed=1741):
     return finish(grain(img, 3, seed), w, h)
 
 
+def stair_flight(seed=1751):
+    """A narrow flight up (the top at the top): the treads darken as they climb, so it reads which way is up."""
+    w, h = 60, 120
+    img = new(w, h)
+    soft_blob(img, S(30), S(60), S(28), S(58), "#000000", 120, 4 * SS)
+    # the stairwell's walls either side (the stringers)
+    paint_shape(img, SP(rrect_pts(2, 2, w - 2, h - 2, 1)), "#2a1d14", seed, outline=OUT, ow=0.6, wob=0.02, tex=0.2)
+    steps = 11
+    for k in range(steps):
+        y0 = 4 + k * 10
+        up = (steps - 1 - k) / (steps - 1)  # 1 at the top, 0 at the foot
+        tread = shade("#b9a684", 0.42 + 0.58 * (1.0 - up))  # darker as it climbs
+        paint_shape(img, SP(rrect_pts(6, y0, w - 10, y0 + 10, 0.5)), tread, seed + k, outline=(50, 40, 30), ow=0.5,
+                    wob=0.02, tex=0.14)
+        line(img, [S(7, y0 + 9.3), S(w - 11, y0 + 9.3)], shade("#efe2c4", 0.55 + 0.45 * (1.0 - up)), 0.9 * SS, 200)  # the nosing
+    # the runner and its rods
+    paint_shape(img, SP(rrect_pts(17, 4, w - 21, h - 6, 0.5)), "#7a1e22", seed + 40, outline=None, wob=0.02, tex=0.25)
+    for k in range(steps):
+        y0 = 4 + k * 10
+        up = (steps - 1 - k) / (steps - 1)
+        soft_blob(img, S((17 + w - 21) / 2), S(y0 + 2.5), S(12), S(2.2), "#000000", int(40 + 80 * up), 0.8 * SS)
+        line(img, [S(16, y0 + 9), S(w - 20, y0 + 9)], BRASS, 0.8 * SS, 210)
+    # the banister down the open (east) side: a rail on balusters, the newel at the foot
+    for k in range(steps):
+        y = 8 + k * 10
+        line(img, [S(w - 7, y - 3), S(w - 7, y + 3)], "#3a2414", 1.1 * SS, 255)
+    line(img, [S(w - 6, 4), S(w - 6, h - 10)], "#5a341c", 2.6 * SS, 255)
+    line(img, [S(w - 6.6, 4), S(w - 6.6, h - 10)], "#9a6a3c", 0.8 * SS, 200)
+    paint_shape(img, SP(ellipse_pts(w - 6, h - 9, 4.2, 4.2)), "#4a2a16", seed + 50, outline=OUT, ow=0.6, wob=0.02,
+                light=(0.3, -1, 0.5))
+    return finish(grain(img, 3, seed), w, h)
+
+
 ASSETS = {
     "interiors/mailboxes": mailboxes,
     "interiors/radiator": radiator,
@@ -305,4 +343,5 @@ ASSETS = {
     "ui/work_active": work_active,
     "ui/work_tracked": work_tracked,
     "props/taxi_sign": taxi_sign,
+    "interiors/stair_flight": stair_flight,
 }

@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8egsc1s76ixk"
-path="res://.godot/imported/template_lady_b_down.png-3cbded7cb23d68c551cb3a2787e2f89a.ctex"
+path.bptc="res://.godot/imported/template_lady_b_down.png-3cbded7cb23d68c551cb3a2787e2f89a.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/graphics/people/template_lady_b_down.png"
-dest_files=["res://.godot/imported/template_lady_b_down.png-3cbded7cb23d68c551cb3a2787e2f89a.ctex"]
+dest_files=["res://.godot/imported/template_lady_b_down.png-3cbded7cb23d68c551cb3a2787e2f89a.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -31,6 +31,7 @@ var roof_tint := Color.WHITE
 var eye := Vector2.ZERO
 var eye_height := 1500.0
 var _layers: Array[DrawLayer] = []
+var _shown := -1  # whether the layers were last shown (-1: not yet set)
 var _wall_light: DrawLayer
 
 
@@ -48,6 +49,7 @@ func setup(p_rect: Rect2, p_storeys: int, p_faces: Array, p_roof: Texture2D, p_p
 	if has_lit:
 		_wall_light = DrawLayer.new(_draw_wall_light, Layers.Z_WALL_GLOW, true)
 		_layers.append(_wall_light)
+		_shown = -1
 		DayLight.register_windows(_wall_light, _window_moment())  # M018: lit at its own moment of dusk
 	var roof := DrawLayer.new(_draw_roof, Layers.Z_ROOF + storeys, false, Layers.LIGHT_ROOF)
 	roof.self_modulate = Color(0.95, 0.95, 1.0)
@@ -69,6 +71,7 @@ func add_doorway(a: Vector2, b: Vector2, n: Vector2, lit: bool = true) -> void:
 		_wall_light = DrawLayer.new(_draw_wall_light, Layers.Z_WALL_GLOW, true)
 		DayLight.register_windows(_wall_light, _window_moment())
 		_layers.append(_wall_light)
+		_shown = -1
 		add_child(_wall_light)
 
 
@@ -79,8 +82,10 @@ func reach() -> Rect2:
 
 func set_view(p_eye: Vector2, p_eye_height: float, view: Rect2) -> void:
 	var visible_now := view.intersects(reach())
-	for l in _layers:
-		l.visible = visible_now
+	if int(visible_now) != _shown:  # (Good Night: only when it changes)
+		_shown = int(visible_now)
+		for l in _layers:
+			l.visible = visible_now
 	if not visible_now:
 		return
 	eye = p_eye

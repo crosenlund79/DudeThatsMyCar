@@ -143,6 +143,9 @@ func depth(w: Walker) -> void:
 		_uncover(w)
 		return
 	var feet := w.global_position
+	if FigureDepth.view.has_area() and not FigureDepth.view.grow(FigureDepth.OFF_VIEW).has_point(feet):
+		_uncover(w)  # (Good Night: off the screen, nothing to sort; worked out afresh when it comes into view)
+		return
 	var frame := Engine.get_physics_frames()
 	if feet.distance_squared_to(_at) > 0.25 or frame - _checked > 12:
 		_at = feet

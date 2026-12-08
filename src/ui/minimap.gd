@@ -151,6 +151,8 @@ const WORK_COLOUR := Color(0.93, 0.74, 0.42)
 ## Buildings): a small warm dot each, so a door can be found from the map.
 var work_icons := {}
 const WORK_ICON := 14.0
+## Good Night: the followed job's ring (the red pencil of the screen's arrow and the Journal).
+const TRACK_COLOUR := Color(0.78, 0.22, 0.17)
 var doors: Array = []
 const DOOR_OPEN := Color(0.96, 0.78, 0.44)
 const DOOR_STAFF := Color(0.86, 0.6, 0.3)
@@ -251,15 +253,30 @@ func _draw() -> void:
 		var at := to_map(pg.pos)
 		draw_arc(at, 3.0 + 15.0 * t, 0.0, TAU, 28, Color(PING_COLOUR, 1.0 - t), 2.0)
 		draw_circle(at, 2.5, Color(PING_COLOUR, 1.0 - t))
-	for wm in work:  # M015; M016 the painted marks, the job he follows on the rim when it is off the map
+	# M015; M016 the painted marks, the job he follows on the rim when it is off the map. Good Night: the
+	# followed job drawn last, ringed in red pencil that breathes, and pointing out from the rim.
+	var ordered := work.filter(func(m: Dictionary) -> bool: return not bool(m.get("tracked", false)))
+	ordered.append_array(work.filter(func(m: Dictionary) -> bool: return bool(m.get("tracked", false))))
+	for wm in ordered:
 		var tracked := bool(wm.get("tracked", false))
 		var wp := to_map(wm.pos)
 		var on := Rect2(Vector2.ZERO, SIZE).grow(-BORDER - 4.0).has_point(wp)
+		var rim := false
 		if not on and tracked:
 			wp = place_on_map(wm.pos).at
 			on = true
+			rim = true
 		if not on:
 			continue
+		if tracked:
+			var pulse := 0.5 + 0.5 * sin(_time * 3.2)
+			draw_circle(wp, WORK_ICON * 0.78, Color(TRACK_COLOUR, 0.18 + 0.12 * pulse))
+			draw_arc(wp, WORK_ICON * 0.72 + 1.5 * pulse, 0.0, TAU, 28, Color(TRACK_COLOUR, 0.95), 2.0)
+			if rim:
+				var out := (wp - SIZE * 0.5).normalized()
+				var tip := wp + out * (WORK_ICON * 0.72 + 7.0)
+				var side := out.orthogonal() * 3.5
+				draw_colored_polygon(PackedVector2Array([tip, tip - out * 6.0 + side, tip - out * 6.0 - side]), TRACK_COLOUR)
 		var tex: Texture2D = work_icons.get(WorkMarkers.icon_kind(wm))
 		if tex != null:
 			var sz := WORK_ICON * (1.3 if tracked else 1.0)

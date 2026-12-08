@@ -193,6 +193,8 @@ func _prop(kind: String, at: Vector2, rot: float, z := Layers.Z_PROP, size := Ve
 	s.z_as_relative = false
 	s.z_index = z
 	add_child(s)
+	if z == Layers.Z_PROP:
+		FigureDepth.add_object(s, kind)  # (Good Night) in front of the people behind it, like the street's own
 	return s
 
 

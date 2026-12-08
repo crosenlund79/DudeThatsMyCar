@@ -28,7 +28,10 @@ func test_a_shot_at_the_copper_owl_stops_at_its_wall() -> void:
 	await wait_physics_frames(int(main.gun_rules.draw_time * 60.0) + 4)
 	assert_signal_emitted(player(), "fired")
 	assert_true(walker().gun.is_drawn())
-	assert_true(walker().pistol.visible, "the pistol is in his hand")
+	if walker().pilot != null:  # (Character art: the baked figure holds the gun, the painted pistol stays hidden)
+		assert_false(walker().pistol.visible, "the gun is in the baked figure's hand")
+	else:
+		assert_true(walker().pistol.visible, "the pistol is in his hand")
 	await wait_physics_frames(20)
 	assert_signal_emitted(_bullets(), "impact")
 	var hit: Vector2 = _last_impact()[0]

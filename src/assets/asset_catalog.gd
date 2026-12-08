@@ -332,6 +332,7 @@ const SPECS := {
 	"interiors/clerk_counter": {"kind": "sprite", "template_size": Vector2i(320, 60), "display_size": Vector2(150, 28), "notes": "M012 City Hall's oak counter with its brass grille along the front (the clerk's side at the top)."},
 	"interiors/column": {"kind": "sprite", "template_size": Vector2i(64, 64), "display_size": Vector2(28, 28), "notes": "M012 a fluted stone column on its plinth, seen from above."},
 	"interiors/flag_stand": {"kind": "sprite", "template_size": Vector2i(48, 48), "display_size": Vector2(22, 22), "notes": "M012 a furled flag on a brass pole and its round stand."},
+	"interiors/stair_flight": {"kind": "sprite", "template_size": Vector2i(60, 120), "display_size": Vector2(30, 60), "notes": "Good Night: a narrow flight of stairs going up (the top at the top), treads darkening as they climb, a red runner, a banister down the east side and a newel post at the foot; turned over for the landing above."},
 	"interiors/staircase": {"kind": "sprite", "template_size": Vector2i(112, 128), "display_size": Vector2(56, 64), "notes": "M012 a broad stair going up (the top at the top), a red runner, a velvet rope across the foot."},
 	"interiors/records_shelf": {"kind": "sprite", "template_size": Vector2i(144, 34), "display_size": Vector2(66, 16), "notes": "M012 shelves of bound ledgers and records (the wall side at the top)."},
 	"interiors/portrait": {"kind": "sprite", "template_size": Vector2i(64, 30), "display_size": Vector2(30, 14), "notes": "M012 a framed portrait in oils on a wall (the wall at the top)."},

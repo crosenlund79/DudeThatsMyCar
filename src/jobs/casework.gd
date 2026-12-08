@@ -95,7 +95,8 @@ func place(raw: Array) -> Array:
 		var pos: Vector2 = game.locations.at(id)
 		var mark := {"pos": pos, "label": m.label, "sure": m.sure, "case": m.case, "case_id": String(m.get("case_id", "")),
 			"kind": String(m.get("kind", Casebook.ACTIVE)), "tracked": guided and tracked != "" and String(m.get("case_id", "")) == tracked,
-			"at": id, "case_ids": [String(m.get("case_id", ""))]}
+			"at": id, "case_ids": [String(m.get("case_id", ""))], "district": CityLocations.district_of(id),
+			"district_name": _district_name(CityLocations.district_of(id))}
 		var same := -1
 		for i in out.size():
 			if (out[i].pos as Vector2).distance_to(pos) < 4.0:
@@ -180,3 +181,12 @@ func update(delta: float) -> void:
 		markers.update_marks(delta, game.camera.eye(), game.camera.eye_height(), focus)
 	if game.hud != null and game.hud.work_arrows != null:
 		game.hud.work_arrows.focus = game.player.body().global_position
+		# (Good Night: the arrow says which district a job lies in when it is not this one)
+		game.hud.work_arrows.here = game.world.district_at(game.hud.work_arrows.focus) if game.world != null else ""
+
+
+## The name a district goes by ("" if unknown).
+func _district_name(d: String) -> String:
+	if game.world == null or not game.world.layouts.has(d):
+		return ""
+	return String((game.world.layouts[d] as DistrictLayout).name)

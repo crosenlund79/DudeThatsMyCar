@@ -200,7 +200,7 @@ static func bohemia(d: DistrictLayout) -> InteriorPlan:
 	p.furniture = [
 		# the front desk (M020R: the stairs open off the lobby by the west wall, the desk across from
 		# them on the far side, Gus behind it - nobody squeezes past him to go up)
-		{"kind": "interiors/staircase", "pos": Vector2(x0 + 20.0, y0 + STAIRS_Y), "box": Vector2(30, 56)},
+		{"kind": "interiors/stair_flight", "pos": Vector2(x0 + 20.0, y0 + STAIRS_Y), "box": Vector2(30, 56)},  # (Good Night: a narrow flight that reads as going up)
 		{"kind": "interiors/clerk_counter", "pos": Vector2(x0 + 100.0, by - dir * 34.0), "box": Vector2(80, 16)},
 		{"kind": "interiors/palm", "pos": Vector2(x0 + 128.0, ty + dir * 18.0), "radius": 8.0},
 		{"kind": "interiors/bench", "pos": Vector2(x0 + 108.0, ty + dir * 6.0), "rot": PI, "box": Vector2(30, 10)},
@@ -293,7 +293,7 @@ static func bohemia_upstairs(d: DistrictLayout) -> InteriorPlan:
 	var bk := func(k: int, dx: float, dy: float) -> Vector2: return Vector2(xs + UP_ROOM_W * k + dx, c1 + dy)
 	p.furniture = [
 		# the stairhead and the landing
-		{"kind": "interiors/staircase", "pos": Vector2(x0 + 20.0, y0 + STAIRS_Y), "rot": PI, "box": Vector2(30, 56)},
+		{"kind": "interiors/stair_flight", "pos": Vector2(x0 + 20.0, y0 + STAIRS_Y), "rot": PI, "box": Vector2(30, 56)},  # (going down)
 		{"kind": "interiors/palm", "pos": Vector2(x0 + 16.0, y0 + 22.0), "radius": 7.0},
 		{"kind": "interiors/side_table", "pos": Vector2(x0 + 46.0, y0 + 14.0), "radius": 6.0},
 		{"kind": "interiors/radiator", "pos": Vector2(xs + 150.0, c0 + 4.0), "box": Vector2(24, 6)},

@@ -38,11 +38,15 @@ const HEIGHTS := {
 	"barrel": 0.9, "barricade": 0.9, "boxcar": 3.5, "call_box": 1.3, "crate": 0.6, "crates": 0.9, "gas_pump": 1.6,
 	"hedge": 0.9, "hydrant": 0.7, "mailbox": 1.1, "newsstand": 1.7, "pushcart": 1.0, "stall_a": 1.8, "stall_b": 1.8,
 	"trash_can": 0.85, "truck": 2.4, "truck_b": 2.4, "fountain": 0.9, "taxi_sign": 1.8, "barber_pole": 2.0,
-	"el_column": 5.0, "packard": 1.5, "car_wreck": 1.3,
+	"el_column": 5.0, "packard": 1.5, "car_wreck": 1.3, "food_cart": 1.2,
 }
 
 ## Off: the figures drawn as the world orders them (the review shots' "before").
 static var enabled := true
+## (Good Night) What the camera shows now (world), set by the game each frame: a figure further than
+## OFF_VIEW outside it needs no depth (nobody sees it); empty = every figure everywhere.
+static var view := Rect2()
+const OFF_VIEW := 120.0
 static var _objects := {}  # Vector2i -> Array of {sprite, rect, cut}
 static var _buildings := {}  # Vector2i -> Array of Rect2 (world)
 

@@ -64,6 +64,7 @@ var _override := {}
 var on_foot: Array[Pedestrian] = []
 var _resolver: AssetResolver
 var _resets := 0
+var _ob_pos := PackedVector2Array()  # the obstacles' places, beside `_obstacles()`'s list
 ## Streets Alive: the district's ordinary crowd round the camera (made by the game: Districts.give_crowd).
 var crowd: Crowd
 ## Streets Alive: the district's small scenes, critters and pickpocket (made with the crowd).
@@ -403,8 +404,18 @@ func _physics_process(dt: float) -> void:
 		if _override.has(c):
 			_panicked(i, c, dt)
 			continue
-		var mine := obstacles.filter(func(o: Dictionary) -> bool: return o.owner != c)
-		var cmd := drivers[i].decide(c.global_position, c.model.heading, c.model.forward_speed(), mine, _crossing_busy(c))
+		var pos := c.global_position
+		var speed := c.model.forward_speed()
+		# Only what the driver could see ahead (`TrafficDriver.clear_speed` looks no further
+		# than `look`, and no wider than an obstacle's radius and the clearance): the same
+		# answer, without testing every obstacle in the district for every car.
+		var reach := 40.0 + speed * speed / (2.0 * TrafficDriver.PLAN_BRAKE) + 50.0 + 80.0
+		var reach2 := reach * reach
+		var mine := []
+		for k in _ob_pos.size():
+			if _ob_pos[k].distance_squared_to(pos) <= reach2 and obstacles[k].owner != c:
+				mine.append(obstacles[k])
+		var cmd := drivers[i].decide(pos, c.model.heading, speed, mine, _crossing_busy(c))
 		c.steer = cmd.steer
 		c.throttle = cmd.throttle
 		c.brake = cmd.brake
@@ -522,6 +533,7 @@ func add_on_foot(look_name: String, at: Vector2, seed_value: int, held := false)
 ## little wider, for a lorry or a bus), people as one.
 func _obstacles() -> Array:
 	var out := []
+	_ob_pos.clear()
 	for c in parked + traffic + service:
 		if not c.visible:
 			continue
@@ -531,12 +543,15 @@ func _obstacles() -> Array:
 		var radius := maxf(17.0, c.vehicle.size.y * 0.5 - 1.0)
 		for k in range(-n, n + 1):
 			out.append({"pos": c.global_position + f * k, "radius": radius, "owner": c})
+			_ob_pos.append(c.global_position + f * k)
 	for w in others:
 		if w.visible:
 			out.append({"pos": w.global_position, "radius": 12.0, "owner": w})
+			_ob_pos.append(w.global_position)
 	for p in everyone():
 		if p.active:
 			out.append({"pos": p.body.global_position, "radius": 12.0, "owner": p.body})
+			_ob_pos.append(p.body.global_position)
 	return out
 
 

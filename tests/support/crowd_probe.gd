@@ -69,20 +69,26 @@ func _run() -> void:
 	for i in 30:
 		await process_frame
 	var label := "now"
+	var ids: Array = ["riverside", "market", "halloran", "yards", "terrace"]
+	var minutes: Array = [2100.0, 1290.0, 1590.0]
 	var shots := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--label="):
 			label = a.trim_prefix("--label=")
 		if a.begins_with("--shots="):  # a screenshot of each (needs a display)
 			shots = a.trim_prefix("--shots=")
+		if a.begins_with("--districts="):  # (Good Night) fewer places, for a quick comparison
+			ids = Array(a.trim_prefix("--districts=").split(","))
+		if a.begins_with("--minutes="):
+			minutes = Array(a.trim_prefix("--minutes=").split(",")).map(func(x: String) -> float: return float(x))
 	print("crowd probe: %s" % label)
 	var fps_all := []
-	for id in ["riverside", "market", "halloran", "yards", "terrace"]:
+	for id in ids:
 		var l: DistrictLayout = main.world.layouts[id]
 		var route: PackedVector2Array = l.walk_routes[0]
 		var at := StreetLife.point_along(route, 0.5)
 		main.dev.go_to_point(at, id)
-		for minute in [2100.0, 1290.0, 1590.0]:
+		for minute in minutes:
 			main.clock.minute = minute
 			for s in main.districts.streets():
 				s.recount_locals(true)
@@ -99,9 +105,10 @@ func _run() -> void:
 			if shots != "" and DisplayServer.get_name() != "headless":
 				DirAccess.make_dir_recursive_absolute(shots)
 				root.get_texture().get_image().save_png(shots.path_join("%s_%d.png" % [id, int(minute) % 1440 / 60]))
-			print("  %-10s %s  %5.1f fps  worst %5.1f ms  cpu %4.1f + %4.1f ms  people %3d (in view %2d)  cars %2d (in view %d)  nodes %5d  mem %5.0f MB" % [
+			print("  %-10s %s  %5.1f fps  worst %5.1f ms  cpu %4.1f + %4.1f ms  people %3d (in view %2d)  cars %2d (in view %d)  nodes %5d  mem %5.0f MB  tex %5.0f MB" % [
 				id, main.clock.text(), r[0], r[1], r[2], r[3], p.x, p.y, c.x, c.y, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
-				Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+				Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+				Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 	var sum := 0.0
 	for f in fps_all:
 		sum += f

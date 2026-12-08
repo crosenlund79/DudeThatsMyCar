@@ -32,6 +32,11 @@ const LIGHT_RESTORE := 0.85
 const GLOW_RESTORE := 0.9
 ## How often the list of lights, glows, people and blood is gathered again (s).
 const GATHER_EVERY := 0.5
+## (Good Night) Only the sources this near the view when gathered are looked at each frame (world px
+## beyond the view's own margin): more than anything can travel, or the camera move, between two
+## gatherings. A camera that jumps further than JUMP gathers again at once.
+const NEAR := 900.0
+const JUMP := 300.0
 
 var camera: Camera2D
 var enabled := true
@@ -43,7 +48,9 @@ var mask: SubViewport
 var _mask_camera: Camera2D
 var _mirrors := {}  # source instance id -> Sprite2D in the mask
 var _sources: Array = []
+var _near: Array = []
 var _gather_left := 0.0
+var _gathered_at := Vector2.INF
 var _mirror_root: Node2D
 var _blob: Texture2D
 
@@ -107,13 +114,31 @@ func _process(delta: float) -> void:
 		mask.size = size
 	_mask_camera.global_position = camera.get_screen_center_position()
 	_mask_camera.zoom = camera.zoom * MASK_SCALE
+	var centre := camera.get_screen_center_position()
+	var view := Rect2(centre - screen / camera.zoom * 0.5, screen / camera.zoom).grow(260.0)
 	_gather_left -= delta
-	if _gather_left <= 0.0:
+	if _gather_left <= 0.0 or centre.distance_to(_gathered_at) > JUMP:
 		_gather_left = GATHER_EVERY
+		_gathered_at = centre
 		_gather()
-	var view := Rect2(camera.get_screen_center_position() - screen / camera.zoom * 0.5, screen / camera.zoom).grow(260.0)
-	for s in _sources:
+		_pick_near(view)
+	for s in _near:
 		_mirror(s, view)
+
+
+## (Good Night) The sources near the view now; every other one's mirror put out.
+func _pick_near(view: Rect2) -> void:
+	var area := view.grow(NEAR)
+	_near.clear()
+	for s in _sources:
+		var n: Variant = s.node
+		var at: Vector2 = (n as Node2D).global_position if n is Node2D else Vector2.ZERO
+		if area.has_point(at):
+			_near.append(s)
+			continue
+		var m: Sprite2D = _mirrors.get((n as Object).get_instance_id())
+		if m != null and m.visible:
+			m.visible = false
 
 
 ## Every source of colour in the loaded city, and a mirror for each (gone ones dropped).
@@ -140,6 +165,11 @@ func _mirror(s: Dictionary, view: Rect2) -> void:
 	var n: CanvasItem = src
 	var id := n.get_instance_id()
 	var m: Sprite2D = _mirrors.get(id)
+	var at: Vector2 = (n as Node2D).global_position if n is Node2D else Vector2.ZERO
+	if not view.has_point(at):  # (Good Night: out of view - hidden at once, nothing else looked at)
+		if m != null and m.visible:
+			m.visible = false
+		return
 	if m == null:
 		m = Sprite2D.new()
 		var add := CanvasItemMaterial.new()
@@ -147,8 +177,7 @@ func _mirror(s: Dictionary, view: Rect2) -> void:
 		m.material = add
 		_mirror_root.add_child(m)
 		_mirrors[id] = m
-	var at: Vector2 = (n as Node2D).global_position if n is Node2D else Vector2.ZERO
-	var shown := n.is_visible_in_tree() and view.has_point(at)
+	var shown := n.is_visible_in_tree()
 	var kind: StringName = s.kind
 	if kind == DayLight.LIGHTS or kind == NOIR_LIGHTS:
 		var l := n as Light2D
@@ -188,4 +217,5 @@ func _mirror(s: Dictionary, view: Rect2) -> void:
 			m.offset = b.offset
 			m.global_transform = b.global_transform
 			m.modulate = Color(0.0, b.modulate.a * 1.2, 0.0, 1.0)
-	m.visible = shown
+	if m.visible != shown:
+		m.visible = shown

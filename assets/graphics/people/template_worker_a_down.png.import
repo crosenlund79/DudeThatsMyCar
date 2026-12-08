@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxhcwnerihl7h"
-path="res://.godot/imported/template_worker_a_down.png-8d064e8349e6fc2e084d3912bcfa112d.ctex"
+path.bptc="res://.godot/imported/template_worker_a_down.png-8d064e8349e6fc2e084d3912bcfa112d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/graphics/people/template_worker_a_down.png"
-dest_files=["res://.godot/imported/template_worker_a_down.png-8d064e8349e6fc2e084d3912bcfa112d.ctex"]
+dest_files=["res://.godot/imported/template_worker_a_down.png-8d064e8349e6fc2e084d3912bcfa112d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

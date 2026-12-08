@@ -104,6 +104,9 @@ func test_the_followed_job_has_its_arrow_at_any_distance() -> void:
 	assert_true(arrows[0].tracked)
 	var toward: Vector2 = (main.casework.target().pos - walker().global_position).normalized()
 	assert_gt((arrows[0].dir as Vector2).dot(toward), 0.8, "pointing the way")
+	assert_eq(String(arrows[0].away), "Riverside Ward", "Good Night: work in another district says which")
+	var followed: Array = main.hud.minimap.work.filter(func(m: Dictionary) -> bool: return bool(m.tracked))
+	assert_eq(followed.size(), 1, "the minimap has the followed job (drawn last, on its rim)")
 
 
 func test_following_ends_when_the_job_is_done() -> void:

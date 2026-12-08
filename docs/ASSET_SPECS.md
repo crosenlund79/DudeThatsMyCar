@@ -190,6 +190,7 @@ image is its window light at night and is replaced separately. Cars and people f
 | `interiors/slot_machine_star` | `custom/graphics/interiors/slot_machine_star.png` | 64x76 | sprite (image, scaled to its display size) | 28x34 | M011 the Star, a nickel machine like the Owl (green and silver). |
 | `interiors/smoke` | `custom/graphics/interiors/smoke.png` | 128x128 | sprite (image, scaled to its display size) | 110x110 | M010 a soft drift of cigar smoke hanging over the card table (mostly transparent). |
 | `interiors/spittoon` | `custom/graphics/interiors/spittoon.png` | 24x24 | sprite (image, scaled to its display size) | 9x9 | M011 a dented brass spittoon. |
+| `interiors/stair_flight` | `custom/graphics/interiors/stair_flight.png` | 60x120 | sprite (image, scaled to its display size) | 30x60 | Good Night: a narrow flight of stairs going up (the top at the top), treads darkening as they climb, a red runner, a banister down the east side and a newel post at the foot; turned over for the landing above. |
 | `interiors/staircase` | `custom/graphics/interiors/staircase.png` | 112x128 | sprite (image, scaled to its display size) | 56x64 | M012 a broad stair going up (the top at the top), a red runner, a velvet rope across the foot. |
 | `interiors/stool` | `custom/graphics/interiors/stool.png` | 36x36 | sprite (image, scaled to its display size) | 14x14 | Bar stool. |
 | `interiors/stove` | `custom/graphics/interiors/stove.png` | 60x56 | sprite (image, scaled to its display size) | 26x24 | Small kitchen range with a kettle. |
