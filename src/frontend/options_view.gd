@@ -15,6 +15,8 @@ const AUDIO_ROWS := [["Master", "Master"], ["Music", "Music"], ["Voice", "Voices
 	["Effects", "Sound effects"], ["Engine", "Engines"]]
 const NOIR_STEPS := [0.0, 0.25, 0.5, 0.75, 1.0]
 const CONFIRM_SECONDS := 15.0
+## The game preferences on these pages (the noir level apart).
+const PREF_KEYS := ["work_markers", "route_guidance", "roulette_pace", "keyboard_only", "keyboard_look"]
 
 var audio: AudioSettings
 var prefs: Preferences
@@ -53,7 +55,7 @@ func _current() -> Dictionary:
 	for bus in AudioSettings.BUSES:
 		out["audio/" + bus] = float(audio.volume[bus])
 	out["prefs/noir_level"] = noir_level(prefs)
-	for k in ["work_markers", "route_guidance", "roulette_pace"]:
+	for k in PREF_KEYS:
 		out["prefs/" + k] = prefs.get_pref(k)
 	return out
 
@@ -65,7 +67,7 @@ func _defaults() -> Dictionary:
 	for bus in AudioSettings.BUSES:
 		out["audio/" + bus] = float(AudioSettings.DEFAULT_VOLUME[bus])
 	out["prefs/noir_level"] = float(Preferences.DEFAULTS.noir_intensity) if bool(Preferences.DEFAULTS.noir) else 0.0
-	for k in ["work_markers", "route_guidance", "roulette_pace"]:
+	for k in PREF_KEYS:
 		out["prefs/" + k] = Preferences.DEFAULTS[k]
 	return out
 
@@ -206,7 +208,7 @@ func _choice(key: String, labels: Array, values: Array) -> OptionButton:
 	o.select(at)
 	o.item_selected.connect(func(i: int) -> void:
 		_put(key, values[i])
-		if key in ["display/mode"]:
+		if key in ["display/mode", "prefs/keyboard_only"]:
 			show_tab(tab))  # (the window size can only be chosen for a window)
 	return o
 
@@ -286,7 +288,17 @@ func _audio_page() -> void:
 
 
 func _controls_page() -> void:
-	for group in GameMenu.CONTROLS:
+	_row("Keyboard-only test mode", _choice("prefs/keyboard_only", ["Off", "On"], [false, true]))
+	var speeds: Array = CityInput.LOOK_SPEEDS
+	_row("Keyboard look sensitivity", _choice("prefs/keyboard_look", speeds.map(func(v: float) -> String: return "%d %%" % roundi(v * 100.0)),
+		speeds))
+	var note := MenuStyle.label("A testing aid for remote desktops that cannot hold the mouse: the arrows aim, F shoots, Q is the right button, Tab / Shift+Tab and Enter work the menus. Takes effect on Apply.",
+		14, MenuStyle.GILT_DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(760, 0)
+	_content.add_child(note)
+	_content.add_child(MenuStyle.rule())
+	for group in GameMenu.controls_table(bool(work["prefs/keyboard_only"])):
 		_content.add_child(MenuStyle.label(String(group[0]), 16, MenuStyle.GILT, true))
 		var grid := GridContainer.new()
 		grid.columns = 2
@@ -369,8 +381,9 @@ func _commit(w: Dictionary) -> void:
 	prefs.set_pref("noir", level > 0.001)
 	if level > 0.001:
 		prefs.set_pref("noir_intensity", level)
-	for k in ["work_markers", "route_guidance", "roulette_pace"]:
+	for k in PREF_KEYS:
 		prefs.set_pref(k, w["prefs/" + k])
+	CityInput.use_prefs(prefs)  # the keyboard-only test mode switched at once
 	_saved = _current()
 	work = _saved.duplicate()
 	_dirty_changed()

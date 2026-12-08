@@ -8,7 +8,8 @@ extends RefCounted
 
 const SECTION := "game"
 const DEFAULTS := {"roulette_pace": RouletteRules.DEFAULT_PACE, "dev_tools": false, "noir": true, "noir_intensity": 1.0, "work_markers": true,
-	"route_guidance": "route"}  # M016: "route", "marker" or "off" (RouteGuide)
+	"route_guidance": "route",  # M016: "route", "marker" or "off" (RouteGuide)
+	"keyboard_only": false, "keyboard_look": 1.0}  # the keyboard-only test mode and its look sensitivity (CityInput)
 
 var path := ""
 var values := {}

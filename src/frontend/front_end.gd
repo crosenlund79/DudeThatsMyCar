@@ -56,6 +56,7 @@ func _ready() -> void:
 	audio.apply()
 	prefs = Preferences.new(settings_path)
 	prefs.load_prefs()
+	CityInput.use_prefs(prefs)  # the keyboard-only test mode, if it is switched on
 	display = DisplaySettings.new(settings_path)
 	display.load_settings()
 	display.apply(get_tree())

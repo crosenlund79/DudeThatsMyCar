@@ -259,6 +259,7 @@ func _ready() -> void:
 		game.prefs.load_prefs()
 		game.display = DisplaySettings.new(settings_path)  # M020: the interface scale, the screen shake (the window: FrontEnd)
 		game.display.load_settings()
+	CityInput.use_prefs(game.prefs)  # the keyboard-only test mode, if it is switched on
 	resolver = AssetResolver.new(override_root)
 	rackets = Rackets.new(economy_rules)
 	clock = NightClock.new(night_rules)
@@ -825,8 +826,10 @@ func _update_view(delta: float) -> void:
 		door.plan if not door.is_empty() and door.outside else null)
 	var here := world.layout_at(focus) if world != null else null
 	var place := interiors.current.name if interiors.current != null else (here if here != null else layout).location_name(focus)
-	hud.refresh(delta, place, prompt, player.car, get_viewport().get_mouse_position(),
-		player.on_foot() and not modals.paused)
+	var pointer := get_viewport().get_mouse_position()
+	if CityInput.keyboard_only:  # the keyboard-only test mode: the reticle where the arrows aim
+		pointer = get_viewport().get_canvas_transform() * walker.aim_point
+	hud.refresh(delta, place, prompt, player.car, pointer, player.on_foot() and not modals.paused)
 	hud.show_gun(walker.gun if player.on_foot() else null)
 	if modals.map_open:
 		modals.update_map()

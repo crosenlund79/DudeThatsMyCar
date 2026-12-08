@@ -16,6 +16,8 @@ const COPPER := Color("d8a060")
 const DIM := Color("f1e4c6", 0.65)
 ## px per second -> miles per hour (one world px is about 7.5 cm of street).
 const MPH_PER_PX := 0.168
+## The keyboard-only test mode's card.
+const KEYBOARD_HELP_TEXT := "KEYBOARD-ONLY TEST MODE\nW A S D   walk      Shift   run\nLeft  Right   turn the aim      Up  Down   further, nearer\n1   draw the .45      2   the Thompson (on loan)\n0 or the same number   put it away\nF   shoot (gun drawn)\nE   talk / go in, out / get in a car\n1 - 4   answer (in a talk)\n\nDRIVING\nW   accelerate\nS   brake / reverse\nA  D   steer\nSpace   handbrake\nE   get out\n\nM   map (arrows move it, = / - zoom)      C   how you are\nF1   this card      Esc   the menu (Tab, Enter)"
 const HELP_TEXT := "ON FOOT\nW A S D   walk      Shift   run\nMouse   aim\n1   draw the .45      2   the Thompson (on loan)\n0 or the same number   put it away\nLeft click   shoot (gun drawn)\nE   talk / go in, out / get in a car\n1 - 4   answer (in a talk)\n\nDRIVING\nW   accelerate\nS   brake / reverse\nA  D   steer\nSpace   handbrake\nE   get out\n\nM   map      C   how you are\nF1   this card      Esc   the menu"
 
 var resolver: AssetResolver
@@ -55,6 +57,7 @@ var police_panel: PanelContainer
 var police_label: Label
 var notice_label: Label
 var help_panel: PanelContainer
+var help_label: Label
 ## M012: the game menu on Esc (it replaced the M005 pause screen; the sound
 ## levels are its Sound page).
 var game_menu: GameMenu
@@ -136,8 +139,8 @@ func setup(p_resolver: AssetResolver, district_name: String) -> void:
 	notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(notice_label)
 	help_panel = _panel(Vector2.ZERO)
-	var help := _label(HELP_TEXT, 15, CREAM)
-	help_panel.add_child(help)
+	help_label = _label(KEYBOARD_HELP_TEXT if CityInput.keyboard_only else HELP_TEXT, 15, CREAM)
+	help_panel.add_child(help_label)
 	game_menu = GameMenu.new()
 	add_child(game_menu)
 	game_menu.setup(resolver, _font)
@@ -343,6 +346,7 @@ func show_notice(text: String) -> void:
 
 
 func toggle_help() -> void:
+	help_label.text = KEYBOARD_HELP_TEXT if CityInput.keyboard_only else HELP_TEXT
 	help_panel.visible = not help_panel.visible
 	_help_left = -1.0
 

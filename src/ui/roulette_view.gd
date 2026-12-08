@@ -113,7 +113,7 @@ func open(p_wheel: RouletteTable, p_money: int) -> void:
 	phase = "open"
 	message = _call_for(wheel.phase)
 	result_line = ""
-	hover_key = ""
+	hover_key = "red" if CityInput.keyboard_only else ""  # the test mode: a place chosen with the arrows
 	_shown_phase = wheel.phase
 	visible = true
 	refresh()
@@ -221,6 +221,8 @@ func handle_key(event: InputEvent) -> bool:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return event is InputEventKey
 	var k: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if CityInput.keyboard_only and _keyboard_bet(k):
+		return true
 	if k == KEY_ESCAPE or k == KEY_E:
 		leave_requested.emit()
 	elif k >= KEY_1 and k < KEY_1 + table.rules.chips.size():
@@ -236,6 +238,64 @@ func handle_key(event: InputEvent) -> bool:
 	return true
 
 
+## The keyboard-only test mode: the arrows go from one place on the layout to the
+## next in that direction, F puts the chip down there, Q takes one back.
+func _keyboard_bet(k: int) -> bool:
+	var dirs := {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN}
+	if dirs.has(k):
+		hover_key = next_place(hover_key, dirs[k])
+		queue_redraw()
+		return true
+	if k == KEY_F and hover_key != "":
+		bet_requested.emit(hover_key, chip())
+		return true
+	if k == KEY_Q and hover_key != "":
+		take_back_requested.emit(hover_key, chip())
+		return true
+	return false
+
+
+## Every place a bet can go on the layout: {key: where its chips sit}.
+static var _places := {}
+
+
+static func places() -> Dictionary:
+	if _places.is_empty():
+		var y := 1.0
+		while y < RouletteLayout.SIZE.y:
+			var x := 1.0
+			while x < RouletteLayout.SIZE.x:
+				var key := RouletteLayout.bet_at(Vector2(x, y))
+				if key != "" and not _places.has(key):
+					_places[key] = RouletteLayout.anchor(key)
+				x += 4.0
+			y += 4.0
+	return _places
+
+
+## The nearest place from `key` in direction `dir` (the same key when none lies that way).
+static func next_place(key: String, dir: Vector2) -> String:
+	var all := places()
+	if not all.has(key):
+		return "red"
+	var from: Vector2 = all[key]
+	var best := key
+	var best_score := INF
+	for other in all:
+		var d: Vector2 = all[other] - from
+		var along := d.dot(dir)
+		if along < 1.0:
+			continue
+		var across := absf(d.cross(dir))
+		if across > along * 1.5:
+			continue
+		var score := along + across * 2.0
+		if score < best_score:
+			best_score = score
+			best = other
+	return best
+
+
 func pick_chip(i: int) -> void:
 	chip_index = clampi(i, 0, table.rules.chips.size() - 1)
 	queue_redraw()
@@ -243,6 +303,8 @@ func pick_chip(i: int) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		if CityInput.keyboard_only:
+			return  # the place is the arrows' choice
 		var k := _bet_under(event.position)
 		if k != hover_key:
 			hover_key = k

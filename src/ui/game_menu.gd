@@ -38,6 +38,23 @@ const CONTROLS := [
 		["Esc", "get up from the table"]]],
 	["IN A FIGHT", [["Space", "throw the punch while the needle is in the bright zone"]]],
 ]
+## The keyboard-only test mode's controls (CityInput.keyboard_only): the same but for the mouse.
+const KEYBOARD_CONTROLS := [
+	["ON FOOT", [["W A S D", "walk"], ["Left Shift (hold)", "run"], ["Left  Right", "turn the aim (hold)"],
+		["Up  Down", "aim further, nearer"], ["1", "draw the .45 (again: put it away)"], ["2", "Eddie's Thompson, while on loan"],
+		["0", "put the gun away"], ["F", "shoot, gun drawn (hold: the Thompson)"], ["E", "talk, look, go in or out, sit, get in a car"],
+		["1 - 4", "answer in a talk"]]],
+	["DRIVING", [["W", "accelerate"], ["S", "brake, then reverse"], ["A  D", "steer"], ["Space", "handbrake"],
+		["E", "get out"]]],
+	["THE CITY", [["M", "the city map - arrows move it, = / - zoom, R: back to you"], ["C", "how Danny is"],
+		["F1", "the controls card"], ["Esc", "this menu, or back"], ["Tab  Shift+Tab", "the next, the previous line"],
+		["Enter", "choose"]]],
+	["AT THE TABLES", [["Space", "cards: go on  ·  machine: pull"],
+		["Arrows, F / Q", "wheel: choose a place, put a chip down, take one back"],
+		["Up  Down", "cards: the size of a bet"], ["1 - 4", "cards: act  ·  wheel: choose a chip"],
+		["Backspace  /  R", "wheel: clear the layout / the same again"], ["Esc", "get up from the table"]]],
+	["IN A FIGHT", [["Space", "throw the punch while the needle is in the bright zone"]]],
+]
 ## M015: the developer tools' page shows this many tools at a time (a long list scrolls with the cursor).
 const DEV_ROWS := 12
 
@@ -198,6 +215,11 @@ func say(text: String) -> void:
 	_refresh()
 
 
+## The controls to show: the usual ones, or the keyboard-only test mode's.
+static func controls_table(keyboard_only: bool) -> Array:
+	return KEYBOARD_CONTROLS if keyboard_only else CONTROLS
+
+
 ## A key while the menu is open. Returns what the game must do: "" (nothing),
 ## "resume", "save", "load", "quit" - or "sound" (the Sound page has the key:
 ## the game changes the levels).
@@ -220,13 +242,14 @@ func handle_key(event: InputEvent) -> String:
 			show_page("")
 			return ""
 		return "resume"
-	if event.is_action(CityInput.QUIT):
+	if event.is_action(CityInput.QUIT) and not CityInput.keyboard_only:  # (the test mode's Q is the right button)
 		return "quit"
-	if event.is_action("ui_up") or event.is_action(CityInput.UP):
+	var tab := CityInput.keyboard_only and event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_TAB
+	if (tab and (event as InputEventKey).shift_pressed) or event.is_action("ui_up") or event.is_action(CityInput.UP):
 		selected = (selected + ENTRIES.size() - 1) % ENTRIES.size()
 		page = ""
 		_refresh()
-	elif event.is_action("ui_down") or event.is_action(CityInput.DOWN):
+	elif tab or event.is_action("ui_down") or event.is_action(CityInput.DOWN):
 		selected = (selected + 1) % ENTRIES.size()
 		page = ""
 		_refresh()
@@ -482,7 +505,8 @@ func _refresh() -> void:
 			cols.add_theme_constant_override("separation", 18)
 			_page_box.add_child(cols)
 			var half := (CARD_SIZE.x - 76.0 - 18.0) * 0.5
-			for part in [CONTROLS.slice(0, 2), CONTROLS.slice(2)]:
+			var table := controls_table(CityInput.keyboard_only)
+			for part in [table.slice(0, 2), table.slice(2)]:
 				var col := VBoxContainer.new()
 				col.add_theme_constant_override("separation", 2)
 				col.custom_minimum_size = Vector2(half, 0)

@@ -52,6 +52,8 @@ var last_command := PlayerCommand.new()
 ## M010: the guns he carries, in the order Tab goes through them:
 ## {gun: Gun, look: Texture2D}. The first is the pistol.
 var arsenal: Array = []
+## Keyboard-only test mode: the aim the arrows turn (CityInput.keyboard_only).
+var key_aim := KeyboardAim.new()
 
 
 func setup(p_walker: Walker, p_cars: Array[Car], p_city: Object) -> void:
@@ -59,7 +61,18 @@ func setup(p_walker: Walker, p_cars: Array[Car], p_city: Object) -> void:
 	cars = p_cars
 	city = p_city
 	if not command_source.is_valid():
-		command_source = func(_c: PlayerController) -> PlayerCommand: return CityInput.read(walker.get_global_mouse_position())
+		command_source = func(_c: PlayerController) -> PlayerCommand: return read_devices()
+
+
+## The real keyboard and mouse - or, in the keyboard-only test mode, the aim from the arrows.
+func read_devices() -> PlayerCommand:
+	if not CityInput.keyboard_only:
+		return CityInput.read(walker.get_global_mouse_position())
+	var c := CityInput.read(walker.global_position)
+	var armed := walker.gun != null and walker.gun.is_drawn()
+	c.aim = walker.global_position + key_aim.step(get_physics_process_delta_time(), CityInput.look_axes(), c.move,
+		not armed, CityInput.look_speed)
+	return c
 
 
 func on_foot() -> bool:

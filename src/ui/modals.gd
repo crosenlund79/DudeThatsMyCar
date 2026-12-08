@@ -47,6 +47,10 @@ func top() -> String:
 	return ""
 
 
+## The keyboard-only test mode: how fast the arrows move the city map (screen px a second).
+const MAP_PAN_SPEED := 650.0
+
+
 ## A key, a click or a wheel turn not taken by a control on screen.
 func route(event: InputEvent) -> void:
 	if overlay_open():
@@ -76,6 +80,12 @@ func route(event: InputEvent) -> void:
 			return
 		if event.is_action_pressed("ui_accept") or event.is_action_pressed(CityInput.INTERACT):
 			hud.city_map.take_fare()
+			return
+	if map_open and CityInput.keyboard_only and event is InputEventKey and event.pressed:  # the test mode: = / - zoom
+		var k := (event as InputEventKey).physical_keycode
+		if k in [KEY_EQUAL, KEY_KP_ADD, KEY_PAGEUP, KEY_MINUS, KEY_KP_SUBTRACT, KEY_PAGEDOWN]:
+			var zoom_in := k in [KEY_EQUAL, KEY_KP_ADD, KEY_PAGEUP]
+			hud.city_map.zoom_at(hud.city_map.map_rect.get_center(), 1.0 / CityMap.ZOOM_STEP if zoom_in else CityMap.ZOOM_STEP)
 			return
 	if map_open and (event.is_action_pressed(CityInput.MAP) or event.is_action_pressed(CityInput.MENU)):
 		show_map(false)
@@ -363,6 +373,9 @@ func show_status(on: bool) -> void:
 ## The city map's moving parts: Danny (or his car), his own car, the coppers on their feet.
 func update_map() -> void:
 	var player := game.player
+	var look := CityInput.look_axes()  # the keyboard-only test mode: the arrows move the map
+	if look != Vector2.ZERO and game.hud.city_map.fares.is_empty():
+		game.hud.city_map.pan(-Vector2(look.x, -look.y) * MAP_PAN_SPEED * game.root.get_process_delta_time())
 	var mine := game.fleet.my_car()
 	var body := player.body()
 	var cops := []
