@@ -29,6 +29,9 @@ func _crate_pos(l: DistrictLayout) -> Vector2:
 
 
 func _set_minute(m: float) -> void:
+	if m > main.clock.minute:  # M018: what falls due happens as the clock moves, a minute at a time
+		main.night.pass_minutes(m - main.clock.minute)
+		return
 	main.clock.set_time(m)
 	main._update_clock(0.0)
 

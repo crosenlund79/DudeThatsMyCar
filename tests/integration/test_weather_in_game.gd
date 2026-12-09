@@ -90,8 +90,7 @@ func test_a_night_s_weather_and_the_next() -> void:
 	main.weather.force("")
 	main.weather.begin_night(1, float(main.night_rules.start_minute))
 	assert_eq(main.weather.state_name(), "rain", "the first night is a wet one")
-	main.clock.set_time(main.clock.minute + 200.0)
-	main._update_clock(0.0)
+	main.night.pass_minutes(200.0)  # M018: the weather follows the clock as it moves
 	assert_gt(main.weather.fog, 0.5, "the fog came in after ten")
 	await talk_to("home", "bed")
 	await answer_with("sleep")

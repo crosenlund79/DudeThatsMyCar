@@ -63,12 +63,13 @@ func test_a_district_built_and_let_go_round_an_incident() -> void:
 
 func test_a_whole_night_on_its_own() -> void:
 	_go(main.layout.spawn)
-	var planned: Array = main.incidents.plan.map(func(p: Dictionary) -> String: return p.id)
+	# (the night's own: M018 plans the day's few after them, ids "d...")
+	var planned: Array = main.incidents.plan.map(func(p: Dictionary) -> String: return p.id).filter(func(id: String) -> bool: return id.begins_with("n"))
 	assert_gt(planned.size(), 3, "a few troubles tonight")
 	assert_lt(planned.size(), 12, "but not a crowd of them")
 	await _skip(float(main.night_rules.dawn_minute) - main.clock.minute)
 	assert_true(main.incidents.active.is_empty(), "nothing left hanging at dawn")
-	assert_true(main.incidents.plan.is_empty())
+	assert_false(main.incidents.plan.any(func(p: Dictionary) -> bool: return String(p.id).begins_with("n")), "the night's all done (the day's still to come)")
 	assert_gt(main.incidents.history.size(), 2, "it happened without him")
 	var ends := {}
 	for h in main.incidents.history:
