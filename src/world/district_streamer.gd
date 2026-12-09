@@ -35,6 +35,8 @@ var max_loaded := MAX_LOADED
 ## Work per frame while building a district (microseconds); at least one step runs.
 const BUDGET_USEC := 4000
 var budget_usec := BUDGET_USEC
+## (Final angle & menu responsiveness) a frame's slice of a build_step under the menu's bar.
+var step_budget_usec := 12000
 const FRONTIER_THICKNESS := 12.0
 
 var resolver: AssetResolver
@@ -229,6 +231,27 @@ func load_now(id: String) -> void:
 		_start(id)
 	while not _job.is_empty():
 		_work(1 << 30)
+
+
+## (Final angle & menu responsiveness) Builds a district a slice at a time - the developer tools'
+## jumps, under the menu's progress bar: called once a frame until it returns 1.0 (ready); before
+## that, how far the build has got (0 while something else is cleared away first).
+func build_step(id: String, budget: int = 12000) -> float:
+	if loaded.has(id):
+		return 1.0
+	if not _dying.is_empty():
+		_free_some(budget)
+		return 0.0
+	if not _job.is_empty() and _job.id != id:
+		_abandon_job()
+		return 0.0
+	if _job.is_empty():
+		_start(id)
+		return 0.0
+	_work(budget)
+	if loaded.has(id):
+		return 1.0
+	return clampf(float(_job.next) / maxf(1.0, float((_job.steps as Array).size())), 0.0, 0.99)
 
 
 ## Lets a district go: the game forgets its people at once; its nodes stop,

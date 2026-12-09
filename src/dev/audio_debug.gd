@@ -17,8 +17,6 @@ extends Node
 ##     as they were).
 
 const EVERY := 0.25
-## The sounds' states are looked up again after this (s): one look serves a tool and the menu after it.
-const LOOK_AGAIN := 1.5
 ## The readout's longest list (lines).
 const MAX_LINES := 26
 
@@ -29,7 +27,13 @@ var previewing := ""
 var view: AudioDebugView
 var _left := 0.0
 var _words := {}
-var _words_at := -1000.0
+## (Final angle & menu responsiveness) the words are looked up once per opening of the menu, a
+## slice a frame (look_up_step), not every 1.5 s: the first look decodes the user's recordings
+## (about a second), each later one checks some 200 sounds on disk (about 0.2 s).
+var _words_root := "\u0000"
+var _stale := true
+var _pending: Array = []
+var _fresh := {}
 
 
 func _init(p_game: Game) -> void:
@@ -111,15 +115,51 @@ static func _short(path: String) -> String:
 	return path.substr(i) if i >= 0 else path
 
 
-## Every sound's state in a word (AudioCatalogue.status), by name - looked up again after LOOK_AGAIN.
+## Every sound's state in a word (AudioCatalogue.status), by name - looked up now (all at once)
+## unless already looked up since the menu was opened (and for the same custom/ folder).
 func status_words() -> Dictionary:
-	var now := Time.get_ticks_msec() / 1000.0
-	if now - _words_at > LOOK_AGAIN:
-		_words.clear()
-		for e in AudioCatalogue.entries():
-			_words[e.name] = String(AudioCatalogue.status(e, game.resolver).word)
-		_words_at = now
+	if not words_ready():
+		_pending = []
+		while look_up_step(1 << 30) < 1.0:
+			pass
 	return _words
+
+
+## The words as last looked up ({} before the first look), without looking.
+func known_words() -> Dictionary:
+	return _words
+
+
+func words_ready() -> bool:
+	return not _stale and _words_root == game.resolver.override_root
+
+
+## The menu was opened: the next words wanted are looked up again (a file may have been added).
+func mark_stale() -> void:
+	_stale = true
+
+
+## Looks up the sounds for at most `budget_usec`; returns how far it has got (1.0: done, the
+## words ready). Called a frame at a time while the menu shows its progress bar.
+func look_up_step(budget_usec: int) -> float:
+	var all := AudioCatalogue.entries()
+	if _pending.is_empty():
+		_pending = all.duplicate()
+		_fresh = {}
+	var t0 := Time.get_ticks_usec()
+	while not _pending.is_empty():
+		var e: Dictionary = _pending.pop_back()
+		_fresh[e.name] = String(AudioCatalogue.status(e, game.resolver).word)
+		if String(e.group) in AudioCatalogue.VARIANT_GROUPS:
+			game.resolver.variant_files(String(e.name))  # (its files found once, for the tools' list)
+		if Time.get_ticks_usec() - t0 >= budget_usec:
+			break
+	if not _pending.is_empty():
+		return 1.0 - float(_pending.size()) / float(maxi(1, all.size()))
+	_words = _fresh
+	_words_root = game.resolver.override_root
+	_stale = false
+	return 1.0
 
 
 ## Counts of every sound by what is there, in words.

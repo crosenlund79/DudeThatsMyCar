@@ -31,6 +31,11 @@ func _open_tools() -> void:
 func _use(id: String) -> void:
 	main.modals.menu_action("dev:" + id)
 	await wait_physics_frames(2)
+	for i in 600:  # (a slow one runs a step a frame under the menu's bar)
+		if not _menu().working:
+			break
+		await wait_physics_frames(1)
+	await wait_physics_frames(1)
 
 
 func test_off_until_switched_on() -> void:
@@ -131,3 +136,61 @@ func test_sleep_from_the_tools() -> void:
 	await _use("time_new_night")
 	assert_eq(main.rackets.night, night + 1)
 	assert_false(main.modals.paused, "the menu closed")
+
+
+## Final angle & menu responsiveness: a jump into a district that is not built shows the brass bar
+## with what is happening before any work starts, builds the district a slice a frame with real
+## progress, takes no keys meanwhile, and then goes; a quick tool runs at once.
+func test_a_slow_tool_shows_its_progress() -> void:
+	main.game.prefs.set_pref("dev_tools", true)
+	await _open_tools()
+	assert_false(main.world.is_ready("yards"))
+	main.world.step_budget_usec = 300  # (smaller slices than the game's, to see the build go by)
+	main.modals.menu_action("dev:go_district_yards")
+	assert_true(_menu().working, "under way")
+	assert_string_contains(_menu()._status_label.text, "Preparing Riverfront Yards")
+	assert_true(_menu()._work_bar.visible, "the bar is shown")
+	assert_false(main.world.is_building("yards"), "nothing started before the bar was drawn")
+	var esc := InputEventAction.new()
+	esc.action = CityInput.MENU
+	esc.pressed = true
+	assert_eq(_menu().handle_key(esc), "", "no keys meanwhile")
+	var seen := []
+	for i in 600:
+		await wait_process_frames(1)
+		if not _menu().working:
+			break
+		seen.append(_menu().work_progress)
+	assert_false(_menu().working, "done")
+	assert_true(seen.any(func(p: float) -> bool: return p > 0.0 and p < 1.0), "real progress shown on the way: %s" % [seen])
+	assert_false(_menu()._work_bar.visible, "the bar gone")
+	assert_eq(main.world.district_at(walker().global_position), "yards", "and there")
+	assert_false(main.modals.paused, "the menu closed")
+	await _open_tools()
+	main.modals.menu_action("dev:money_plus_10")
+	assert_false(_menu().working, "a quick tool: at once")
+
+
+## The developer tools never look every sound up on disk just to open the menu; a "Hear:" page
+## looks them up a slice a frame under the bar, once per opening of the menu.
+func test_the_sounds_are_looked_up_only_for_their_pages() -> void:
+	main.game.prefs.set_pref("dev_tools", true)
+	await _open_tools()
+	assert_false(main.game.audio_debug.words_ready(), "opening the menu looked nothing up")
+	var cats: Array = _menu().dev_categories
+	var hear := cats.map(func(c: Dictionary) -> String: return String(c.name)).find("Hear: zone hooks")
+	_menu().dev_cat = hear
+	_menu()._refresh()
+	await wait_process_frames(2)
+	assert_true(_menu().working, "looking them up")
+	assert_string_contains(_menu()._status_label.text, "Looking up the sound files")
+	for i in 600:
+		if not _menu().working:
+			break
+		await wait_process_frames(1)
+	assert_true(main.game.audio_debug.words_ready())
+	var waiting := 0
+	for t in _menu().dev_categories[hear].tools:
+		if String(t.name).ends_with("- no file"):
+			waiting += 1
+	assert_gt(waiting, 0, "the words on the page")

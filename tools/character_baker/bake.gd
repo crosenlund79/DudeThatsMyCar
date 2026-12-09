@@ -22,7 +22,7 @@ extends SceneTree
 
 const RAW := 256           # rendered cell (px), downsampled 2x by paint.py
 const DIRS := 16
-const TILT := 15.0         # degrees from straight down (20 until the perspective correction)
+const TILT := 10.0         # degrees from straight down (20, then 15, before the final angle)
 const HALF_SPAN := 1.25    # metres from the cell's centre to its edge
 const WALK := 8
 ## The feet sit FEET_DROP metres below the cell's centre (room above for the head and a raised arm).

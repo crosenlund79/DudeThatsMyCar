@@ -1,5 +1,5 @@
 extends "res://tests/support/city_test.gd"
-## Character art: the 3D-baked people are how everybody looks from the start (15 degrees, 90 %),
+## Character art: the 3D-baked people are how everybody looks from the start (10 degrees, 90 %),
 ## each in an appearance chosen by who they are or by their painted look; the sheet's row follows
 ## the facing and the column the pose (walk, the gun held out, seated, lying); collision is
 ## untouched; the developer tools still compare with the painted sprites. Focused checks only.
@@ -123,16 +123,17 @@ func test_painted_comparison_and_the_line_up() -> void:
 	assert_false(is_instance_valid(l), "gone")
 
 
-## The perspective correction: 15 degrees is the game's; the developer tools draw the compared
-## appearances at 10 and 20 degrees (their own sheets, the same cells and feet), everybody else
+## The final angle: 10 degrees is the game's; the developer tools draw the compared
+## appearances at 15 and 20 degrees (their own sheets, the same cells and feet), everybody else
 ## and lying down unchanged, and line the three angles up side by side.
 func test_the_baking_angle_and_its_comparison() -> void:
 	await at_the_streetcar_stop()
-	assert_eq(PilotLook.ANGLE, 15)
-	assert_eq(walker().sprite.texture, main.resolver.get_texture("people/mercer"), "15 degrees: the plain sheets")
+	assert_eq(PilotLook.ANGLE, 10)
+	assert_eq(PilotLook.angle, 10, "the default for every game, new or loaded (nothing saved)")
+	assert_eq(walker().sprite.texture, main.resolver.get_texture("people/mercer"), "10 degrees: the plain sheets")
 	var cop_tex: Texture2D = main.officer.body.sprite.texture
 	var lefty_tex: Texture2D = main.rival.body.sprite.texture
-	for a in [10, 20]:
+	for a in [15, 20]:
 		for id in PilotLook.COMPARED:
 			for kind in ["", "aim", "tommy"]:
 				var name: String = "people/" + id + ("" if kind == "" else "_" + kind)
@@ -141,15 +142,15 @@ func test_the_baking_angle_and_its_comparison() -> void:
 				assert_true(PilotLook.has_angle(name, a), "%s at %d" % [name, a])
 				var alt: Texture2D = main.resolver.get_texture(PilotLook.sheet_name(id, kind, a))
 				assert_eq(alt.get_size(), main.resolver.get_texture(name).get_size(), "%s %d: the same cells" % [name, a])
-	main.dev.run("pilot_angle_10")
-	assert_eq(PilotLook.angle, 10)
-	assert_eq(walker().sprite.texture, main.resolver.get_texture("people/mercer_t10"), "Danny at 10 degrees")
-	assert_ne(main.officer.body.sprite.texture, cop_tex, "the patrolman at 10 degrees")
+	main.dev.run("pilot_angle_15")
+	assert_eq(PilotLook.angle, 15)
+	assert_eq(walker().sprite.texture, main.resolver.get_texture("people/mercer_t15"), "Danny at 15 degrees")
+	assert_ne(main.officer.body.sprite.texture, cop_tex, "the patrolman at 15 degrees")
 	assert_eq(main.rival.body.sprite.texture, lefty_tex, "Lefty has no comparison sheets: unchanged")
-	assert_eq(PilotLook.sheet_name("mercer", "down", 10), "people/mercer_down", "lying is seen from straight above")
+	assert_eq(PilotLook.sheet_name("mercer", "down", 15), "people/mercer_down", "lying is seen from straight above")
 	main.dev.run("pilot_angle_20")
 	assert_eq(walker().sprite.texture, main.resolver.get_texture("people/mercer_t20"))
-	main.dev.run("pilot_angle_15")
+	main.dev.run("pilot_angle_10")
 	assert_eq(walker().sprite.texture, main.resolver.get_texture("people/mercer"), "back to the game's")
 	main.dev.run("pilot_angles")
 	var l: PilotLineup = main.dev.lineup

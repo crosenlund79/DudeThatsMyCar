@@ -13,13 +13,13 @@ extends RefCounted
 ## ones near a person. Drawing only: nothing else about anybody changes.
 
 const CELL := 128.0
-## World px a person's figure reaches above (and below) the feet at 100 % (15 degrees; 33 at 20).
-const UP := 28.0
+## World px a person's figure reaches above (and below) the feet at 100 % (10 degrees; 28 at 15, 33 at 20).
+const UP := 23.0
 const DOWN := 9.0
 const HALF_WIDTH := 16.0
-## World px of height on the screen per metre: a 1.8 m man stands about 20 px tall at 100 %
-## (15 degrees: 14.5 x sin 15 / sin 20; 26 px at 20).
-const PX_PER_M := 11.0
+## World px of height on the screen per metre: a 1.8 m man stands about 13 px tall at 100 %
+## (10 degrees: 14.5 x sin 10 / sin 20; 11 at 15, 14.5 at 20).
+const PX_PER_M := 7.4
 
 ## Heights (m) of the things that can stand in front of a person; what is not here (rugs,
 ## floors, wall pictures, stairs, awnings, lamps) never does.

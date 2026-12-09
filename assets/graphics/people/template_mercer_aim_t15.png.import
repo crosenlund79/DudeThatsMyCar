@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bi0wmgyk3o3fj"
-path.bptc="res://.godot/imported/template_cop_aim_t10.png-82d19ce6f5f654825ae6858159cf9a1e.bptc.ctex"
+uid="uid://dxmidp4xsk1vq"
+path.bptc="res://.godot/imported/template_mercer_aim_t15.png-c2e107997479b142af0ea88e3aa27292.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/graphics/people/template_cop_aim_t10.png"
-dest_files=["res://.godot/imported/template_cop_aim_t10.png-82d19ce6f5f654825ae6858159cf9a1e.bptc.ctex"]
+source_file="res://assets/graphics/people/template_mercer_aim_t15.png"
+dest_files=["res://.godot/imported/template_mercer_aim_t15.png-c2e107997479b142af0ea88e3aa27292.bptc.ctex"]
 
 [params]
 

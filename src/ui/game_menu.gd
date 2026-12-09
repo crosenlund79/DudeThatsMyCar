@@ -15,6 +15,8 @@ extends Control
 
 ## The game is asked to resume, save, load or quit ("" = nothing to do).
 signal action(what: String)
+## (Final angle & menu responsiveness) the developer tools' page shows category `name`.
+signal dev_category_shown(name: String)
 
 ## M020: Save Game and Load Game choose a slot; Options (display, sound, controls, gameplay) is
 ## the same panel as the main menu's; Return to Main Menu. (The Controls and Sound pages are in Options.)
@@ -103,6 +105,20 @@ var dev_row := 0
 var _dev_confirm := ""
 ## The six sound levels [name, bar, percent] (labels the game fills in).
 var sound_rows: Array = []
+## (Final angle & menu responsiveness) a slow developer action under way (start_work): a brass bar
+## and a line of what is happening; no keys or clicks until it is done.
+var working := false
+var work_progress := -1.0  # 0..1 as measured, -1 not measurable (the bar runs to and fro)
+var _work_say := ""
+var _work_step: Callable
+var _work_done: Callable
+var _work_frames := 0
+var _work_started := 0
+var _work_bar: Control
+var _dev_shown := ""
+## The bar is drawn this many frames before the work begins; a job longer than WORK_LIMIT_MSEC is given up.
+const WORK_SHOWN_FRAMES := 2
+const WORK_LIMIT_MSEC := 30000
 
 var _font: Font
 var _serif: Font
@@ -149,6 +165,13 @@ func setup(resolver: AssetResolver, font: Font) -> void:
 	_status_label.size = Vector2(250, 40)
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel.add_child(_status_label)
+	_work_bar = WorkBar.new()
+	_work_bar.menu = self
+	_work_bar.position = Vector2(48, 474)
+	_work_bar.size = Vector2(250, 9)
+	_work_bar.visible = false
+	_work_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(_work_bar)
 	_card = _texture(resolver, "ui/menu_card", CARD_SIZE)
 	_card.position = Vector2(PANEL_SIZE.x - CARD_SIZE.x - 40, (PANEL_SIZE.y - CARD_SIZE.y) * 0.5)
 	_panel.add_child(_card)
@@ -180,12 +203,76 @@ func open(at_page: String = "") -> void:
 	visible = true
 	selected = 0
 	status = ""
+	_dev_shown = ""
 	show_page(at_page)
 
 
 func close() -> void:
 	visible = false
 	page = ""
+	_dev_shown = ""
+
+
+## (Final angle & menu responsiveness) Runs a slow developer action a frame at a time: the bar and
+## `say` are shown first (WORK_SHOWN_FRAMES), then `step` is called once a frame - it returns how far
+## it has got (0..1; -1 when that cannot be measured; 1 when done; NAN or -2 when it failed) - and
+## `done(failed)` at the end. The menu takes no keys or clicks meanwhile. False if one is under way.
+func start_work(say: String, step: Callable, done: Callable) -> bool:
+	if working:
+		return false
+	working = true
+	work_progress = -1.0
+	_work_say = say
+	_work_step = step
+	_work_done = done
+	_work_frames = 0
+	_work_started = Time.get_ticks_msec()
+	status = say
+	_refresh()
+	_work_bar.visible = true
+	_work_bar.queue_redraw()
+	return true
+
+
+func _process(_delta: float) -> void:
+	if not working:
+		return
+	_work_frames += 1
+	_work_bar.queue_redraw()
+	if _work_frames <= WORK_SHOWN_FRAMES:
+		return
+	var p: float = _work_step.call()
+	var failed := is_nan(p) or p <= -2.0 or Time.get_ticks_msec() - _work_started > WORK_LIMIT_MSEC
+	if not failed and p < 1.0:
+		work_progress = clampf(p, 0.0, 1.0) if p >= 0.0 else -1.0
+		_status_label.text = _work_say + ("   %d%%" % int(work_progress * 100.0) if work_progress >= 0.0 else "")
+		return
+	working = false
+	_work_bar.visible = false
+	status = ""
+	_refresh()
+	_work_done.call(failed)
+
+
+## The brass bar under the entries: filled as far as measured, or a bright stretch running to and fro.
+class WorkBar extends Control:
+	var menu: GameMenu
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color(0.07, 0.045, 0.025, 0.9))
+		var inner := r.grow(-2.0)
+		var fill: Rect2
+		if menu.work_progress >= 0.0:
+			fill = Rect2(inner.position, Vector2(inner.size.x * menu.work_progress, inner.size.y))
+		else:
+			var t := fmod(Time.get_ticks_msec() / 900.0, 2.0)
+			var at := t if t <= 1.0 else 2.0 - t
+			var w := inner.size.x * 0.3
+			fill = Rect2(inner.position + Vector2((inner.size.x - w) * at, 0.0), Vector2(w, inner.size.y))
+		draw_rect(fill, GameMenu.GILT)
+		draw_rect(Rect2(fill.position, Vector2(fill.size.x, 1.5)), Color(GameMenu.CREAM, 0.7))
+		draw_rect(r, Color("b8863e"), false, 1.5)
 
 
 func layout_for(screen: Vector2) -> void:
@@ -225,6 +312,8 @@ static func controls_table(keyboard_only: bool) -> Array:
 ## the game changes the levels).
 func handle_key(event: InputEvent) -> String:
 	if not (event is InputEventKey or event is InputEventAction) or not event.is_pressed() or event.is_echo():
+		return ""
+	if working:  # (a slow developer action under way: nothing until it is done)
 		return ""
 	if page == "sound" and (event.is_action("ui_up") or event.is_action("ui_down") or event.is_action("ui_left")
 			or event.is_action("ui_right")):
@@ -427,6 +516,9 @@ func dev_pick(i: int) -> String:
 
 
 func _on_dev_input(event: InputEvent, i: int) -> void:
+	if working:
+		accept_event()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var what := dev_pick(i)
 		if what != "":
@@ -435,6 +527,9 @@ func _on_dev_input(event: InputEvent, i: int) -> void:
 
 
 func _on_entry_input(event: InputEvent, i: int) -> void:
+	if working:
+		accept_event()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var what := choose(i)
 		if what != "":
@@ -545,6 +640,9 @@ func _refresh() -> void:
 				var tools: Array = cat.tools
 				dev_row = clampi(dev_row, 0, maxi(0, tools.size() - 1))
 				_sub("‹  %s  ›      %d of %d" % [cat.name, dev_cat + 1, dev_categories.size()])
+				if String(cat.name) != _dev_shown:
+					_dev_shown = String(cat.name)
+					dev_category_shown.emit.call_deferred(_dev_shown)
 				var first := clampi(dev_row - DEV_ROWS / 2, 0, maxi(0, tools.size() - DEV_ROWS))
 				for i in range(first, mini(tools.size(), first + DEV_ROWS)):
 					var on := i == dev_row

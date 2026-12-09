@@ -485,3 +485,31 @@ convincingly. At 10 degrees, too much of the figure turns into a hat.
 - `angles_*`: 10, 15 and 20 degrees side by side (sedan, noon, tables). The 10-degree shots were
   taken with the 20-degree depth heights.
 - `00_sheets_closeup`: five appearances, five facings, standing and mid-stride, at each angle.
+
+## Final angle: 10 degrees (user, 2026-12-09)
+
+The user locked the character direction: 3D-baked, 10 degrees from overhead, 90 % size, the world
+at 100 %, the camera and the environment unchanged, and no further scale or perspective
+experiments. It is the default for new and loaded games (nothing about it is saved).
+
+### What changed
+
+- **Sheets:** every appearance rebaked at 10 degrees (`tools/character_baker/bake.gd` `TILT` 10)
+  and finished as before (`paint.py`: the same outline, mottle and crops - `--measure` shows every
+  kind fits at 10). The lying-down sheets are seen from straight above and came out byte for byte
+  the same. Clothing, outlines, the 25 appearances, their animations and the feet's place in the
+  cells are unchanged.
+- **Depth:** `FigureDepth` follows the flatter figures, measured from the sheets (the median top of
+  the figures above the feet: Mercer 29 px at 10 degrees against 35 at 15):
+  - `UP` 23 (was 28);
+  - `PX_PER_M` 7.4 (was 11; 14.5 x sin 10 / sin 20): a 1.8 m man stands about 13 px tall at 100 %.
+- **Developer tools → Character art:** "Baked at 10° (the game's) / 15° / 20°" and "Line up the
+  angles side by side here" as before; the comparison sheets are now `_t15` (the sheets the game
+  shipped at 15 degrees) and `_t20`, for Mercer, the patrolman, `worker_a` and `lady_a`.
+
+### Screenshots (`docs/screenshots/character_final/`)
+
+Before (15 degrees, the build before this change) and after (10 degrees), the same scenes, camera,
+hour and weather at the game's own pixels: Mercer beside his sedan, walking on the pavement,
+aiming, patrolmen by the squad car, under a lamp, rain, noon, in the Copper Owl, the Hotel
+Bohemia's lobby, at the Copper Owl's door and behind the club's tables.

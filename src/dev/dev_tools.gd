@@ -59,7 +59,11 @@ func catalogue() -> Array:
 
 
 ## The catalogue as the menu shows it (no code in it): [{name, tools: [{id, name, ask}]}].
-func menu_list() -> Array:
+## `fresh`: the sounds' words looked up first, all at once (the menu itself passes false: the
+## words come a slice a frame under its progress bar when a "Hear:" page is shown - see sound_look_up).
+func menu_list(fresh := true) -> Array:
+	if fresh and game.audio_debug != null:
+		game.audio_debug.status_words()
 	var out := []
 	for cat in catalogue():
 		out.append({"name": cat.name, "tools": (cat.tools as Array).map(func(t: Dictionary) -> Dictionary:
@@ -85,6 +89,40 @@ func asks(id: String) -> String:
 			if t.id == id:
 				return String(t.ask)
 	return ""
+
+
+## (Final angle & menu responsiveness) How the menu should run tool `id` when it is slow now:
+## {say, step: Callable -> float (how far: 0..1, -1 not measurable, 1 done), done: Callable ->
+## {text, close}} - or {} (quick: run it at once). Measured slow: a jump into a district that is
+## not built (it is built a slice a frame meanwhile) and the long jumps of the clock (the city
+## catches up on the frames after; the first daylight reads the day's recordings).
+const SLOW_TIME := ["time_plus_180", "time_to_late", "time_to_morning", "time_to_noon", "time_to_evening", "time_new_night"]
+
+func staged(id: String) -> Dictionary:
+	if game.modals == null or not game.modals.paused:
+		return {}  # (only under the open menu: with the world running, the streamer has its own plans)
+	if id.begins_with("go_"):
+		var pid := (id.trim_prefix("go_district_") + "/spawn") if id.begins_with("go_district_") else id.trim_prefix("go_")
+		var district := CityLocations.district_of(pid) if game.locations.has(pid) else ""
+		if district != "" and game.world.layouts.has(district) and not game.world.is_ready(district):
+			var l: DistrictLayout = game.world.layouts[district]
+			return {"say": "Preparing %s..." % l.name, "step": func() -> float: return game.world.build_step(district, game.world.step_budget_usec),
+				"done": func() -> Dictionary: return run(id)}
+	if id in SLOW_TIME:
+		var calls := [0]
+		var out := [{}]
+		return {"say": "Updating the city...", "step": func() -> float:
+				calls[0] += 1
+				if calls[0] == 1:
+					out[0] = run(id)  # (the bar is on the screen already)
+				return 1.0 if calls[0] >= 3 else -1.0,  # (and two frames for the city to catch up under it)
+			"done": func() -> Dictionary: return out[0]}
+	return {}
+
+
+## Whether the menu should look the sounds up (a slice a frame) before showing category `name`.
+func sound_look_up(name: String) -> bool:
+	return name.begins_with("Hear:") and game.audio_debug != null and not game.audio_debug.words_ready()
 
 
 static func _tool(id: String, name: String, run: Callable, ask := "") -> Dictionary:
@@ -557,16 +595,17 @@ func _sound_zones() -> Array:
 ## Every sound of the groups as a tool that plays it, with what is there.
 func _hear(groups: Array) -> Array:
 	var ad := game.audio_debug
-	var words := ad.status_words()
+	var words := ad.known_words()  # (as last looked up: the menu looks them up when a Hear: page is shown)
 	var out := []
 	for e in AudioCatalogue.entries():
 		if not groups.has(e.group):
 			continue
 		var name := String(e.name)
 		var word := String(words.get(name, ""))
-		out.append(_tool("audio_hear_" + name, "%s   - %s" % [name, word], func() -> Dictionary: return _said(ad.preview(name))))
-		# City Has a Voice: each variation and night / day version on its own
-		if String(e.group) in AudioCatalogue.VARIANT_GROUPS:
+		out.append(_tool("audio_hear_" + name, ("%s   - %s" % [name, word]) if word != "" else name,
+			func() -> Dictionary: return _said(ad.preview(name))))
+		# City Has a Voice: each variation and night / day version on its own (once the files were looked for)
+		if String(e.group) in AudioCatalogue.VARIANT_GROUPS and not words.is_empty():
 			var files := game.resolver.variant_files(name)
 			if files.size() > 1:
 				for f in files:

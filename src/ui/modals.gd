@@ -136,7 +136,9 @@ func open_menu(on: bool) -> void:
 		hud.game_menu.slotted = _slots() != null
 		hud.game_menu.can_menu = game.root.get("front_end") != null
 		hud.game_menu.dev_on = bool(game.prefs.get_pref("dev_tools"))  # M015
-		hud.game_menu.dev_categories = game.dev.menu_list() if hud.game_menu.dev_on else []
+		if game.audio_debug != null:
+			game.audio_debug.mark_stale()  # (looked up again, a slice a frame, when a Hear: page is shown)
+		hud.game_menu.dev_categories = game.dev.menu_list(false) if hud.game_menu.dev_on else []
 	hud.set_paused(on)
 	hud.show_sound(game.settings, sound_row)
 	game.mouse(on)
@@ -187,7 +189,7 @@ func menu_action(what: String) -> void:
 		"dev_on":  # M015: the developer tools switched on (a preference)
 			game.prefs.set_pref("dev_tools", true)
 			hud.game_menu.dev_on = true
-			hud.game_menu.dev_categories = game.dev.menu_list()
+			hud.game_menu.dev_categories = game.dev.menu_list(false)
 			hud.game_menu.say("Developer tools switched on - for testing.")
 		_:
 			if what.begins_with("track:"):  # M016: follow a job from the Journal, or stop
@@ -204,13 +206,37 @@ func menu_action(what: String) -> void:
 					hud.game_menu.say(("Following: %s." % title) if id != "" else "Not following any job.")
 				return
 			if what.begins_with("dev:"):  # M015: a developer tool
-				var out := game.dev.run(what.substr(4))
-				if bool(out.close):
-					if String(out.text) != "":
-						hud.show_notice(String(out.text))
-				else:
-					hud.game_menu.dev_categories = game.dev.menu_list()
-					hud.game_menu.say(String(out.text))
+				var id := what.substr(4)
+				var slow := game.dev.staged(id)
+				if not slow.is_empty():  # (Final angle & menu: a slow one - a step a frame under the brass bar)
+					hud.game_menu.start_work(String(slow.say), slow.step, func(failed: bool) -> void:
+						_dev_done((slow.done as Callable).call() if not failed
+							else {"text": "That did not finish (%s) - try again." % String(slow.say).trim_suffix("..."), "close": false}))
+					return
+				_dev_done(game.dev.run(id))
+
+
+## A developer tool's result: a notice in the street (it closed the menu) or a line in the menu.
+func _dev_done(out: Dictionary) -> void:
+	var hud := game.hud
+	if bool(out.close):
+		if String(out.text) != "":
+			hud.show_notice(String(out.text))
+	else:
+		hud.game_menu.dev_categories = game.dev.menu_list(false)
+		hud.game_menu.say(String(out.text))
+
+
+## (Final angle & menu responsiveness) The developer tools' page shows a category: a "Hear:" page
+## wants every sound's state, looked up a slice a frame under the brass bar (once per opening of the menu).
+func dev_category_shown(name: String) -> void:
+	var menu := game.hud.game_menu
+	if menu.working or not game.dev.sound_look_up(name):
+		return
+	var ad := game.audio_debug
+	menu.start_work("Looking up the sound files...", func() -> float: return ad.look_up_step(12000), func(failed: bool) -> void:
+		menu.dev_categories = game.dev.menu_list(false)
+		menu.say("The sound files could not all be looked up - try again." if failed else ""))
 
 
 # ---------------------------------------------------------------- M020: slots, options, the main menu

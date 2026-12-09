@@ -3,8 +3,8 @@ extends RefCounted
 ## Character art: people baked from low-poly 3D models into 2D sheets (tools/character_baker/,
 ## assets/graphics/people/), drawn by the game's Walker in place of its painted top-down sprites.
 ## Adopted from the character pilot as how people look (user, 2026-12-07): 90 % size, the world and
-## the camera unchanged; baked 15 degrees off straight down since the perspective correction
-## (user, 2026-12-09; 20 degrees before).
+## the camera unchanged; baked 10 degrees off straight down, the final angle (user, 2026-12-09;
+## 15 after the perspective correction earlier that day, 20 before).
 ##
 ## Each appearance (Appearances) has up to four sheets, all replaceable through custom/:
 ## - people/<id>: 16 directions (rows, east first, clockwise) by 10 poses (0 idle, 1-8 the
@@ -40,7 +40,7 @@ static var size := 0.9
 ## The camera tilt the people's sheets were baked at, degrees off straight down (the game's own
 ## camera is never tilted): ANGLE is the game's; the developer tools can draw the appearances that
 ## have comparison sheets (COMPARED: people/<id>[_kind]_t<angle>, templates only) at the others.
-const ANGLE := 15
+const ANGLE := 10
 const ANGLES: Array[int] = [10, 15, 20]
 const COMPARED: Array[String] = ["mercer", "cop", "worker_a", "lady_a"]
 static var angle := ANGLE

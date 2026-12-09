@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtd2ntjwbtwvx"
-path.bptc="res://.godot/imported/template_worker_a_t10.png-536cba7a0d8703bc26955c65438cc852.bptc.ctex"
+uid="uid://da2b6h0121p2"
+path.bptc="res://.godot/imported/template_lady_a_t15.png-bdb161fe5025e2c8dec661b806df4b06.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/graphics/people/template_worker_a_t10.png"
-dest_files=["res://.godot/imported/template_worker_a_t10.png-536cba7a0d8703bc26955c65438cc852.bptc.ctex"]
+source_file="res://assets/graphics/people/template_lady_a_t15.png"
+dest_files=["res://.godot/imported/template_lady_a_t15.png-bdb161fe5025e2c8dec661b806df4b06.bptc.ctex"]
 
 [params]
 

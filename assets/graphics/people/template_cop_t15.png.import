@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmq5qxih3dxsx"
-path.bptc="res://.godot/imported/template_mercer_tommy_t10.png-21e42fb44afcad39317ead3286f51479.bptc.ctex"
+uid="uid://br2elaj86wf5i"
+path.bptc="res://.godot/imported/template_cop_t15.png-a6b10a876b565a8a7906b2fc833ec511.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/graphics/people/template_mercer_tommy_t10.png"
-dest_files=["res://.godot/imported/template_mercer_tommy_t10.png-21e42fb44afcad39317ead3286f51479.bptc.ctex"]
+source_file="res://assets/graphics/people/template_cop_t15.png"
+dest_files=["res://.godot/imported/template_cop_t15.png-a6b10a876b565a8a7906b2fc833ec511.bptc.ctex"]
 
 [params]
 

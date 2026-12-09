@@ -477,6 +477,7 @@ func _ready() -> void:
 	hud.setup(resolver, layout.name)
 	hud.add_minimap(layout)
 	hud.game_menu.action.connect(modals.menu_action)  # M012: a click in the menu
+	hud.game_menu.dev_category_shown.connect(modals.dev_category_shown)  # (the sounds looked up for a Hear: page)
 	hud.city_map.destination_chosen.connect(modals.take_cab)  # M016: the cab's destination
 	incident_views = IncidentViews.new()
 	add_child(incident_views)
