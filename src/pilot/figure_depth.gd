@@ -1,7 +1,7 @@
 class_name FigureDepth
 extends RefCounted
-## Depth for the 3D-baked people (PilotLook): the people stand up off the ground (20 degrees off
-## straight down), so they reach over what is just behind them - and some things are in front.
+## Depth for the 3D-baked people (PilotLook): the people stand up off the ground (baked
+## PilotLook.ANGLE degrees off straight down), so they reach over what is just behind them - and some things are in front.
 ## The world keeps its drawing order; only the figures are corrected:
 ## - in front: furniture or a street object whose ground lies mostly south of a person's feet
 ##   hides the part of the figure below the object's own height - a copy of that part of the
@@ -13,12 +13,13 @@ extends RefCounted
 ## ones near a person. Drawing only: nothing else about anybody changes.
 
 const CELL := 128.0
-## World px a person's figure reaches above (and below) the feet at 100 %.
-const UP := 33.0
+## World px a person's figure reaches above (and below) the feet at 100 % (15 degrees; 33 at 20).
+const UP := 28.0
 const DOWN := 9.0
 const HALF_WIDTH := 16.0
-## World px of height on the screen per metre: a 1.8 m man stands about 26 px tall at 100 %.
-const PX_PER_M := 14.5
+## World px of height on the screen per metre: a 1.8 m man stands about 20 px tall at 100 %
+## (15 degrees: 14.5 x sin 15 / sin 20; 26 px at 20).
+const PX_PER_M := 11.0
 
 ## Heights (m) of the things that can stand in front of a person; what is not here (rugs,
 ## floors, wall pictures, stairs, awnings, lamps) never does.

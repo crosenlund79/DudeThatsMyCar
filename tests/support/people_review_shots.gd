@@ -6,7 +6,8 @@ extends SceneTree
 ## 04 a patrolman by the squad car; 05 under a street lamp; 06 rain on the pavement; 07 heavy noir
 ## in the alley, late; 08 noon; 09 the Copper Owl; 10 the Hotel Bohemia's lobby and stairs.
 ## Every shot is centred where the camera would be in play, the HUD hidden. --painted draws
-## everybody with the old painted sprites (the comparison the developer tools keep).
+## everybody with the old painted sprites (the comparison the developer tools keep); --angle=10 / 15 / 20
+## draws the people from their sheets baked at that tilt, where they have them.
 
 var main: Node2D
 var dir := ""
@@ -39,6 +40,10 @@ func _look_setup() -> void:
 	# LOOK_SETUP (the people's look for this run)
 	if "--no-depth" in OS.get_cmdline_user_args():
 		FigureDepth.enabled = false
+	var tilt := int(_arg("--angle=", str(PilotLook.ANGLE)))
+	if tilt != PilotLook.angle:
+		PilotLook.angle = tilt  # the comparison bakes (where an appearance has them)
+		PilotLook.refresh(main)
 	if "--painted" in OS.get_cmdline_user_args():
 		PilotLook.on_danny = false
 		PilotLook.on_everyone = false

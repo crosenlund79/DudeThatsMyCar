@@ -22,7 +22,7 @@ extends SceneTree
 
 const RAW := 256           # rendered cell (px), downsampled 2x by paint.py
 const DIRS := 16
-const TILT := 20.0         # degrees from straight down
+const TILT := 15.0         # degrees from straight down (20 until the perspective correction)
 const HALF_SPAN := 1.25    # metres from the cell's centre to its edge
 const WALK := 8
 ## The feet sit FEET_DROP metres below the cell's centre (room above for the head and a raised arm).
@@ -185,6 +185,8 @@ var cam: Camera3D
 var stage: Node3D
 var out_dir := ""
 var only: PackedStringArray = []
+## The camera's tilt for this run (--tilt=N; TILT by default): the comparison bakes.
+var tilt := TILT
 
 
 func _initialize() -> void:
@@ -192,6 +194,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=").split(",")
+		elif a.begins_with("--tilt="):
+			tilt = float(a.trim_prefix("--tilt="))
 		else:
 			out_dir = a
 	_run.call_deferred()
@@ -260,7 +264,7 @@ func _aim_camera(degrees: float) -> void:
 
 
 func _bake(rig: Rig, id: String, spec: Dictionary) -> void:
-	_aim_camera(TILT)
+	_aim_camera(tilt)
 	await _sheet(rig, id, "", 10)
 	if spec.get("armed", false):
 		await _sheet(rig, id, "aim", 9)

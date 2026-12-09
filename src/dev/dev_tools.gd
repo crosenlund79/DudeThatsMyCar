@@ -323,7 +323,17 @@ func _pilot() -> Array:
 			PilotLook.size = pct / 100.0
 			_pilot_refresh()
 			return _said("The 3D-baked people at %d%%." % pct, true)))
+	for a in PilotLook.ANGLES:
+		out.append(_tool("pilot_angle_%d" % a, "Baked at %d°%s%s" % [a, " (the game's)" if a == PilotLook.ANGLE else "",
+				"  (now)" if PilotLook.angle == a else ""], func() -> Dictionary:
+			PilotLook.angle = a
+			_pilot_refresh()
+			return _said("%s drawn as baked %d degrees off straight down%s." % [", ".join(PilotLook.COMPARED),
+				a, "" if a == PilotLook.ANGLE else " (the others stay at %d)" % PilotLook.ANGLE], true)))
 	out.append_array([
+		_tool("pilot_angles", "Line up the angles side by side here", func() -> Dictionary:
+			pilot_lineup_at(game.walker.global_position + Vector2(-PilotLineup.DX * 1.6, -150), true)
+			return _said("%s at 10, 15 and 20 degrees, just north of Danny (* the game's)." % ", ".join(PilotLook.COMPARED), true)),
 		_tool("pilot_lineup", "Line up every appearance here", func() -> Dictionary:
 			pilot_lineup_at(game.walker.global_position + Vector2(-PilotLineup.width() * 0.5, -70))
 			return _said("Every appearance is lined up just north of Danny (the painted sprites for comparison at the end).", true)),
@@ -340,10 +350,10 @@ func _pilot() -> Array:
 	return out
 
 
-func pilot_lineup_at(at: Vector2) -> PilotLineup:
+func pilot_lineup_at(at: Vector2, angles := false) -> PilotLineup:
 	if is_instance_valid(lineup):
 		lineup.queue_free()
-	lineup = PilotLineup.make(game.resolver)
+	lineup = PilotLineup.make(game.resolver, angles)
 	lineup.position = at
 	game.root.add_child(lineup)
 	return lineup

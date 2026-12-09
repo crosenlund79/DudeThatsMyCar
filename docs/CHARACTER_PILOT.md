@@ -289,7 +289,7 @@ leave the rooms bigger than the people they were built for. It is not recommende
 ## Character art: adopted (user, 2026-12-07)
 
 The 3D-baked people are now how everybody in Chicago looks. Approved settings: 20 degrees off
-straight down, 90 % size, the world at 100 % and the camera unchanged. New games and loaded saves
+straight down (15 since the perspective correction, below), 90 % size, the world at 100 % and the camera unchanged. New games and loaded saves
 show them at once; nothing about them is saved. The earlier pilot's sheets (`assets/graphics/pilot/`),
 its probes and its 30-degree / flat / world-scale switches are gone; the findings above are kept
 as the record of how the choice was made.
@@ -409,3 +409,79 @@ as the record of how the choice was made.
   it, because they are lifted over the building's front.
 - Emergency crews, café patrons and the incidents' people use the mapped variants; none was
   checked one by one.
+
+## Perspective correction: 15 degrees (user, 2026-12-09)
+
+At 20 degrees the baked people looked too upright next to Chicago's nearly top-down streets, cars
+and furniture. They are now baked 15 degrees off straight down. Nothing else changed: 90 % size,
+the world at 100 %, the same camera, collision, movement and detail. The outline, the 25
+appearances, their silhouettes and the animations (idle, the eight-step walk, seated, the .45, the
+Thompson, lying down) are all as before.
+
+### How it was chosen
+
+Every appearance was baked at 10, 15 and 20 degrees with the same models, lights and finish. The
+20-degree rebake matched the shipped sheets byte for byte. The three angles were compared in the
+real game at gameplay zoom, with the same camera, hour and weather, in the review scenes
+(`tests/support/people_review_shots.gd --angle=10|15|20`):
+
+- beside cars (Mercer at his sedan, patrolmen by the squad car);
+- on pavements (people walking together, under a lamp, in the rain, at noon);
+- aiming;
+- at the Copper Owl's door;
+- inside (the Copper Owl's bar and tables, the Hotel Bohemia's lobby).
+
+| | 10 degrees | 15 degrees (chosen) | 20 degrees (before) |
+|---|---|---|---|
+| Against the streets, cars and tables | flattest; the people lie in the same plane as the top-down props | close to the world's plane; no longer stands up out of it | upright, a little detached from the world |
+| Readability | seen from behind or the side, a man is mostly hat and shoulders; women in long dresses lose their shape | coat, belt, collar, legs and the stride still show; the police uniform and Mercer's hat and coat stay distinct | most of the body shows |
+| Walk and aim | the swinging leg reads long and flat | the stride reads; the arm held out is clear | clear |
+
+15 degrees is the most top-down angle that still reads as a person in every facing and animates
+convincingly. At 10 degrees, too much of the figure turns into a hat.
+
+### What changed
+
+- **Sheets:** `assets/graphics/people/` rebaked at 15 degrees. The lying-down sheets are seen from
+  straight above, as before, and are unchanged.
+- **Crop:** the armed sheets (`_aim`, `_tommy`) now start 2 px lower in the cell (`paint.py` `CROP`
+  y 14, was 12). Flatter angles show more of the arm held out, and the shift lets 10 to 20 degrees
+  all fit. The feet's offset in `PilotLook.SHEETS` and the catalogue's notes followed it (67.9 px
+  from the cell's top, was 69.9). The sizes are unchanged.
+- **Depth:** `FigureDepth`'s figure height followed the flatter figures:
+  - `UP` 28 (was 33);
+  - `PX_PER_M` 11.0 (was 14.5, scaled by sin 15 / sin 20): a 1.8 m man stands about 20 px tall
+    at 100 %, not 26.
+
+  Tables, counters and street things still cover the legs of someone just behind them.
+- **The baker:**
+  - `TILT` is now 15.
+  - `--tilt=N` bakes at another angle.
+- **Developer tools → Character art:**
+  - "Baked at 10° / 15° (the game's) / 20°" draws Mercer, the patrolman, a working man
+    (`worker_a`) and a woman (`lady_a`) from their comparison sheets, everywhere in the street;
+    everybody else stays at 15.
+  - "Line up the angles side by side here" puts those four at each angle in a row, the game's
+    marked *, doing what the line-up does (turning, walking, aiming, facing the camera).
+- **Comparison sheets** are kept only for those four: `template_<id>[_aim|_tommy]_t10.png` and
+  `_t20.png`, 14 sheets in all. They are templates for the developer tools, are not in the
+  `AssetCatalog`, and cannot be overridden from `custom/`.
+
+### Screenshots (`docs/screenshots/character_perspective/`)
+
+- `01`-`13`: before (20 degrees) and after (15 degrees), at the game's own pixels (the middle of a
+  1920x1080 view):
+  - Mercer beside his sedan;
+  - walking on the pavement;
+  - aiming;
+  - patrolmen by the squad car;
+  - under a lamp;
+  - rain;
+  - noon;
+  - in the Copper Owl;
+  - the Hotel Bohemia's lobby;
+  - at the Copper Owl's door;
+  - behind the club's tables.
+- `angles_*`: 10, 15 and 20 degrees side by side (sedan, noon, tables). The 10-degree shots were
+  taken with the 20-degree depth heights.
+- `00_sheets_closeup`: five appearances, five facings, standing and mid-stride, at each angle.

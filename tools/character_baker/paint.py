@@ -24,8 +24,10 @@ from PIL import Image, ImageFilter, ImageEnhance
 RAW = 256
 CELL = 128
 # Each kind's cells cropped from the 128 px cell: (x0, y0, width, height). The feet stand at
-# (64, 64 + 0.35 / 2.5 * 128) = (64, 81.9) of the uncropped cell (bake.gd FEET_DROP).
-CROP = {"": (24, 30, 80, 90), "aim": (16, 12, 96, 100), "tommy": (16, 12, 96, 100), "down": (0, 0, 128, 128)}
+# (64, 64 + 0.35 / 2.5 * 128) = (64, 81.9) of the uncropped cell (bake.gd FEET_DROP). The gun held
+# out reaches further down the cell the nearer straight down the camera looks: the armed crops
+# start at 14 so 10 to 20 degrees all fit.
+CROP = {"": (24, 30, 80, 90), "aim": (16, 14, 96, 100), "tommy": (16, 14, 96, 100), "down": (0, 0, 128, 128)}
 EDGE = np.array([34.0, 26.0, 22.0])
 
 

@@ -4,6 +4,8 @@ extends Node2D
 ## and at the end of the first a few of the painted sprites they replaced, for comparison. All
 ## of them do the same thing at once (MODES): turn on the spot, walk, hold the gun out (those
 ## who carry one), face the camera, or the four in turn. Scenery only: no collision, nothing saved.
+## make(resolver, true): the angle line-up instead - the appearances baked at every angle
+## (PilotLook.COMPARED x ANGLES) side by side, the game's own angle marked.
 
 ## The painted sprites shown for comparison: [sheet, armed sheet or ""].
 const OLD := [["characters/gangster", "characters/gangster_armed"], ["characters/police", "characters/police_armed"],
@@ -28,18 +30,24 @@ static func width() -> float:
 	return (PER_ROW - 1) * DX
 
 
-static func make(resolver: AssetResolver) -> PilotLineup:
+static func make(resolver: AssetResolver, angles := false) -> PilotLineup:
 	var l := PilotLineup.new()
 	l.name = "PilotLineup"
 	l.z_index = Layers.Z_ACTOR + 1
-	var ids := Appearances.ALL.keys()
 	var slots: Array = []
-	for id in ids:
-		slots.append({"id": id})
-	for o in OLD:
-		slots.append({"old": o})
+	var per_row := PER_ROW
+	if angles:
+		per_row = PilotLook.ANGLES.size()
+		for id in PilotLook.COMPARED:
+			for a in PilotLook.ANGLES:
+				slots.append({"id": id, "angle": a})
+	else:
+		for id in Appearances.ALL.keys():
+			slots.append({"id": id})
+		for o in OLD:
+			slots.append({"old": o})
 	for i in slots.size():
-		var home := Vector2((i % PER_ROW) * DX, (i / PER_ROW) * DY)
+		var home := Vector2((i % per_row) * DX * (1.6 if angles else 1.0), (i / per_row) * DY)
 		var f := {"home": home, "look": null, "pistol": null, "old": []}
 		var holder := Node2D.new()
 		holder.position = home
@@ -74,10 +82,14 @@ static func make(resolver: AssetResolver) -> PilotLineup:
 			l._label("painted", home + Vector2(0, -50), Color(0.85, 0.92, 1.0))
 		else:
 			var look := PilotLook.new(slots[i].id, resolver)
+			look.at_angle = slots[i].get("angle", -1)
 			look.setup_sprite(s)
 			look.noir_keep(holder)
 			f.look = look
-			l._label(slots[i].id, home + Vector2(0, -50), Color(1.0, 0.93, 0.75))
+			var text: String = slots[i].id
+			if look.at_angle >= 0:
+				text = "%s %d°%s" % [text, look.at_angle, " *" if look.at_angle == PilotLook.ANGLE else ""]
+			l._label(text, home + Vector2(0, -50), Color(1.0, 0.93, 0.75), 52.0 if angles else 40.0)
 		l._figures.append(f)
 	return l
 
