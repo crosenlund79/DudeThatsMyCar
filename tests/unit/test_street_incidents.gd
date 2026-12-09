@@ -48,12 +48,17 @@ func test_every_district_has_somewhere_for_each_kind() -> void:
 
 
 func test_each_night_has_its_own_plan_and_the_same_night_the_same() -> void:
-	var first := city.plan.duplicate(true)
+	# M018 added the day's own few after the night's (ids "d..."): this counts the night's
+	var first := city.plan.filter(func(p: Dictionary) -> bool: return String(p.id).begins_with("n")).duplicate(true)
+	var day := city.plan.filter(func(p: Dictionary) -> bool: return String(p.id).begins_with("d"))
+	assert_eq(first.size() + day.size(), city.plan.size(), "every incident is the night's or the day's")
+	for d in day:
+		assert_between(float(d.at), StreetIncidents.DAY_FROM, StreetIncidents.DAY_TO, "the day's in the day")
 	assert_gte(first.size(), 5, "a handful of incidents a night")
 	assert_lte(first.size(), 12, "not a crowd of them")
 	var again := StreetIncidents.new(city.spots)
 	again.begin_night(1, START, DAWN)
-	assert_eq(again.plan, first, "the same night, the same plan")
+	assert_eq(again.plan.slice(0, first.size()), first, "the same night, the same plan")
 	again.begin_night(2, START, DAWN)
 	assert_ne(again.plan.map(func(p: Dictionary) -> String: return p.spot), first.map(func(p: Dictionary) -> String: return p.spot))
 	for i in range(1, first.size()):

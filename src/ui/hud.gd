@@ -267,10 +267,17 @@ func show_map(on: bool, danny: Vector2 = Vector2.ZERO, district: Rect2 = Rect2()
 ## The clock at the top of the screen: "NIGHT 2   ·   11:40 PM", and a
 ## reminder to go home once it is late.
 ## M018: "FRIDAY EVENING   ·   7:30 PM" (the day and its part, then the time).
+var _clock_shown := []
+
+
 func set_clock(day_text: String, time_text: String, late: bool) -> void:
+	var screen := _screen()
+	var shown := [day_text, time_text, late, screen]
+	if shown == _clock_shown:  # (playtest pass: called every frame; laid out only when it changes)
+		return
+	_clock_shown = shown
 	clock_label.text = "%s   \u00b7   %s" % [day_text, time_text]
 	home_label.visible = late
-	var screen := _screen()
 	clock_panel.reset_size()
 	clock_panel.position = Vector2((screen.x - clock_panel.size.x) * 0.5, 12)
 

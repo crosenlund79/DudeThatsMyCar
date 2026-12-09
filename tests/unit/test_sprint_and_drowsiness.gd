@@ -1,7 +1,7 @@
 extends GutTest
 ## M010 running and tiredness, pure: a run is faster than a walk and stops
-## when Shift is let go; drowsiness waits for the small hours and grows to
-## its fullest at dawn.
+## when Shift is let go; drowsiness waits for long hours awake (M018) and
+## grows to its fullest when he is spent.
 
 
 func test_a_run_is_faster_than_a_walk() -> void:
@@ -19,16 +19,18 @@ func test_a_run_is_faster_than_a_walk() -> void:
 	assert_almost_eq(m.speed(), walk, 0.5, "back to a walk")
 
 
-func test_drowsy_only_in_the_small_hours() -> void:
+func test_drowsy_only_after_long_hours_awake() -> void:
+	# M018: tiredness follows the hours Danny has been up (awake_drowsy to awake_spent),
+	# no longer the hour of the night (`test_night_clock` has the rest of the rule)
 	var rules := NightRules.new()
 	var c := NightClock.new(rules)
+	var dusk := c.minute
 	assert_eq(c.drowsiness(), 0.0, "fresh at dusk")
-	c.set_time(float(rules.drowsy_minute) - 1.0)
-	assert_eq(c.drowsiness(), 0.0)
-	assert_lt(rules.drowsy_minute, rules.home_minute + 1, "it begins about when he is told to get home")
-	c.set_time(float(rules.drowsy_minute + rules.dawn_minute) * 0.5)
-	assert_almost_eq(c.drowsiness(), 0.5, 0.01, "half way to dawn")
-	c.set_time(float(rules.dawn_minute))
-	assert_almost_eq(c.drowsiness(), 1.0, 0.001, "heaviest at dawn")
+	c.set_time(dusk + float(rules.awake_drowsy) - 1.0)
+	assert_eq(c.drowsiness(), 0.0, "still fresh after a long night")
+	c.set_time(dusk + float(rules.awake_drowsy + rules.awake_spent) * 0.5)
+	assert_almost_eq(c.drowsiness(), 0.5, 0.01, "half way to spent")
+	c.set_time(dusk + float(rules.awake_spent))
+	assert_almost_eq(c.drowsiness(), 1.0, 0.001, "heaviest when spent")
 	c.reset()
 	assert_eq(c.drowsiness(), 0.0, "a night's sleep")

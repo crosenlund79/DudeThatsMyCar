@@ -32,6 +32,8 @@ var eye := Vector2.ZERO
 var eye_height := 1500.0
 var _layers: Array[DrawLayer] = []
 var _shown := -1  # whether the layers were last shown (-1: not yet set)
+## The eye the layers were last drawn for (playtest pass: a still camera redraws nothing).
+var _drawn_eye := Vector3.INF
 var _wall_light: DrawLayer
 
 
@@ -72,7 +74,10 @@ func add_doorway(a: Vector2, b: Vector2, n: Vector2, lit: bool = true) -> void:
 		DayLight.register_windows(_wall_light, _window_moment())
 		_layers.append(_wall_light)
 		_shown = -1
+		_drawn_eye = Vector3.INF
 		add_child(_wall_light)
+	else:
+		_drawn_eye = Vector3.INF  # the new doorway is drawn at the next view
 
 
 ## Footprint grown by how far the roof can lean out (for culling).
@@ -88,6 +93,10 @@ func set_view(p_eye: Vector2, p_eye_height: float, view: Rect2) -> void:
 			l.visible = visible_now
 	if not visible_now:
 		return
+	var seen := Vector3(p_eye.x, p_eye.y, p_eye_height)
+	if seen.distance_squared_to(_drawn_eye) < 0.0025:  # under 0.05 px: the same picture
+		return
+	_drawn_eye = seen
 	eye = p_eye
 	eye_height = p_eye_height
 	for l in _layers:

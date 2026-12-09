@@ -41,7 +41,7 @@ func test_the_coffee_holds_the_heaviness_off_and_wears_off() -> void:
 	assert_almost_eq(q.lift(1700.0 + Quarters.COFFEE_WEARS / 2.0), Quarters.COFFEE_LIFT / 2.0, 0.001)
 	assert_eq(q.lift(1700.0 + Quarters.COFFEE_WEARS + 1.0), 0.0, "worn off")
 	var clock := NightClock.new(load("res://src/night/default_night.tres"))
-	clock.set_time(float(clock.rules.drowsy_minute) + 30.0)
+	clock.awake = float(clock.rules.awake_drowsy) + 30.0  # M018: tired by hours awake
 	var heavy := clock.drowsiness()
 	assert_gt(heavy, 0.0)
 	clock.held_off = q.lift(1700.0)

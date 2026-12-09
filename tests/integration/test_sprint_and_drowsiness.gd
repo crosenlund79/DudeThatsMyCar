@@ -57,6 +57,7 @@ func test_heavy_eyes_towards_dawn() -> void:
 	assert_false(main.drowsy.rect.visible, "fresh at dusk")
 	assert_eq(main.camera.offset, Vector2.ZERO)
 	main.clock.set_time(float(main.night_rules.dawn_minute) - 10.0)
+	main.clock.awake = float(main.night_rules.awake_spent) - 10.0  # M018: tired by hours awake
 	var sway_foot := 0.0
 	for i in 240:
 		await wait_physics_frames(1)
