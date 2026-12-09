@@ -28,6 +28,8 @@ func test_a_stand_in_every_district() -> void:
 			for r in dir.by_district[d.id]:
 				assert_gt((r.entrance as Vector2).distance_to(s.pos), 60.0, "%s: clear of %s's door" % [d.id, r.id])
 			for p in d.interiors:
+				if (p as InteriorPlan).doors.is_empty():
+					continue  # M020R: an upper floor (the Bohemia's) has no street door
 				assert_gt((p as InteriorPlan).outside_door(0, 20.0).distance_to(s.pos), 60.0, "%s: clear of %s" % [d.id, p.id])
 			for loop in d.drive_loops:
 				var pts: PackedVector2Array = loop
