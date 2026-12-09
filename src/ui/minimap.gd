@@ -317,12 +317,18 @@ func _draw_street_names() -> void:
 			var cut := (s.rect as Rect2).intersection(dl.play_area.grow(60.0))
 			if cut.has_area():
 				streets.append({"name": s.name, "rect": cut})
+	var drawn := []  # [label, horizontal, across]: a street on two districts' maps is named once (playtest pass)
 	for s in streets:
 		var r: Rect2 = s.rect
 		if not r.intersects(view):
 			continue
 		var label := DistrictLayout.short_name(s.name).to_upper()
-		if r.size.x > r.size.y:
+		var flat := r.size.x > r.size.y
+		var across := to_map(r.get_center()).y if flat else to_map(r.get_center()).x
+		if drawn.any(func(d: Array) -> bool: return d[0] == label and d[1] == flat and absf(float(d[2]) - across) < 14.0):
+			continue
+		drawn.append([label, flat, across])
+		if flat:
 			var y := to_map(Vector2(0, r.get_center().y)).y + 4.0
 			var x := clampf(to_map(Vector2(maxf(r.position.x, view.position.x), 0)).x + 16.0, BORDER + 6.0, SIZE.x - 90.0)
 			if y > BORDER + 10.0 and y < SIZE.y - BORDER:

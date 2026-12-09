@@ -497,6 +497,12 @@ func _draw_street_names(view: Rect2) -> void:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## The key's place rows: 27 px apart, closer (down to 19) when the screen is too short for the key.
+const KEY_STEP := 27.0
+const KEY_STEP_MIN := 19.0
+var _key_step := KEY_STEP
+
+
 func _draw_key() -> void:
 	var x := size.x - MARGIN - KEY_WIDTH
 	var y := MARGIN + 4.0
@@ -511,10 +517,12 @@ func _draw_key() -> void:
 	for l in landmarks:
 		if l.tex != null:
 			rows.append([l.tex, l.label])
+	var step := _key_step
+	var icon := minf(ICON, step - 3.0)
 	for row in rows:
-		draw_texture_rect(row[0], Rect2(Vector2(x, y), Vector2(ICON * 0.81, ICON)), false)
-		_text(Vector2(x + 28.0, y + 17.0), row[1], 13, INK)
-		y += 27.0
+		draw_texture_rect(row[0], Rect2(Vector2(x + (ICON - icon) * 0.4, y), Vector2(icon * 0.81, icon)), false)
+		_text(Vector2(x + 28.0, y + 17.0 - (27.0 - step) * 0.5), row[1], 13, INK)
+		y += step
 	y += 4.0
 	draw_set_transform(Vector2(x + 10.0, y + 10.0), 0.0, Vector2.ONE)
 	draw_texture_rect(minimap._player_tex, Rect2(-Vector2(9, 9), Vector2(18, 18)), false)
@@ -566,6 +574,12 @@ func _draw_key() -> void:
 	for line in ["Drag   look round", "Wheel   closer / farther", "M or Esc   close"]:
 		_text(Vector2(x, y), line, 12, DIM)
 		y += 17.0
+	# (playtest pass) on a short screen (1280 x 720) the key ran off the bottom: the place rows close up to fit
+	if not rows.is_empty():
+		var want := clampf(step - (y - (size.y - 4.0)) / rows.size(), KEY_STEP_MIN, KEY_STEP)
+		if absf(want - _key_step) > 0.25:
+			_key_step = want
+			queue_redraw.call_deferred()
 
 
 func _place_name(id: String) -> String:

@@ -39,7 +39,17 @@ func test_labels_by_zoom() -> void:
 	m.centre = Vector2(2300, 600)
 	m.queue_redraw()
 	await wait_process_frames(2)
-	assert_eq(m.drawn_labels.size(), 0, "zoomed out: districts and landmarks only")
+	# (M016 put the places' and the work's labels in the same list, kept apart from each other:
+	# zoomed out, the list holds only those - the same with the buildings' names taken away)
+	var zoomed_out := m.drawn_labels.size()
+	var names := m.building_labels
+	m.building_labels = []
+	m.queue_redraw()
+	await wait_process_frames(2)
+	assert_eq(m.drawn_labels.size(), zoomed_out, "zoomed out: districts, landmarks and places only, no buildings")
+	m.building_labels = names
+	m.queue_redraw()
+	await wait_process_frames(2)
 	# close: names and addresses, none on another
 	m.scale_px = 2.5
 	m.queue_redraw()
